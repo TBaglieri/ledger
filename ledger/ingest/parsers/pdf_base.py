@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from abc import abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -35,13 +35,16 @@ from ledger.ingest.models import (
     UnparsedSection,
 )
 
-# money as printed: 1,234.50  -1,234.50  (1,234.50)  1,234.50-  $1,234.50
-MONEY = r"\(?-?\$?[0-9][0-9,]*\.[0-9]{2}\)?-?"
+# money as printed: 1,234.50  -1,234.50  (1,234.50)  1,234.50-  $1,234.50, optionally with a
+# footnote marker glued on (20.00*, 4.27[1], 1.07[c]); the marker is stripped from the value
+# but stays in raw_text.
+MARKER = r"(?:\*|\[[0-9a-z]{1,2}\])"
+MONEY = rf"\(?-?\$?[0-9][0-9,]*\.[0-9]{{2}}\)?-?{MARKER}?"
 NUM = r"-?[0-9][0-9,]*(?:\.[0-9]+)?"
 
 
 def money(text: str) -> Decimal:
-    s = text.strip()
+    s = re.sub(rf"{MARKER}$", "", text.strip())
     neg = False
     if s.startswith("(") and s.endswith(")"):
         neg, s = True, s[1:-1]
@@ -95,7 +98,12 @@ ACCOUNT_REF = re.compile(r"\b([A-Z]{2}-\d[\d-]*\d)\b")
 class Line:
     page: int
     no: int
-    text: str
+    text: str  # what the rules match against
+    raw: str = ""  # exact source text for provenance (several lines joined by \n)
+
+    def __post_init__(self) -> None:
+        if not self.raw:
+            self.raw = self.text
 
 
 @dataclass
@@ -119,6 +127,8 @@ class PdfStatementParser(BaseStatementParser):
     IGNORE: ClassVar[tuple[str, ...]] = ()
     SECTIONS: ClassVar[tuple[tuple[str, str], ...]] = ()  # (regex, section name)
     PROSE_SECTIONS: ClassVar[frozenset[str]] = frozenset()  # always unparsed (LLM)
+    INFO_SECTIONS: ClassVar[frozenset[str]] = frozenset()  # notices: no records, consumed
+    ROW: ClassVar[re.Pattern[str] | None] = None  # start of an activity row (for wrapping)
 
     def can_parse(self, path: Path) -> bool:
         path = Path(path)
@@ -141,7 +151,7 @@ class PdfStatementParser(BaseStatementParser):
         return out
 
     def prov(self, st: ParseState, line: Line) -> Provenance:
-        return Provenance(st.src, line.page, line.no, line.text)
+        return Provenance(st.src, line.page, line.no, line.raw)
 
     @abstractmethod
     def handle(self, st: ParseState, line: Line) -> bool:
@@ -149,26 +159,95 @@ class PdfStatementParser(BaseStatementParser):
 
     def parse(self, path: Path) -> ParsedStatement:
         path = Path(path)
-        st = ParseState(src=self.display_path(path))
+        return self.parse_lines(self.display_path(path), self.read_lines(path))
+
+    def _try(self, st: ParseState, line: Line) -> bool:
+        """handle() with a guard: a line whose content can't be read (bad date, odd number)
+        is reported as unparsed instead of aborting the whole file."""
+        try:
+            return self.handle(st, line)
+        except ValueError:
+            return False
+
+    def _is_continuation(self, line: Line, nxt: Line | None, boundary) -> bool:  # type: ignore[no-untyped-def]
+        """`nxt` is the wrapped overflow of the activity row on `line`: the next line on the
+        same page that is not boilerplate, not a heading, not a row of its own, and carries
+        no amount."""
+        return (
+            nxt is not None
+            and self.ROW is not None
+            and self.ROW.fullmatch(line.text) is not None
+            and nxt.page == line.page
+            and nxt.no == line.no + 1
+            and not boundary(nxt)
+            and self.ROW.fullmatch(nxt.text) is None
+            and re.search(rf"{MONEY}$", nxt.text) is None
+        )
+
+    @staticmethod
+    def _join_before_numbers(line: Line, nxt: Line) -> Line:
+        """Insert the overflow text before the trailing numeric columns of the first line
+        (descriptions precede the numbers in every layout)."""
+        m = re.fullmatch(rf"(.*?)((?: (?:{NUM}|{MONEY}))+)", line.text)
+        head, tail = (m.group(1), m.group(2)) if m else (line.text, "")
+        return Line(line.page, line.no, f"{head} {nxt.text}{tail}", f"{line.raw}\n{nxt.raw}")
+
+    def parse_lines(self, src: str, lines: list[Line]) -> ParsedStatement:
+        st = ParseState(src=src)
         ignore = [re.compile(p) for p in self.IGNORE]
         sections = [(re.compile(p), name) for p, name in self.SECTIONS]
-        for line in self.read_lines(path):
+
+        def heading(line: Line) -> tuple[re.Match[str], str] | None:
+            for p, name in sections:
+                if m := p.fullmatch(line.text):
+                    return m, name
+            return None
+
+        def boundary(line: Line) -> bool:
+            return any(p.fullmatch(line.text) for p in ignore) or heading(line) is not None
+
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            nxt = lines[i + 1] if i + 1 < len(lines) else None
+            i += 1
             if any(p.fullmatch(line.text) for p in ignore):
                 continue
-            switched = False
-            for p, name in sections:
-                m = p.fullmatch(line.text)
-                if m:
-                    st.section = name
+            if h := heading(line):
+                m, name = h
+                st.section = name
+                try:
                     self.on_section(st, name, m, line)
-                    switched = True
-                    break
-            if switched:
+                except ValueError:
+                    st.as_of = None  # unreadable heading: its rows become unparsed
+                    st.unparsed.append((line, name))
                 continue
-            if st.section in self.PROSE_SECTIONS or not self.handle(st, line):
+            if st.section in self.INFO_SECTIONS:
+                continue
+            if st.section in self.PROSE_SECTIONS:
                 st.unparsed.append((line, st.section))
+                continue
+            wrapped = st.section == "activity" and self._is_continuation(line, nxt, boundary)
+            n_before = len(st.transactions)
+            if self._try(st, line):
+                if wrapped and len(st.transactions) == n_before + 1:
+                    assert nxt is not None
+                    t = st.transactions[-1]
+                    st.transactions[-1] = replace(
+                        t,
+                        description=f"{t.description} {nxt.text}",
+                        provenance=replace(t.provenance, raw_text=f"{line.raw}\n{nxt.raw}"),
+                    )
+                    i += 1
+                continue
+            if wrapped:
+                assert nxt is not None
+                if self._try(st, self._join_before_numbers(line, nxt)):
+                    i += 1
+                    continue
+            st.unparsed.append((line, st.section))
         if st.account is None or st.period is None:
-            raise ValueError(f"{path.name}: account header or statement period not found")
+            raise ValueError(f"{src}: account header or statement period not found")
         return ParsedStatement(
             source_file=st.src,
             file_type="pdf",

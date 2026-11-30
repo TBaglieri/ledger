@@ -99,11 +99,16 @@ class NorthbridgePdfParser(PdfStatementParser):
         r"Northbridge Securities LLC \| Account \S+ \| .+",
         r"Footnotes",
         r"\[\d+\] .+",
+        rf"Subtotal [A-Z][a-z]+ \d{{4}} {MONEY}",  # monthly subtotal rows are not transactions
     )
     SECTIONS = (
-        (r"Holdings as of (?P<as_of>.+)", "holdings"),
+        (r"Holdings as of (?P<as_of>.+?)(?: \(continued\))?", "holdings"),
         (r"Account Activity(?: \(continued\))?", "activity"),
+        (r"Important Messages", "messages"),
+        (r"Corporate Actions", "corporate_actions"),
     )
+    INFO_SECTIONS = frozenset({"messages"})
+    PROSE_SECTIONS = frozenset({"corporate_actions"})
     KINDS: ClassVar[dict[str, str]] = {
         "Deposit": "deposit",
         "Withdrawal": "withdrawal",
@@ -224,11 +229,15 @@ class CascadePdfParser(PdfStatementParser):
         r"Cascade Brokerage Services \| \S+ \| Page \d+",
         r"\* .+",
         r"Comm = commission\. .+",
+        rf"SUBTOTAL [A-Z]{{3}} \d{{4}} {MONEY}",  # monthly subtotal rows are not transactions
+        r"Total [0-9,]+\.\d{2}",
     )
     SECTIONS = (
         (r"Account Activity(?: \(continued\))?", "activity"),
-        (r"Positions as of (?P<as_of>.+)", "holdings"),
+        (r"Positions as of (?P<as_of>.+?)(?: \(continued\))?", "holdings"),
+        (r"Corporate Action Notice", "corporate_actions"),
     )
+    PROSE_SECTIONS = frozenset({"corporate_actions"})
     KINDS: ClassVar[dict[str, str]] = {
         "XFER IN": "transfer_in",
         "XFER OUT": "transfer_out",
@@ -354,9 +363,10 @@ class HarborPointPdfParser(PdfStatementParser):
         r"Harbor Point Investments \(fictional\)\. .+ Page \d+",
         r"Harbor Point Investments \S+ Q\d \d{4}",
         r"\[[a-z]\] .+",
+        rf"Subtotal [A-Z][a-z]{{2}}-\d{{4}} {MONEY}",  # monthly subtotal rows are not transactions
     )
     SECTIONS = (
-        (r"Holdings as of (?P<as_of>.+)", "holdings"),
+        (r"Holdings as of (?P<as_of>.+?)(?: \(continued\))?", "holdings"),
         (r"Transaction Detail", "activity"),
         (r"Corporate Actions", "corporate_actions"),
     )
