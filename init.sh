@@ -15,9 +15,15 @@ export DATABASE_URL="${DATABASE_URL:-postgresql://ledger:ledger@localhost:${PGPO
 log() { printf '\n==> %s\n' "$*"; }
 
 # ---------- 1. Postgres ----------
+export PATH="$PATH:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin"
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f docker-compose.yml ]; then
+  # Docker is the primary path (D-01). Stop the fallback local cluster if it is holding the port.
+  if [ -f .pgdata/postmaster.pid ] && command -v pg_ctl >/dev/null 2>&1; then
+    log "Stopping fallback local Postgres cluster so Docker can use port ${PGPORT}"
+    pg_ctl -D .pgdata -m fast stop >/dev/null 2>&1 || true
+  fi
   log "Starting Postgres with Docker Compose (port ${PGPORT})"
-  docker compose up -d
+  docker compose up -d --wait
 else
   log "Docker unavailable: using project-local Postgres cluster in .pgdata/ (port ${PGPORT})"
   PGBIN=""

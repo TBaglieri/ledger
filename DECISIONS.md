@@ -2,9 +2,9 @@
 
 Every judgment call made while the owner was asleep, with the alternative not chosen and why. Newest at the bottom. Any agent may append; use the next free `D-NN` number and sign with your role.
 
-## D-01 · Postgres without Docker (lead)
-**Context:** Docker isn't installed on the build machine. Homebrew PostgreSQL 17 is.
-**Decision:** `init.sh` uses Docker Compose when Docker is available. Otherwise it starts a **project-local Postgres 17 cluster** in `.pgdata/` (gitignored) on port 54329 with trust auth. `docker-compose.yml` is still written (ingest owns it) for other machines, and CI uses a `postgres:17` service container on the same port.
+## D-01 · Postgres: Docker Compose first, local cluster as fallback (lead)
+**Context:** At kickoff Docker wasn't installed on the build machine, but Homebrew PostgreSQL 17 was. The owner installed Docker a few minutes into the run, so **Docker Compose is now the primary path**.
+**Decision:** `init.sh` uses Docker Compose whenever Docker is running and `docker-compose.yml` exists. It first stops the fallback cluster if that's holding the port. Otherwise it starts a **project-local Postgres 17 cluster** in `.pgdata/` (gitignored) on port 54329 with trust auth. `docker-compose.yml` is still written (ingest owns it) for other machines, and CI uses a `postgres:17` service container on the same port.
 **Not chosen:** `brew services start postgresql@17` (a shared, machine-wide server that could collide with other projects and outlive the repo); installing Docker Desktop overnight (needs the owner's GUI login and license acceptance).
 
 ## D-02 · No ANTHROPIC_API_KEY available (lead)
