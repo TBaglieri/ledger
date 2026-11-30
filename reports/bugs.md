@@ -197,3 +197,25 @@ Every Phase A item marked `passes: true` was re-run step by step. Independent ch
 
 Not yet passing in Phase A: I-10 (held-out accuracy), Q-04 (this audit; flips once open bugs have owners and statuses, which they do).
 Items set back to false: none.
+
+### Phase B audit · 2026-11-30 (in progress; final run from a clean ./init.sh once W-05 lands)
+
+Every Phase B item marked `passes: true` so far, re-run step by step on committed HEAD in a clean worktree (fallback Postgres cluster, D-29).
+
+| Item | Result | How verified |
+|---|---|---|
+| I-10 (Phase A, verified late) | pass | First-run held-out report cdebdf3 (code 0b9668e) committed before the first held-out-driven parser change 96b3ac3; frozen block byte-identical at HEAD; `--holdout` rerun reproduces held-out rule 75/75, dev 93/93 |
+| AN-01 | pass | (see Phase A audit) |
+| AN-02 | pass | `tests/mcp -k 'accounts or holdings'` 13 passed; write through the server connection fails (`read_only` test) |
+| AN-03 | pass | `-k 'transactions or performance or exposure'` 18 passed |
+| AN-04 | pass | `-k 'issues or trace'` 11 passed |
+| AN-05 | pass | `tests/evals -k oracle` 71 passed; scored by evals.scoring against truth-built questions.yaml |
+| AN-06 | pass | `-k runner` 56 passed (all five required cases); `python -m evals.run` with no key exits 0 and writes "not run" + instructions. Step 3 (real run) not applicable: no key (D-02) |
+| AN-07 | pass | tests/analytics 36 passed; api/ and ledger/mcp import ledger.analytics. **Independent:** value_series vs QA oracle 18/18 points to the cent. Minor D-16 leak filed as BUG-018 (low, open) |
+| W-01 | pass | (earlier pass, mock); superseded by W-05 |
+| W-02 | pass | clean checkout: typecheck, lint, build, vitest 32 passed; strict: true |
+| W-03, W-04 | pass (against the pre-refactor API) | browser: panels populated, click-to-source equals /api/provenance. **Must be re-run** after web moves the frontend to the new API (e90a90b) |
+| Q-01 | pass | `pytest -m e2e -k smoke` 3 passed |
+| W-05, Q-02, Q-03, L-02 | pending | not flipped yet |
+
+Items set back to false: none so far.
