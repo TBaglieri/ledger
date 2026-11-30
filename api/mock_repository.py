@@ -473,7 +473,7 @@ _CASH_GAPS: dict[tuple[int, str], Decimal] = {
 # Coinpeak's February balance export is missing.
 _MISSING_SNAPSHOTS = {(3, date(2026, 2, 28))}
 # Positions extracted by the LLM fallback (messy positions page).
-_LLM_HOLDINGS = {(2, date(2026, 5, 31), "VXUS")}
+_LLM_HOLDINGS = {(2, date(2026, 5, 31), "VXUS"), (2, date(2026, 6, 30), "VXUS")}
 
 
 def _fmt_money(v: Decimal) -> str:

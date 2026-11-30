@@ -1,0 +1,1744 @@
+{
+ "health": {
+  "status": "ok",
+  "source": "mock"
+ },
+ "accounts": [
+  {
+   "id": 1,
+   "name": "Individual Brokerage",
+   "institution": "Northwind Securities",
+   "kind": "brokerage",
+   "currency": "USD",
+   "number_masked": "****4821"
+  },
+  {
+   "id": 2,
+   "name": "Roth IRA",
+   "institution": "Harbor Point Investments",
+   "kind": "retirement",
+   "currency": "USD",
+   "number_masked": "****0937"
+  },
+  {
+   "id": 3,
+   "name": "Coinpeak Spot",
+   "institution": "Coinpeak",
+   "kind": "crypto",
+   "currency": "USD",
+   "number_masked": null
+  }
+ ],
+ "holdings": {
+  "as_of": "2026-06-30",
+  "holdings": [
+   {
+    "id": 54,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 2,
+    "symbol": "AAPL",
+    "security_name": "Apple Inc.",
+    "asset_class": "equity",
+    "quantity": "20",
+    "price": "245.15",
+    "market_value": "4903.00",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 80,
+    "issue_ids": []
+   },
+   {
+    "id": 55,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 4,
+    "symbol": "BND",
+    "security_name": "Vanguard Total Bond Market ETF",
+    "asset_class": "bond",
+    "quantity": "30",
+    "price": "72.85",
+    "market_value": "2185.50",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 81,
+    "issue_ids": []
+   },
+   {
+    "id": 56,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 3,
+    "symbol": "MSFT",
+    "security_name": "Microsoft Corp.",
+    "asset_class": "equity",
+    "quantity": "10",
+    "price": "430.05",
+    "market_value": "4300.50",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 82,
+    "issue_ids": []
+   },
+   {
+    "id": 57,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 1,
+    "symbol": "VTI",
+    "security_name": "Vanguard Total Stock Market ETF",
+    "asset_class": "equity",
+    "quantity": "40",
+    "price": "298.60",
+    "market_value": "11944.00",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 83,
+    "issue_ids": []
+   },
+   {
+    "id": 58,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 5,
+    "symbol": "VXUS",
+    "security_name": "Vanguard Total International Stock ETF",
+    "asset_class": "international_equity",
+    "quantity": "50",
+    "price": "66.20",
+    "market_value": "3310.00",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 84,
+    "issue_ids": []
+   },
+   {
+    "id": 59,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": null,
+    "symbol": "XQZT",
+    "security_name": "QUANTUM FREIGHT TR UNIT",
+    "asset_class": "unknown",
+    "quantity": "12",
+    "price": null,
+    "market_value": null,
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 85,
+    "issue_ids": [
+     6
+    ]
+   },
+   {
+    "id": 60,
+    "account_id": 1,
+    "account_name": "Individual Brokerage",
+    "as_of": "2026-06-30",
+    "security_id": 8,
+    "symbol": "USD",
+    "security_name": "Cash (USD)",
+    "asset_class": "cash",
+    "quantity": "4320.01",
+    "price": "1",
+    "market_value": "4320.01",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 86,
+    "issue_ids": []
+   },
+   {
+    "id": 61,
+    "account_id": 2,
+    "account_name": "Roth IRA",
+    "as_of": "2026-06-30",
+    "security_id": 4,
+    "symbol": "BND",
+    "security_name": "Vanguard Total Bond Market ETF",
+    "asset_class": "bond",
+    "quantity": "30",
+    "price": "72.85",
+    "market_value": "2185.50",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 87,
+    "issue_ids": []
+   },
+   {
+    "id": 62,
+    "account_id": 2,
+    "account_name": "Roth IRA",
+    "as_of": "2026-06-30",
+    "security_id": 1,
+    "symbol": "VTI",
+    "security_name": "Vanguard Total Stock Market ETF",
+    "asset_class": "equity",
+    "quantity": "15",
+    "price": "298.60",
+    "market_value": "4479.00",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 88,
+    "issue_ids": []
+   },
+   {
+    "id": 63,
+    "account_id": 2,
+    "account_name": "Roth IRA",
+    "as_of": "2026-06-30",
+    "security_id": 5,
+    "symbol": "VXUS",
+    "security_name": "Vanguard Total International Stock ETF",
+    "asset_class": "international_equity",
+    "quantity": "20",
+    "price": "66.20",
+    "market_value": "1324.00",
+    "currency": "USD",
+    "extraction_method": "llm",
+    "provenance_id": 89,
+    "issue_ids": []
+   },
+   {
+    "id": 64,
+    "account_id": 2,
+    "account_name": "Roth IRA",
+    "as_of": "2026-06-30",
+    "security_id": 8,
+    "symbol": "USD",
+    "security_name": "Cash (USD)",
+    "asset_class": "cash",
+    "quantity": "586.32",
+    "price": "1",
+    "market_value": "586.32",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 90,
+    "issue_ids": []
+   },
+   {
+    "id": 65,
+    "account_id": 3,
+    "account_name": "Coinpeak Spot",
+    "as_of": "2026-06-30",
+    "security_id": 6,
+    "symbol": "BTC",
+    "security_name": "Bitcoin",
+    "asset_class": "crypto",
+    "quantity": "0.04",
+    "price": "101700.00",
+    "market_value": "4068.00",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 91,
+    "issue_ids": []
+   },
+   {
+    "id": 66,
+    "account_id": 3,
+    "account_name": "Coinpeak Spot",
+    "as_of": "2026-06-30",
+    "security_id": 7,
+    "symbol": "ETH",
+    "security_name": "Ether",
+    "asset_class": "crypto",
+    "quantity": "-0.05",
+    "price": "2705.00",
+    "market_value": "-135.25",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 92,
+    "issue_ids": [
+     7
+    ]
+   },
+   {
+    "id": 67,
+    "account_id": 3,
+    "account_name": "Coinpeak Spot",
+    "as_of": "2026-06-30",
+    "security_id": 8,
+    "symbol": "USD",
+    "security_name": "Cash (USD)",
+    "asset_class": "cash",
+    "quantity": "3233.34",
+    "price": "1",
+    "market_value": "3233.34",
+    "currency": "USD",
+    "extraction_method": "rule",
+    "provenance_id": 93,
+    "issue_ids": []
+   }
+  ],
+  "total_value": "46703.92",
+  "is_complete": false,
+  "missing_value_count": 1,
+  "currency": "USD"
+ },
+ "value_over_time": {
+  "currency": "USD",
+  "points": [
+   {
+    "date": "2026-01-31",
+    "value": "42502.58",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "30309.70"
+     },
+     {
+      "account_id": 2,
+      "value": "7090.00"
+     },
+     {
+      "account_id": 3,
+      "value": "5102.88"
+     }
+    ],
+    "is_complete": true,
+    "missing_account_ids": [],
+    "missing_value_count": 0,
+    "has_llm_values": false,
+    "issue_ids": []
+   },
+   {
+    "date": "2026-02-28",
+    "value": "37662.35",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "30506.35"
+     },
+     {
+      "account_id": 2,
+      "value": "7156.00"
+     }
+    ],
+    "is_complete": false,
+    "missing_account_ids": [
+     3
+    ],
+    "missing_value_count": 0,
+    "has_llm_values": false,
+    "issue_ids": []
+   },
+   {
+    "date": "2026-03-31",
+    "value": "43099.65",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "29881.51"
+     },
+     {
+      "account_id": 2,
+      "value": "6996.97"
+     },
+     {
+      "account_id": 3,
+      "value": "6221.17"
+     }
+    ],
+    "is_complete": true,
+    "missing_account_ids": [],
+    "missing_value_count": 0,
+    "has_llm_values": false,
+    "issue_ids": []
+   },
+   {
+    "date": "2026-04-30",
+    "value": "42548.71",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "29189.51"
+     },
+     {
+      "account_id": 2,
+      "value": "6930.22"
+     },
+     {
+      "account_id": 3,
+      "value": "6428.98"
+     }
+    ],
+    "is_complete": true,
+    "missing_account_ids": [],
+    "missing_value_count": 0,
+    "has_llm_values": false,
+    "issue_ids": []
+   },
+   {
+    "date": "2026-05-31",
+    "value": "45576.36",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "30328.31"
+     },
+     {
+      "account_id": 2,
+      "value": "8427.07"
+     },
+     {
+      "account_id": 3,
+      "value": "6820.98"
+     }
+    ],
+    "is_complete": true,
+    "missing_account_ids": [],
+    "missing_value_count": 0,
+    "has_llm_values": true,
+    "issue_ids": [
+     5
+    ]
+   },
+   {
+    "date": "2026-06-30",
+    "value": "46703.92",
+    "accounts": [
+     {
+      "account_id": 1,
+      "value": "30963.01"
+     },
+     {
+      "account_id": 2,
+      "value": "8574.82"
+     },
+     {
+      "account_id": 3,
+      "value": "7166.09"
+     }
+    ],
+    "is_complete": false,
+    "missing_account_ids": [],
+    "missing_value_count": 1,
+    "has_llm_values": true,
+    "issue_ids": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "exposure": {
+  "asset_class": {
+   "as_of": "2026-06-30",
+   "by": "asset_class",
+   "currency": "USD",
+   "total": "46703.92",
+   "items": [
+    {
+     "key": "equity",
+     "label": "US equity",
+     "value": "25626.50",
+     "weight": "0.5487",
+     "holding_ids": [
+      54,
+      56,
+      57,
+      62
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "cash",
+     "label": "Cash",
+     "value": "8139.67",
+     "weight": "0.1743",
+     "holding_ids": [
+      60,
+      64,
+      67
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "international_equity",
+     "label": "International equity",
+     "value": "4634.00",
+     "weight": "0.0992",
+     "holding_ids": [
+      58,
+      63
+     ],
+     "has_llm_values": true,
+     "issue_ids": []
+    },
+    {
+     "key": "bond",
+     "label": "Bonds",
+     "value": "4371.00",
+     "weight": "0.0936",
+     "holding_ids": [
+      55,
+      61
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "crypto",
+     "label": "Crypto",
+     "value": "3932.75",
+     "weight": "0.0842",
+     "holding_ids": [
+      65,
+      66
+     ],
+     "has_llm_values": false,
+     "issue_ids": [
+      7
+     ]
+    }
+   ],
+   "excluded": [
+    {
+     "holding_id": 59,
+     "symbol": "XQZT",
+     "reason": "No market value on the statement (unknown price)"
+    }
+   ]
+  },
+  "security": {
+   "as_of": "2026-06-30",
+   "by": "security",
+   "currency": "USD",
+   "total": "46703.92",
+   "items": [
+    {
+     "key": "VTI",
+     "label": "Vanguard Total Stock Market ETF",
+     "value": "16423.00",
+     "weight": "0.3516",
+     "holding_ids": [
+      57,
+      62
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "USD",
+     "label": "Cash (USD)",
+     "value": "8139.67",
+     "weight": "0.1743",
+     "holding_ids": [
+      60,
+      64,
+      67
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "AAPL",
+     "label": "Apple Inc.",
+     "value": "4903.00",
+     "weight": "0.1050",
+     "holding_ids": [
+      54
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "VXUS",
+     "label": "Vanguard Total International Stock ETF",
+     "value": "4634.00",
+     "weight": "0.0992",
+     "holding_ids": [
+      58,
+      63
+     ],
+     "has_llm_values": true,
+     "issue_ids": []
+    },
+    {
+     "key": "BND",
+     "label": "Vanguard Total Bond Market ETF",
+     "value": "4371.00",
+     "weight": "0.0936",
+     "holding_ids": [
+      55,
+      61
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "MSFT",
+     "label": "Microsoft Corp.",
+     "value": "4300.50",
+     "weight": "0.0921",
+     "holding_ids": [
+      56
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "BTC",
+     "label": "Bitcoin",
+     "value": "4068.00",
+     "weight": "0.0871",
+     "holding_ids": [
+      65
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "ETH",
+     "label": "Ether",
+     "value": "-135.25",
+     "weight": "-0.0029",
+     "holding_ids": [
+      66
+     ],
+     "has_llm_values": false,
+     "issue_ids": [
+      7
+     ]
+    }
+   ],
+   "excluded": [
+    {
+     "holding_id": 59,
+     "symbol": "XQZT",
+     "reason": "No market value on the statement (unknown price)"
+    }
+   ]
+  },
+  "account": {
+   "as_of": "2026-06-30",
+   "by": "account",
+   "currency": "USD",
+   "total": "46703.92",
+   "items": [
+    {
+     "key": "1",
+     "label": "Individual Brokerage",
+     "value": "30963.01",
+     "weight": "0.6630",
+     "holding_ids": [
+      54,
+      55,
+      56,
+      57,
+      58,
+      60
+     ],
+     "has_llm_values": false,
+     "issue_ids": []
+    },
+    {
+     "key": "2",
+     "label": "Roth IRA",
+     "value": "8574.82",
+     "weight": "0.1836",
+     "holding_ids": [
+      61,
+      62,
+      63,
+      64
+     ],
+     "has_llm_values": true,
+     "issue_ids": []
+    },
+    {
+     "key": "3",
+     "label": "Coinpeak Spot",
+     "value": "7166.09",
+     "weight": "0.1534",
+     "holding_ids": [
+      65,
+      66,
+      67
+     ],
+     "has_llm_values": false,
+     "issue_ids": [
+      7
+     ]
+    }
+   ],
+   "excluded": [
+    {
+     "holding_id": 59,
+     "symbol": "XQZT",
+     "reason": "No market value on the statement (unknown price)"
+    }
+   ]
+  }
+ },
+ "transactions": [
+  {
+   "id": 14,
+   "account_id": 2,
+   "account_name": "Roth IRA",
+   "date": "2026-01-02",
+   "type": "transfer_in",
+   "security_id": null,
+   "symbol": null,
+   "description": "Rollover contribution received",
+   "quantity": null,
+   "price": null,
+   "amount": "7000.00",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 14,
+   "issue_ids": []
+  },
+  {
+   "id": 15,
+   "account_id": 2,
+   "account_name": "Roth IRA",
+   "date": "2026-01-03",
+   "type": "buy",
+   "security_id": 1,
+   "symbol": "VTI",
+   "description": "Vanguard Total Stock Mkt ETF",
+   "quantity": "15",
+   "price": "283.90",
+   "amount": "-4258.50",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 15,
+   "issue_ids": []
+  },
+  {
+   "id": 16,
+   "account_id": 2,
+   "account_name": "Roth IRA",
+   "date": "2026-01-03",
+   "type": "buy",
+   "security_id": 4,
+   "symbol": "BND",
+   "description": "Vanguard Total Bond Mkt ETF",
+   "quantity": "30",
+   "price": "72.05",
+   "amount": "-2161.50",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 16,
+   "issue_ids": []
+  },
+  {
+   "id": 1,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-01-05",
+   "type": "deposit",
+   "security_id": null,
+   "symbol": null,
+   "description": "ACH DEPOSIT FROM CHK ****1102",
+   "quantity": null,
+   "price": null,
+   "amount": "30000.00",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 1,
+   "issue_ids": []
+  },
+  {
+   "id": 2,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-01-06",
+   "type": "buy",
+   "security_id": 1,
+   "symbol": "VTI",
+   "description": "Bought VANGUARD TOTAL STK MKT ETF",
+   "quantity": "40",
+   "price": "285.12",
+   "amount": "-11404.80",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 2,
+   "issue_ids": []
+  },
+  {
+   "id": 3,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-01-06",
+   "type": "buy",
+   "security_id": 2,
+   "symbol": "AAPL",
+   "description": "Bought APPLE INC",
+   "quantity": "25",
+   "price": "231.40",
+   "amount": "-5785.00",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 3,
+   "issue_ids": []
+  },
+  {
+   "id": 19,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-01-15",
+   "type": "deposit",
+   "security_id": null,
+   "symbol": null,
+   "description": "Bank deposit",
+   "quantity": null,
+   "price": null,
+   "amount": "5000.00",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 19,
+   "issue_ids": []
+  },
+  {
+   "id": 20,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-01-15",
+   "type": "buy",
+   "security_id": 6,
+   "symbol": "BTC",
+   "description": "Market buy BTC-USD",
+   "quantity": "0.05",
+   "price": "96200.00",
+   "amount": "-4819.62",
+   "fee": "9.62",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 20,
+   "issue_ids": []
+  },
+  {
+   "id": 4,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-01-20",
+   "type": "buy",
+   "security_id": 3,
+   "symbol": "MSFT",
+   "description": "Bought MICROSOFT CORP",
+   "quantity": "10",
+   "price": "418.75",
+   "amount": "-4187.50",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 4,
+   "issue_ids": []
+  },
+  {
+   "id": 21,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-02-03",
+   "type": "buy",
+   "security_id": 7,
+   "symbol": "ETH",
+   "description": "Market buy ETH-USD",
+   "quantity": "0.05",
+   "price": "3150.00",
+   "amount": "-157.82",
+   "fee": "0.32",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 21,
+   "issue_ids": []
+  },
+  {
+   "id": 5,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-02-14",
+   "type": "dividend",
+   "security_id": 2,
+   "symbol": "AAPL",
+   "description": "Qualified dividend APPLE INC",
+   "quantity": null,
+   "price": null,
+   "amount": "6.25",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 5,
+   "issue_ids": []
+  },
+  {
+   "id": 6,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-02-27",
+   "type": "buy",
+   "security_id": 4,
+   "symbol": "BND",
+   "description": "Bought VANGUARD TOTAL BOND MKT ETF",
+   "quantity": "30",
+   "price": "72.18",
+   "amount": "-2170.35",
+   "fee": "4.95",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 6,
+   "issue_ids": []
+  },
+  {
+   "id": 7,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-03-10",
+   "type": "sell",
+   "security_id": 2,
+   "symbol": "AAPL",
+   "description": "Sold APPLE INC (SEC fee 0.03)",
+   "quantity": "-5",
+   "price": "244.10",
+   "amount": "1220.47",
+   "fee": "0.03",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 7,
+   "issue_ids": []
+  },
+  {
+   "id": 22,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-03-20",
+   "type": "deposit",
+   "security_id": null,
+   "symbol": null,
+   "description": "Bank deposit",
+   "quantity": null,
+   "price": null,
+   "amount": "2000.00",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 22,
+   "issue_ids": []
+  },
+  {
+   "id": 23,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-03-21",
+   "type": "buy",
+   "security_id": 7,
+   "symbol": "ETH",
+   "description": "Market buy ETH-USD",
+   "quantity": "0.6",
+   "price": "2410.00",
+   "amount": "-1448.89",
+   "fee": "2.89",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 23,
+   "issue_ids": []
+  },
+  {
+   "id": 8,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-03-27",
+   "type": "dividend",
+   "security_id": 1,
+   "symbol": "VTI",
+   "description": "Ordinary dividend VANGUARD TOTAL STK MKT ETF",
+   "quantity": null,
+   "price": null,
+   "amount": "38.44",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "llm",
+   "provenance_id": 8,
+   "issue_ids": []
+  },
+  {
+   "id": 17,
+   "account_id": 2,
+   "account_name": "Roth IRA",
+   "date": "2026-03-31",
+   "type": "dividend",
+   "security_id": 4,
+   "symbol": "BND",
+   "description": "Vanguard Total Bond Mkt ETF",
+   "quantity": null,
+   "price": null,
+   "amount": "18.72",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 17,
+   "issue_ids": []
+  },
+  {
+   "id": 9,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-04-02",
+   "type": "buy",
+   "security_id": 5,
+   "symbol": "VXUS",
+   "description": "Bought VANGUARD TOTAL INTL STK ETF",
+   "quantity": "50",
+   "price": "63.20",
+   "amount": "-3160.00",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 9,
+   "issue_ids": []
+  },
+  {
+   "id": 10,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-04-02",
+   "type": "buy",
+   "security_id": 5,
+   "symbol": "VXUS",
+   "description": "Bought VANGUARD TOTAL INTL STK ETF",
+   "quantity": "50",
+   "price": "63.20",
+   "amount": "-3160.00",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 10,
+   "issue_ids": [
+    1
+   ]
+  },
+  {
+   "id": 24,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-04-18",
+   "type": "sell",
+   "security_id": 6,
+   "symbol": "BTC",
+   "description": "Market sell BTC-USD",
+   "quantity": "-0.01",
+   "price": "84500.00",
+   "amount": "843.31",
+   "fee": "1.69",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 24,
+   "issue_ids": []
+  },
+  {
+   "id": 25,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-05-02",
+   "type": "fee",
+   "security_id": null,
+   "symbol": null,
+   "description": "Network withdrawal fee",
+   "quantity": null,
+   "price": null,
+   "amount": "-1.50",
+   "fee": "1.50",
+   "currency": "EUR",
+   "extraction_method": "rule",
+   "provenance_id": 25,
+   "issue_ids": [
+    4
+   ]
+  },
+  {
+   "id": 18,
+   "account_id": 2,
+   "account_name": "Roth IRA",
+   "date": "2026-05-08",
+   "type": "transfer_in",
+   "security_id": 5,
+   "symbol": "VXUS",
+   "description": "Transfer of assets received in kind",
+   "quantity": "20",
+   "price": null,
+   "amount": "0.00",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "llm",
+   "provenance_id": 18,
+   "issue_ids": []
+  },
+  {
+   "id": 11,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-05-15",
+   "type": "dividend",
+   "security_id": 3,
+   "symbol": "MSFT",
+   "description": "Qualified dividend MICROSOFT CORP",
+   "quantity": null,
+   "price": null,
+   "amount": "8.30",
+   "fee": null,
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 11,
+   "issue_ids": []
+  },
+  {
+   "id": 26,
+   "account_id": 3,
+   "account_name": "Coinpeak Spot",
+   "date": "2026-06-10",
+   "type": "sell",
+   "security_id": 7,
+   "symbol": "ETH",
+   "description": "Market sell ETH-USD",
+   "quantity": "-0.7",
+   "price": "2600.00",
+   "amount": "1816.36",
+   "fee": "3.64",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 26,
+   "issue_ids": []
+  },
+  {
+   "id": 12,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": "2026-06-12",
+   "type": "buy",
+   "security_id": null,
+   "symbol": "XQZT",
+   "description": "Bought QUANTUM FREIGHT TR UNIT",
+   "quantity": "12",
+   "price": "18.40",
+   "amount": "-220.80",
+   "fee": "0.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 12,
+   "issue_ids": [
+    2
+   ]
+  },
+  {
+   "id": 13,
+   "account_id": 1,
+   "account_name": "Individual Brokerage",
+   "date": null,
+   "type": "fee",
+   "security_id": null,
+   "symbol": null,
+   "description": "Account maintenance fee",
+   "quantity": null,
+   "price": null,
+   "amount": "-25.00",
+   "fee": "25.00",
+   "currency": "USD",
+   "extraction_method": "rule",
+   "provenance_id": 13,
+   "issue_ids": [
+    3
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "id": 1,
+   "check": "duplicate",
+   "severity": "warning",
+   "message": "Same date, security, quantity, price and amount as transaction #9; possible double entry on the statement.",
+   "record_kind": "transaction",
+   "record_id": 10,
+   "account_id": 1,
+   "details": {
+    "duplicate_of": "9"
+   }
+  },
+  {
+   "id": 2,
+   "check": "unknown_security",
+   "severity": "warning",
+   "message": "Symbol XQZT is not in the securities master; asset class and price are unknown.",
+   "record_kind": "transaction",
+   "record_id": 12,
+   "account_id": 1,
+   "details": {
+    "symbol": "XQZT"
+   }
+  },
+  {
+   "id": 3,
+   "check": "missing_date",
+   "severity": "error",
+   "message": "Date column is blank ('--/--/--') on the 2026-06 statement; the row is kept without a date.",
+   "record_kind": "transaction",
+   "record_id": 13,
+   "account_id": 1,
+   "details": {
+    "statement_period": "2026-06"
+   }
+  },
+  {
+   "id": 4,
+   "check": "currency_mismatch",
+   "severity": "error",
+   "message": "Row is denominated in EUR but the account currency is USD; it is excluded from USD totals.",
+   "record_kind": "transaction",
+   "record_id": 25,
+   "account_id": 3,
+   "details": {
+    "row_currency": "EUR",
+    "account_currency": "USD"
+   }
+  },
+  {
+   "id": 5,
+   "check": "reconciliation",
+   "severity": "error",
+   "message": "Opening cash + activity = 598.72, but the statement's closing cash is 586.32 (difference -12.40).",
+   "record_kind": "holding",
+   "record_id": 50,
+   "account_id": 2,
+   "details": {
+    "period": "2026-05",
+    "expected": "598.72",
+    "reported": "586.32",
+    "difference": "-12.40"
+   }
+  },
+  {
+   "id": 6,
+   "check": "unknown_security",
+   "severity": "warning",
+   "message": "Position XQZT is not in the securities master and has no price; its value is unknown.",
+   "record_kind": "holding",
+   "record_id": 59,
+   "account_id": 1,
+   "details": {
+    "symbol": "XQZT"
+   }
+  },
+  {
+   "id": 7,
+   "check": "negative_holding",
+   "severity": "error",
+   "message": "Reported position in ETH is negative (-0.05); sells exceed recorded buys.",
+   "record_kind": "holding",
+   "record_id": 66,
+   "account_id": 3,
+   "details": {
+    "symbol": "ETH",
+    "quantity": "-0.05"
+   }
+  }
+ ],
+ "provenance": {
+  "transaction/14": {
+   "kind": "transaction",
+   "id": 14,
+   "provenance": {
+    "id": 14,
+    "source_file": "harbor_roth_ira_2026-01.pdf",
+    "page": 3,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "2026-01-02 | CONTRIBUTION | - | Rollover contribution received |  |  | $7,000.00"
+   }
+  },
+  "transaction/15": {
+   "kind": "transaction",
+   "id": 15,
+   "provenance": {
+    "id": 15,
+    "source_file": "harbor_roth_ira_2026-01.pdf",
+    "page": 3,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "raw_text": "2026-01-03 | PURCHASE | VTI | Vanguard Total Stock Mkt ETF | 15.000 | $283.90 | -$4,258.50"
+   }
+  },
+  "transaction/16": {
+   "kind": "transaction",
+   "id": 16,
+   "provenance": {
+    "id": 16,
+    "source_file": "harbor_roth_ira_2026-01.pdf",
+    "page": 3,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "raw_text": "2026-01-03 | PURCHASE | BND | Vanguard Total Bond Mkt ETF | 30.000 | $72.05 | -$2,161.50"
+   }
+  },
+  "transaction/1": {
+   "kind": "transaction",
+   "id": 1,
+   "provenance": {
+    "id": 1,
+    "source_file": "northwind_individual_2026-01.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "01/05/26  ACH DEPOSIT FROM CHK ****1102                                           30,000.00"
+   }
+  },
+  "transaction/2": {
+   "kind": "transaction",
+   "id": 2,
+   "provenance": {
+    "id": 2,
+    "source_file": "northwind_individual_2026-01.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "raw_text": "01/06/26  Bought VANGUARD TOTAL STK MKT ETF        VTI      40.0000   285.1200  (11,404.80)"
+   }
+  },
+  "transaction/3": {
+   "kind": "transaction",
+   "id": 3,
+   "provenance": {
+    "id": 3,
+    "source_file": "northwind_individual_2026-01.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "raw_text": "01/06/26  Bought APPLE INC                         AAPL     25.0000   231.4000   (5,785.00)"
+   }
+  },
+  "transaction/19": {
+   "kind": "transaction",
+   "id": 19,
+   "provenance": {
+    "id": 19,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "raw_text": "2026-01-15T11:14:26Z,DEPOSIT,USD,,,5000.00,0,USD"
+   }
+  },
+  "transaction/20": {
+   "kind": "transaction",
+   "id": 20,
+   "provenance": {
+    "id": 20,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "raw_text": "2026-01-15T12:21:39Z,BUY,BTC-USD,0.05,96200.00,4810.00,9.62,USD"
+   }
+  },
+  "transaction/4": {
+   "kind": "transaction",
+   "id": 4,
+   "provenance": {
+    "id": 4,
+    "source_file": "northwind_individual_2026-01.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "raw_text": "01/20/26  Bought MICROSOFT CORP                    MSFT     10.0000   418.7500   (4,187.50)"
+   }
+  },
+  "transaction/21": {
+   "kind": "transaction",
+   "id": 21,
+   "provenance": {
+    "id": 21,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "raw_text": "2026-02-03T13:28:52Z,BUY,ETH-USD,0.05,3150.00,157.50,0.32,USD"
+   }
+  },
+  "transaction/5": {
+   "kind": "transaction",
+   "id": 5,
+   "provenance": {
+    "id": 5,
+    "source_file": "northwind_individual_2026-02.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "02/14/26  Qualified dividend APPLE INC             AAPL                                6.25"
+   }
+  },
+  "transaction/6": {
+   "kind": "transaction",
+   "id": 6,
+   "provenance": {
+    "id": 6,
+    "source_file": "northwind_individual_2026-02.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "raw_text": "02/27/26  Bought VANGUARD TOTAL BOND MKT ETF       BND      30.0000    72.1800   (2,170.35)"
+   }
+  },
+  "transaction/7": {
+   "kind": "transaction",
+   "id": 7,
+   "provenance": {
+    "id": 7,
+    "source_file": "northwind_individual_2026-03.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "03/10/26  Sold APPLE INC (SEC fee 0.03)            AAPL      5.0000   244.1000     1,220.47"
+   }
+  },
+  "transaction/22": {
+   "kind": "transaction",
+   "id": 22,
+   "provenance": {
+    "id": 22,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "raw_text": "2026-03-20T14:35:05Z,DEPOSIT,USD,,,2000.00,0,USD"
+   }
+  },
+  "transaction/23": {
+   "kind": "transaction",
+   "id": 23,
+   "provenance": {
+    "id": 23,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "raw_text": "2026-03-21T15:42:18Z,BUY,ETH-USD,0.6,2410.00,1446.00,2.89,USD"
+   }
+  },
+  "transaction/8": {
+   "kind": "transaction",
+   "id": 8,
+   "provenance": {
+    "id": 8,
+    "source_file": "northwind_individual_2026-03.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "llm",
+    "raw_text": "VANGUARD TOTAL STK MKT ETF  Div  Pay date 03/27  Rec 03/24  .9611/sh x 40\nOrdinary div . . . . . . . . . . . . . . . . . . . 38.44 (1)"
+   }
+  },
+  "transaction/17": {
+   "kind": "transaction",
+   "id": 17,
+   "provenance": {
+    "id": 17,
+    "source_file": "harbor_roth_ira_2026-03.pdf",
+    "page": 3,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "2026-03-31 | DIVIDEND | BND | Vanguard Total Bond Mkt ETF |  |  | $18.72"
+   }
+  },
+  "transaction/9": {
+   "kind": "transaction",
+   "id": 9,
+   "provenance": {
+    "id": 9,
+    "source_file": "northwind_individual_2026-04.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "04/02/26  Bought VANGUARD TOTAL INTL STK ETF       VXUS     50.0000    63.2000   (3,160.00)"
+   }
+  },
+  "transaction/10": {
+   "kind": "transaction",
+   "id": 10,
+   "provenance": {
+    "id": 10,
+    "source_file": "northwind_individual_2026-04.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "raw_text": "04/02/26  Bought VANGUARD TOTAL INTL STK ETF       VXUS     50.0000    63.2000   (3,160.00)"
+   }
+  },
+  "transaction/24": {
+   "kind": "transaction",
+   "id": 24,
+   "provenance": {
+    "id": 24,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "raw_text": "2026-04-18T16:49:31Z,SELL,BTC-USD,0.01,84500.00,845.00,1.69,USD"
+   }
+  },
+  "transaction/25": {
+   "kind": "transaction",
+   "id": 25,
+   "provenance": {
+    "id": 25,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "raw_text": "2026-05-02T17:56:44Z,FEE,EUR,,,1.50,1.50,EUR"
+   }
+  },
+  "transaction/18": {
+   "kind": "transaction",
+   "id": 18,
+   "provenance": {
+    "id": 18,
+    "source_file": "harbor_roth_ira_2026-05.pdf",
+    "page": 3,
+    "line_or_row": 9,
+    "extraction_method": "llm",
+    "raw_text": "Transfer of assets received from prior custodian (ACAT #88-201744)\n  20 shs VXUS  Vanguard Total Intl Stk ETF   cost basis not provided*"
+   }
+  },
+  "transaction/11": {
+   "kind": "transaction",
+   "id": 11,
+   "provenance": {
+    "id": 11,
+    "source_file": "northwind_individual_2026-05.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "05/15/26  Qualified dividend MICROSOFT CORP        MSFT                                8.30"
+   }
+  },
+  "transaction/26": {
+   "kind": "transaction",
+   "id": 26,
+   "provenance": {
+    "id": 26,
+    "source_file": "coinpeak_trades_2026H1.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "2026-06-10T09:03:57Z,SELL,ETH-USD,0.7,2600.00,1820.00,3.64,USD"
+   }
+  },
+  "transaction/12": {
+   "kind": "transaction",
+   "id": 12,
+   "provenance": {
+    "id": 12,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "raw_text": "06/12/26  Bought QUANTUM FREIGHT TR UNIT           XQZT     12.0000    18.4000     (220.80)"
+   }
+  },
+  "transaction/13": {
+   "kind": "transaction",
+   "id": 13,
+   "provenance": {
+    "id": 13,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "raw_text": "--/--/--   Account maintenance fee                              (25.00)"
+   }
+  },
+  "holding/54": {
+   "kind": "holding",
+   "id": 54,
+   "provenance": {
+    "id": 80,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 14,
+    "extraction_method": "rule",
+    "raw_text": "AAPL  Apple Inc.                                          20      245.15      4,903.00"
+   }
+  },
+  "holding/55": {
+   "kind": "holding",
+   "id": 55,
+   "provenance": {
+    "id": 81,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 15,
+    "extraction_method": "rule",
+    "raw_text": "BND   Vanguard Total Bond Market ETF                      30       72.85      2,185.50"
+   }
+  },
+  "holding/56": {
+   "kind": "holding",
+   "id": 56,
+   "provenance": {
+    "id": 82,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 16,
+    "extraction_method": "rule",
+    "raw_text": "MSFT  Microsoft Corp.                                     10      430.05      4,300.50"
+   }
+  },
+  "holding/57": {
+   "kind": "holding",
+   "id": 57,
+   "provenance": {
+    "id": 83,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 17,
+    "extraction_method": "rule",
+    "raw_text": "VTI   Vanguard Total Stock Market ETF                     40      298.60     11,944.00"
+   }
+  },
+  "holding/58": {
+   "kind": "holding",
+   "id": 58,
+   "provenance": {
+    "id": 84,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 18,
+    "extraction_method": "rule",
+    "raw_text": "VXUS  Vanguard Total International Stock ETF              50       66.20      3,310.00"
+   }
+  },
+  "holding/59": {
+   "kind": "holding",
+   "id": 59,
+   "provenance": {
+    "id": 85,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 19,
+    "extraction_method": "rule",
+    "raw_text": "XQZT  QUANTUM FREIGHT TR UNIT                             12         N/A           N/A"
+   }
+  },
+  "holding/60": {
+   "kind": "holding",
+   "id": 60,
+   "provenance": {
+    "id": 86,
+    "source_file": "northwind_individual_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 20,
+    "extraction_method": "rule",
+    "raw_text": "USD   Cash (USD)                                     4320.01        1.00      4,320.01"
+   }
+  },
+  "holding/61": {
+   "kind": "holding",
+   "id": 61,
+   "provenance": {
+    "id": 87,
+    "source_file": "harbor_roth_ira_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 14,
+    "extraction_method": "rule",
+    "raw_text": "BND   Vanguard Total Bond Market ETF                      30       72.85      2,185.50"
+   }
+  },
+  "holding/62": {
+   "kind": "holding",
+   "id": 62,
+   "provenance": {
+    "id": 88,
+    "source_file": "harbor_roth_ira_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 15,
+    "extraction_method": "rule",
+    "raw_text": "VTI   Vanguard Total Stock Market ETF                     15      298.60      4,479.00"
+   }
+  },
+  "holding/63": {
+   "kind": "holding",
+   "id": 63,
+   "provenance": {
+    "id": 89,
+    "source_file": "harbor_roth_ira_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 16,
+    "extraction_method": "llm",
+    "raw_text": "VXUS  Vanguard Total International Stock ETF              20       66.20      1,324.00"
+   }
+  },
+  "holding/64": {
+   "kind": "holding",
+   "id": 64,
+   "provenance": {
+    "id": 90,
+    "source_file": "harbor_roth_ira_2026-06.pdf",
+    "page": 1,
+    "line_or_row": 17,
+    "extraction_method": "rule",
+    "raw_text": "USD   Cash (USD)                                      586.32        1.00        586.32"
+   }
+  },
+  "holding/65": {
+   "kind": "holding",
+   "id": 65,
+   "provenance": {
+    "id": 91,
+    "source_file": "coinpeak_balances_2026-06.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "raw_text": "2026-06-30,BTC,0.04,101700.00,4068.00"
+   }
+  },
+  "holding/66": {
+   "kind": "holding",
+   "id": 66,
+   "provenance": {
+    "id": 92,
+    "source_file": "coinpeak_balances_2026-06.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "raw_text": "2026-06-30,ETH,-0.05,2705.00,-135.25"
+   }
+  },
+  "holding/67": {
+   "kind": "holding",
+   "id": 67,
+   "provenance": {
+    "id": 93,
+    "source_file": "coinpeak_balances_2026-06.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "raw_text": "2026-06-30,USD,3233.34,1,3233.34"
+   }
+  },
+  "holding/50": {
+   "kind": "holding",
+   "id": 50,
+   "provenance": {
+    "id": 76,
+    "source_file": "harbor_roth_ira_2026-05.pdf",
+    "page": 1,
+    "line_or_row": 17,
+    "extraction_method": "rule",
+    "raw_text": "USD   Cash (USD)                                      586.32        1.00        586.32"
+   }
+  }
+ }
+}
