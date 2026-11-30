@@ -1,0 +1,436 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+  "file_type": "pdf",
+  "institution": "Cascade Brokerage Services",
+  "account": {
+    "account_id": "CB-5520-117",
+    "name": "Taxable Brokerage",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Acct # CB-5520-117 Taxable Brokerage"
+  },
+  "period": {
+    "start": "2026-03-01",
+    "end": "2026-05-31"
+  },
+  "opening_balance": {
+    "amount": "0.00",
+    "currency": "USD",
+    "as_of": "2026-03-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 4
+    },
+    "raw_text": "Opening Cash 0.00",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "1891.11",
+    "currency": "USD",
+    "as_of": "2026-05-31",
+    "location": {
+      "page": 1,
+      "line_or_row": 5
+    },
+    "raw_text": "Closing Cash 1,891.11",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%Y-%m-%d",
+    "%m/%d/%Y",
+    "%d %b %Y"
+  ],
+  "transactions": [
+    {
+      "id": "cb-t001",
+      "date": "2026-03-17",
+      "date_raw": "2026-03-17",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "transfer_in",
+      "symbol": null,
+      "description": "Transfer from Northbridge NB-4471-2093",
+      "quantity": null,
+      "price": null,
+      "amount": "5000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": "NB-4471-2093",
+      "location": {
+        "page": 1,
+        "line_or_row": 9
+      },
+      "raw_text": "2026-03-17 XFER IN Transfer from Northbridge NB-4471-2093 5,000.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t002",
+      "date": "2026-03-18",
+      "date_raw": "2026-03-18",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD (KGSL)",
+      "quantity": "50",
+      "price": "31.40",
+      "amount": "-1571.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 10
+      },
+      "raw_text": "2026-03-18 BUY KINGSLEY STEEL LTD (KGSL) 50 31.40 1.00 (1,571.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t003",
+      "date": "2026-03-24",
+      "date_raw": "03/24/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "ORNX",
+      "description": "ORINEX PHARMACEUTICALS (ORNX)",
+      "quantity": "10",
+      "price": "135.20",
+      "amount": "-1353.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 11
+      },
+      "raw_text": "03/24/2026 BUY ORINEX PHARMACEUTICALS (ORNX) 10 135.20 1.00 (1,353.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t004",
+      "date": "2026-04-01",
+      "date_raw": "2026-04-01",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "Electronic funds transfer",
+      "quantity": null,
+      "price": null,
+      "amount": "2000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 12
+      },
+      "raw_text": "2026-04-01 EFT Electronic funds transfer 2,000.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t005",
+      "date": "2026-04-02",
+      "date_raw": "2026-04-02",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF (BWTM)",
+      "quantity": "12",
+      "price": "109.75",
+      "amount": "-1317.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 13
+      },
+      "raw_text": "2026-04-02 BUY BRIDGEWAY TOTAL MKT ETF (BWTM) 12 109.75 (1,317.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t006",
+      "date": null,
+      "date_raw": null,
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD DIV * (KGSL)",
+      "quantity": null,
+      "price": null,
+      "amount": "12.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 14
+      },
+      "raw_text": "DIV KINGSLEY STEEL LTD DIV * (KGSL) 12.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t007",
+      "date": "2026-04-14",
+      "date_raw": "14 Apr 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD (KGSL)",
+      "quantity": "-20",
+      "price": "33.05",
+      "amount": "660.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 15
+      },
+      "raw_text": "14 Apr 2026 SELL KINGSLEY STEEL LTD (KGSL) 20 33.05 1.00 660.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t008",
+      "date": null,
+      "date_raw": "04/31/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "CREDIT INTEREST",
+      "quantity": null,
+      "price": null,
+      "amount": "1.84",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 3
+      },
+      "raw_text": "04/31/2026 INT CREDIT INTEREST 1.84",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t009",
+      "date": "2026-05-04",
+      "date_raw": "2026-05-04",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "MPLW",
+      "description": "MAPLEWOOD FOODS CORP (MPLW)",
+      "quantity": "20",
+      "price": "51.15",
+      "amount": "-1024.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "2026-05-04 BUY MAPLEWOOD FOODS CORP (MPLW) 20 51.15 1.00 (1,024.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t010",
+      "date": "2026-05-15",
+      "date_raw": "2026-05-15",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "OUTGOING WIRE FEE",
+      "quantity": null,
+      "price": null,
+      "amount": "-25.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 5
+      },
+      "raw_text": "2026-05-15 FEE OUTGOING WIRE FEE (25.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t011",
+      "date": "2026-05-15",
+      "date_raw": "2026-05-15",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "withdrawal",
+      "symbol": null,
+      "description": "OUTGOING WIRE",
+      "quantity": null,
+      "price": null,
+      "amount": "-500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 6
+      },
+      "raw_text": "2026-05-15 WIRE OUT OUTGOING WIRE (500.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t012",
+      "date": "2026-05-22",
+      "date_raw": "05/22/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF DIV (BWTM)",
+      "quantity": null,
+      "price": null,
+      "amount": "4.80",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 7
+      },
+      "raw_text": "05/22/2026 DIV BRIDGEWAY TOTAL MKT ETF DIV (BWTM) 4.80",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-t013",
+      "date": "2026-05-29",
+      "date_raw": "2026-05-29",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "CREDIT INTEREST",
+      "quantity": null,
+      "price": null,
+      "amount": "1.97",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "2026-05-29 INT CREDIT INTEREST 1.97",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "cb-h001",
+      "as_of": "2026-05-31",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF",
+      "quantity": "12",
+      "price": "111.05",
+      "market_value": "1332.60",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 11
+      },
+      "raw_text": "BWTM BRIDGEWAY TOTAL MKT ETF 12 111.05 1,332.60",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-h002",
+      "as_of": "2026-05-31",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD",
+      "quantity": "30",
+      "price": "32.70",
+      "market_value": "981.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 12
+      },
+      "raw_text": "KGSL KINGSLEY STEEL LTD 30 32.70 981.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-h003",
+      "as_of": "2026-05-31",
+      "symbol": "MPLW",
+      "description": "MAPLEWOOD FOODS CORP",
+      "quantity": "20",
+      "price": "50.88",
+      "market_value": "1017.60",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 13
+      },
+      "raw_text": "MPLW MAPLEWOOD FOODS CORP 20 50.88 1,017.60",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cb-h004",
+      "as_of": "2026-05-31",
+      "symbol": "ORNX",
+      "description": "ORINEX PHARMACEUTICALS",
+      "quantity": "10",
+      "price": "139.40",
+      "market_value": "1394.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 14
+      },
+      "raw_text": "ORNX ORINEX PHARMACEUTICALS 10 139.40 1,394.00",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [
+    {
+      "check": "missing_date",
+      "record_id": "cb-t006",
+      "location": {
+        "page": 1,
+        "line_or_row": 14
+      },
+      "detail": "KGSL dividend row has an empty date cell."
+    },
+    {
+      "check": "invalid_date",
+      "record_id": "cb-t008",
+      "location": {
+        "page": 2,
+        "line_or_row": 3
+      },
+      "detail": "Interest row dated 04/31/2026; April has 30 days."
+    }
+  ],
+  "notes": [
+    "New account funded 2026-03-17 by transfer from Northbridge (cb-t001 <-> nb-t013).",
+    "Activity table continues on page 2 with a title but NO repeated column header.",
+    "Holdings table has no asset-class column (asset_class is null; see securities master).",
+    "Rows with a missing/invalid date still count toward the cash reconciliation."
+  ]
+}

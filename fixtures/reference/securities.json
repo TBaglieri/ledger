@@ -1,0 +1,68 @@
+[
+  {
+    "symbol": "BWTM",
+    "name": "Bridgeway Total Market ETF",
+    "asset_class": "etf",
+    "currency": "USD"
+  },
+  {
+    "symbol": "KGSL",
+    "name": "Kingsley Steel Ltd",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "MPLW",
+    "name": "Maplewood Foods Corp",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "ORNX",
+    "name": "Orinex Pharmaceuticals Inc",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "SLTE",
+    "name": "Solterra Energy Inc",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "UST27",
+    "name": "US Treasury Note 4.125% 08/31/2027 ($1,000 par)",
+    "asset_class": "bond",
+    "currency": "USD"
+  },
+  {
+    "symbol": "VTRB",
+    "name": "Vantor Robotics Inc",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "BTC",
+    "name": "Bitcoin",
+    "asset_class": "crypto",
+    "currency": "USD"
+  },
+  {
+    "symbol": "ETH",
+    "name": "Ether",
+    "asset_class": "crypto",
+    "currency": "USD"
+  },
+  {
+    "symbol": "SOL",
+    "name": "Solana",
+    "asset_class": "crypto",
+    "currency": "USD"
+  },
+  {
+    "symbol": "TDC",
+    "name": "Tidewater Coin (exchange token)",
+    "asset_class": "crypto",
+    "currency": "USD"
+  }
+]

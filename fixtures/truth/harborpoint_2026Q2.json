@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+  "file_type": "pdf",
+  "institution": "Harbor Point Investments",
+  "account": {
+    "account_id": "HP-88-310572",
+    "name": "Joint Investment Account",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Account HP-88-310572 (Joint Investment Account)"
+  },
+  "period": {
+    "start": "2026-04-01",
+    "end": "2026-06-30"
+  },
+  "opening_balance": {
+    "amount": "3412.58",
+    "currency": "USD",
+    "as_of": "2026-04-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 5
+    },
+    "raw_text": "Cash balance 01-Apr-2026 3,412.58",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "3453.63",
+    "currency": "USD",
+    "as_of": "2026-06-30",
+    "location": {
+      "page": 1,
+      "line_or_row": 6
+    },
+    "raw_text": "Cash balance 30-Jun-2026 3,453.63",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%d-%b-%Y",
+    "%Y-%m-%d"
+  ],
+  "transactions": [
+    {
+      "id": "hp-t001",
+      "date": "2026-04-02",
+      "date_raw": "02-Apr-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc (ORNX)",
+      "quantity": "8",
+      "price": "133.75",
+      "amount": "-1076.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "02-Apr-2026 BUY Orinex Pharmaceuticals Inc (ORNX) 8 133.75 6.50 1,076.50-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t002",
+      "date": "2026-04-10",
+      "date_raw": "2026-04-10",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc (SLTE) $0.12/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "18.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 5
+      },
+      "raw_text": "2026-04-10 DIV Solterra Energy Inc (SLTE) $0.12/sh 18.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t003",
+      "date": "2026-04-17",
+      "date_raw": "17-Apr-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF (BWTM)",
+      "quantity": "-10",
+      "price": "112.80",
+      "amount": "1128.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 6
+      },
+      "raw_text": "17-Apr-2026 SELL Bridgeway Total Market ETF (BWTM) 10 112.80 1,128.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t004",
+      "date": "2026-04-30",
+      "date_raw": "2026-04-30",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "1.15",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 7
+      },
+      "raw_text": "2026-04-30 INT Money market interest 1.15",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t005",
+      "date": "2026-05-05",
+      "date_raw": "05-May-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp (MPLW)",
+      "quantity": "25",
+      "price": "50.40",
+      "amount": "-1266.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "05-May-2026 BUY Maplewood Foods Corp (MPLW) 25 50.40 6.50 1,266.50-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t006",
+      "date": "2026-05-20",
+      "date_raw": "2026-05-20",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc (VTRB) [b]",
+      "quantity": "30",
+      "price": "51.10",
+      "amount": "-1539.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 9
+      },
+      "raw_text": "2026-05-20 BUY Vantor Robotics Inc (VTRB) [b] 30 51.10 6.50 1,539.50-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t007",
+      "date": "2026-05-29",
+      "date_raw": "29-May-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "0.98",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 10
+      },
+      "raw_text": "29-May-2026 INT Money market interest 0.98",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t008",
+      "date": "2026-06-05",
+      "date_raw": "2026-06-05",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "Check deposit",
+      "quantity": null,
+      "price": null,
+      "amount": "1500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 11
+      },
+      "raw_text": "2026-06-05 DEP Check deposit 1,500.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t009",
+      "date": "2026-06-12",
+      "date_raw": "12-Jun-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc (SLTE)",
+      "quantity": "-50",
+      "price": "25.30",
+      "amount": "1258.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 12
+      },
+      "raw_text": "12-Jun-2026 SELL Solterra Energy Inc (SLTE) 50 25.30 6.50 1,258.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t010",
+      "date": "2026-06-19",
+      "date_raw": "2026-06-19",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF (BWTM) $0.42/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "8.40",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 2
+      },
+      "raw_text": "2026-06-19 DIV Bridgeway Total Market ETF (BWTM) $0.42/sh 8.40",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t011",
+      "date": "2026-06-24",
+      "date_raw": "2026-06-24",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "Quarterly advisory fee [a]",
+      "quantity": null,
+      "price": null,
+      "amount": "-37.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 3
+      },
+      "raw_text": "2026-06-24 FEE Quarterly advisory fee [a] 37.50-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t012",
+      "date": "2026-06-30",
+      "date_raw": "30-Jun-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "1.02",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 4
+      },
+      "raw_text": "30-Jun-2026 INT Money market interest 1.02",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-t013",
+      "date": "2026-05-15",
+      "date_raw": "15-May-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "split",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc 3-for-1 forward split",
+      "quantity": "80",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 6
+      },
+      "raw_text": "On 15-May-2026 Vantor Robotics Inc (VTRB) completed a three-for-one forward stock split.\nYour position of 40 shares held on the record date was adjusted to 120 shares, and the\n80 additional shares were credited to your account at no cost. No cash was paid or\nreceived, and your cost basis per share was divided by three.",
+      "extraction_hint": "llm",
+      "split_ratio": "3:1"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "hp-h001",
+      "as_of": "2026-03-31",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "30",
+      "price": "110.42",
+      "market_value": "3312.60",
+      "currency": "USD",
+      "asset_class": "etf",
+      "location": {
+        "page": 1,
+        "line_or_row": 9
+      },
+      "raw_text": "BWTM Bridgeway Total Market ETF ETF 30 110.42 3,312.60",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h002",
+      "as_of": "2026-03-31",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "150",
+      "price": "23.95",
+      "market_value": "3592.50",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 10
+      },
+      "raw_text": "SLTE Solterra Energy Inc Equity 150 23.95 3,592.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h003",
+      "as_of": "2026-03-31",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc",
+      "quantity": "40",
+      "price": "148.20",
+      "market_value": "5928.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 11
+      },
+      "raw_text": "VTRB Vantor Robotics Inc Equity 40 148.20 5,928.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h004",
+      "as_of": "2026-06-30",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "20",
+      "price": "113.20",
+      "market_value": "2264.00",
+      "currency": "USD",
+      "asset_class": "etf",
+      "location": {
+        "page": 3,
+        "line_or_row": 12
+      },
+      "raw_text": "BWTM Bridgeway Total Market ETF ETF 20 113.20 2,264.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h005",
+      "as_of": "2026-06-30",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp",
+      "quantity": "25",
+      "price": "51.30",
+      "market_value": "1282.50",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 13
+      },
+      "raw_text": "MPLW Maplewood Foods Corp Equity 25 51.30 1,282.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h006",
+      "as_of": "2026-06-30",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "8",
+      "price": "141.05",
+      "market_value": "1128.40",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 14
+      },
+      "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 8 141.05 1,128.40",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h007",
+      "as_of": "2026-06-30",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "100",
+      "price": "25.10",
+      "market_value": "2510.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 15
+      },
+      "raw_text": "SLTE Solterra Energy Inc Equity 100 25.10 2,510.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hp-h008",
+      "as_of": "2026-06-30",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc",
+      "quantity": "150",
+      "price": "52.35",
+      "market_value": "7852.50",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 16
+      },
+      "raw_text": "VTRB Vantor Robotics Inc Equity 150 52.35 7,852.50",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [
+    {
+      "check": "reconciliation",
+      "record_id": "closing_balance",
+      "location": {
+        "page": 1,
+        "line_or_row": 6
+      },
+      "detail": "Stated closing cash 3453.63 but opening 3412.58 + activity = 3408.63; statement overstates cash by 45.00.",
+      "expected_difference": "45.00"
+    }
+  ],
+  "notes": [
+    "Two holdings snapshots: 2026-03-31 (opening) and 2026-06-30 (closing).",
+    "Transaction table runs from page 2 onto page 3 with no title or column header.",
+    "The VTRB split (hp-t013) exists only in the prose 'Corporate Actions' paragraph.",
+    "The stated closing cash is deliberately 45.00 higher than the arithmetic."
+  ]
+}

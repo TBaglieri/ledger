@@ -1,0 +1,498 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+  "file_type": "pdf",
+  "institution": "Northbridge Securities LLC",
+  "account": {
+    "account_id": "NB-4471-2093",
+    "name": "Individual Brokerage Account",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Account Number: NB-4471-2093"
+  },
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-03-31"
+  },
+  "opening_balance": {
+    "amount": "0.00",
+    "currency": "USD",
+    "as_of": "2026-01-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 7
+    },
+    "raw_text": "Beginning cash balance $0.00",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "2819.50",
+    "currency": "USD",
+    "as_of": "2026-03-31",
+    "location": {
+      "page": 1,
+      "line_or_row": 8
+    },
+    "raw_text": "Ending cash balance $2,819.50",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%m/%d/%Y",
+    "%b %d, %Y"
+  ],
+  "transactions": [
+    {
+      "id": "nb-t001",
+      "date": "2026-01-05",
+      "date_raw": "01/05/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "ACH deposit - initial funding",
+      "quantity": null,
+      "price": null,
+      "amount": "25000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "01/05/2026 Deposit ACH deposit - initial funding 25,000.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t002",
+      "date": "2026-01-06",
+      "date_raw": "01/06/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "40",
+      "price": "112.35",
+      "amount": "-4494.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 5
+      },
+      "raw_text": "01/06/2026 Bought Bridgeway Total Market ETF BWTM 40 112.35 -4,494.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t003",
+      "date": "2026-01-06",
+      "date_raw": "01/06/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp",
+      "quantity": "60",
+      "price": "48.20",
+      "amount": "-2896.95",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 6
+      },
+      "raw_text": "01/06/2026 Bought Maplewood Foods Corp MPLW 60 48.20 4.95 -2,896.95",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t004",
+      "date": "2026-01-12",
+      "date_raw": "01/12/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "25",
+      "price": "131.10",
+      "amount": "-3282.45",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 7
+      },
+      "raw_text": "01/12/2026 Bought Orinex Pharmaceuticals Inc ORNX 25 131.10 4.95 -3,282.45",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t005",
+      "date": "2026-01-20",
+      "date_raw": "Jan 20, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "UST27",
+      "description": "US Treasury Note 4.125% 08/31/2027 [3]",
+      "quantity": "5",
+      "price": "998.50",
+      "amount": "-4992.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "Jan 20, 2026 Bought US Treasury Note 4.125% 08/31/2027 [3] UST27 5 998.50 -4,992.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t006",
+      "date": "2026-01-30",
+      "date_raw": "01/30/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest [1]",
+      "quantity": null,
+      "price": null,
+      "amount": "3.12",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 9
+      },
+      "raw_text": "01/30/2026 Interest Sweep interest [1] 3.12",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t007",
+      "date": "2026-02-03",
+      "date_raw": "02/03/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "100",
+      "price": "22.75",
+      "amount": "-2279.95",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 10
+      },
+      "raw_text": "02/03/2026 Bought Solterra Energy Inc SLTE 100 22.75 4.95 -2,279.95",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t008",
+      "date": "2026-02-13",
+      "date_raw": "02/13/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "MPLW",
+      "description": "Cash dividend $0.38/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "22.80",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 11
+      },
+      "raw_text": "02/13/2026 Dividend Cash dividend $0.38/sh MPLW 22.80",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t009",
+      "date": "2026-02-18",
+      "date_raw": "02/18/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "-10",
+      "price": "140.60",
+      "amount": "1401.05",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 12
+      },
+      "raw_text": "02/18/2026 Sold Orinex Pharmaceuticals Inc ORNX -10 140.60 4.95 1,401.05",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t010",
+      "date": "2026-02-27",
+      "date_raw": "Feb 27, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest [1]",
+      "quantity": null,
+      "price": null,
+      "amount": "2.87",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 13
+      },
+      "raw_text": "Feb 27, 2026 Interest Sweep interest [1] 2.87",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t011",
+      "date": "2026-03-02",
+      "date_raw": "03/02/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "Account maintenance fee [2]",
+      "quantity": null,
+      "price": null,
+      "amount": "-15.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 4
+      },
+      "raw_text": "03/02/2026 Fee Account maintenance fee [2] -15.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t012",
+      "date": "2026-03-09",
+      "date_raw": "03/09/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "15",
+      "price": "108.90",
+      "amount": "-1633.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 5
+      },
+      "raw_text": "03/09/2026 Bought Bridgeway Total Market ETF BWTM 15 108.90 -1,633.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t013",
+      "date": "2026-03-16",
+      "date_raw": "03/16/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "transfer_out",
+      "symbol": null,
+      "description": "Transfer to Cascade Brokerage CB-5520-117",
+      "quantity": null,
+      "price": null,
+      "amount": "-5000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": "CB-5520-117",
+      "location": {
+        "page": 3,
+        "line_or_row": 6
+      },
+      "raw_text": "03/16/2026 Transfer Out Transfer to Cascade Brokerage CB-5520-117 -5,000.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t014",
+      "date": "2026-03-20",
+      "date_raw": "03/20/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "Cash dividend $0.41/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "22.55",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 7
+      },
+      "raw_text": "03/20/2026 Dividend Cash dividend $0.41/sh BWTM 22.55",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t015",
+      "date": "2026-03-27",
+      "date_raw": "03/27/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "-40",
+      "price": "24.10",
+      "amount": "959.05",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 3,
+        "line_or_row": 8
+      },
+      "raw_text": "03/27/2026 Sold Solterra Energy Inc SLTE -40 24.10 4.95 959.05",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-t016",
+      "date": "2026-03-31",
+      "date_raw": "Mar 31, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest [1]",
+      "quantity": null,
+      "price": null,
+      "amount": "2.41",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 9
+      },
+      "raw_text": "Mar 31, 2026 Interest Sweep interest [1] 2.41",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "nb-h001",
+      "as_of": "2026-03-31",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "55",
+      "price": "110.42",
+      "market_value": "6073.10",
+      "currency": "USD",
+      "asset_class": "etf",
+      "location": {
+        "page": 1,
+        "line_or_row": 13
+      },
+      "raw_text": "BWTM Bridgeway Total Market ETF ETF 55 110.42 6,073.10",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-h002",
+      "as_of": "2026-03-31",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp",
+      "quantity": "60",
+      "price": "50.06",
+      "market_value": "3003.60",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 14
+      },
+      "raw_text": "MPLW Maplewood Foods Corp Equity 60 50.06 3,003.60",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-h003",
+      "as_of": "2026-03-31",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "15",
+      "price": "137.85",
+      "market_value": "2067.75",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 15
+      },
+      "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 15 137.85 2,067.75",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-h004",
+      "as_of": "2026-03-31",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "60",
+      "price": "23.90",
+      "market_value": "1434.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 16
+      },
+      "raw_text": "SLTE Solterra Energy Inc Equity 60 23.90 1,434.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nb-h005",
+      "as_of": "2026-03-31",
+      "symbol": "UST27",
+      "description": "US Treasury Note 4.125% 08/31/2027",
+      "quantity": "5",
+      "price": "997.25",
+      "market_value": "4986.25",
+      "currency": "USD",
+      "asset_class": "bond",
+      "location": {
+        "page": 1,
+        "line_or_row": 17
+      },
+      "raw_text": "UST27 US Treasury Note 4.125% 08/31/2027 Bond 5 997.25 4,986.25",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [],
+  "notes": [
+    "New account opened 01/05/2026: no opening positions, opening cash 0.00.",
+    "Activity table spans pages 2-3; the column header is repeated on page 3.",
+    "nb-t013 is a transfer to Cascade Brokerage CB-5520-117; its counterpart is cb-t001."
+  ]
+}

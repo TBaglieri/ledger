@@ -8,9 +8,22 @@ import pytest
 from tests.fixtures.conftest import TRUTH_DIR, truth_paths
 
 REQUIRED_DOC_FIELDS = [
-    "source_file", "institution", "account_id", "base_currency", "period",
-    "opening_balance", "closing_balance", "transactions", "holdings", "expected_issues",
-    "location", "page", "line_or_row", "raw_text", "extraction_hint", "timestamp_utc",
+    "source_file",
+    "institution",
+    "account_id",
+    "base_currency",
+    "period",
+    "opening_balance",
+    "closing_balance",
+    "transactions",
+    "holdings",
+    "expected_issues",
+    "location",
+    "page",
+    "line_or_row",
+    "raw_text",
+    "extraction_hint",
+    "timestamp_utc",
 ]
 
 

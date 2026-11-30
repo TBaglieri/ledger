@@ -27,3 +27,43 @@ def truths() -> list[dict]:
 @pytest.fixture(scope="session")
 def schema() -> dict:
     return json.loads((TRUTH_DIR / "schema.json").read_text())
+
+
+def pdf_truths() -> list[dict]:
+    return [t for t in load_truths() if t["file_type"] == "pdf"]
+
+
+def csv_truths() -> list[dict]:
+    return [t for t in load_truths() if t["file_type"] == "csv"]
+
+
+def source_path(truth: dict) -> Path:
+    return ROOT / truth["source_file"]
+
+
+_PDF_LINES: dict[str, list[list[str]]] = {}
+
+
+def pdf_lines(truth: dict) -> list[list[str]]:
+    """pdfplumber extract_text().splitlines() for every page (default settings, D-07)."""
+    import pdfplumber
+
+    key = truth["source_file"]
+    if key not in _PDF_LINES:
+        with pdfplumber.open(source_path(truth)) as pdf:
+            _PDF_LINES[key] = [(p.extract_text() or "").splitlines() for p in pdf.pages]
+    return _PDF_LINES[key]
+
+
+def csv_lines(truth: dict) -> list[str]:
+    data = source_path(truth).read_bytes().decode("utf-8")
+    assert "\r" not in data
+    return data.split("\n")[:-1] if data.endswith("\n") else data.split("\n")
+
+
+def all_records(truth: dict) -> list[dict]:
+    recs = list(truth["transactions"]) + list(truth["holdings"])
+    for key in ("opening_balance", "closing_balance"):
+        if truth[key] is not None:
+            recs.append(truth[key])
+    return recs
