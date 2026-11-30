@@ -6,7 +6,40 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
-_None yet._
+### BUG-001 · analyst · high · eval scorer drops the sign of "-$500.00"
+- Commit: 195c23b (`evals/scoring.py`, `parse_number`)
+- Steps: `uv run python -c "from evals.scoring import *; print(score(Expected('number','500.00'), Submission('-\$500.00')))"`
+- Expected: wrong_value (answer is -500, expected +500). Also `Expected('number','-500.00')` with `'-$500.00'` should be correct.
+- Actual: `-$500.00` parses as `+500.00`, so a wrong-sign answer scores **correct** and a right answer scores wrong. `_NUMBER_RE` only allows the minus directly before a digit; currency symbols between them break it. Same for `-€`, `- 500`.
+- Status: open
+
+### BUG-002 · analyst · medium · "unknown" detection matches phrases inside concrete answers
+- Commit: 195c23b (`evals/scoring.py`, `_UNKNOWN_RE` / `says_unknown`)
+- Steps: `score(Expected('unknown'), Submission('The balance was 1,250.00 USD; there is no data issue'))` and `score(Expected('number','3'), Submission('3 - no holdings went negative'))`
+- Expected: first is `hallucinated` (it gives a concrete number), second is correct.
+- Actual: first scores **correct** ("correctly answered unknown"), second scores `false_unknown`. Patterns like `\bno (data|holdings?|transactions?)\b` and `does not include` match anywhere in the text, so hallucinations on "I don't know" questions are graded correct, inflating accuracy. Suggest: trust `is_unknown` from the submit tool, and only fall back to the regex when no number/date/value is present.
+- Status: open
+
+### BUG-003 · ingest · medium · ParserRegistry crashes if any parser's can_parse raises
+- Commit: 2df7fa3 (`ledger/ingest/registry.py`, `parser_for`)
+- Steps: register a parser whose `can_parse` does `path.read_text()` and call `parser_for` on a binary PDF (`b'%PDF\xff\xfe'`).
+- Expected: that parser counts as "no match"; the right parser (or `UnknownFormatError`) is returned.
+- Actual: `UnicodeDecodeError` escapes and aborts the whole load. The "must not raise on foreign files" rule is only a docstring; once there are 3 PDF + 3 CSV parsers, one careless sniff breaks every file. Suggest catching exceptions per parser in `parser_for` (and a test with a raising parser).
+- Status: open
+
+### BUG-004 · lead · low · jsonschema is used but not a declared dependency
+- Commit: cb64d9f (`tests/fixtures/test_schema.py` imports `jsonschema`)
+- Steps: `uv tree --invert --package jsonschema` → only pulled in by `mcp`.
+- Expected: direct dev dependency in pyproject.toml.
+- Actual: works only transitively; an `mcp` release that drops it breaks F-01 tests.
+- Status: open
+
+### BUG-005 · ingest · low · provenance rows can be shared across tables / disagree with source_files.path
+- Commit: a4af069 (`migrations/versions/0001_initial_schema.py`)
+- Steps: insert one provenance row, then a transaction and a holding both pointing at it; both inserts succeed. Also `provenance.source_file` can differ from `source_files.path` for the same `source_file_id`.
+- Expected: one provenance row per record across transactions/holdings/statement balances; denormalized path consistent.
+- Actual: UNIQUE is per table only; no check on the denormalized column. Low risk while the loader is the only writer; worth a loader test (I-06) asserting every provenance row is referenced exactly once.
+- Status: open
 
 ## Fixed
 
@@ -17,6 +50,7 @@ _None yet._
 | Date | Commits reviewed | Result |
 |---|---|---|
 | 2026-11-30 | e15c675..49cc1cc (harness) | ruff clean, smoke 2 passed, CI green. No bugs. |
+| 2026-11-30 | 911ff87..bd3b677 (docker-compose, init retry, I-01, 0002, I-02, F-01 contract, evals scorer/runner) | Committed HEAD: ruff clean, 59 passed / 1 skipped, CI green. I-01 steps re-run (init.sh, downgrade base/upgrade head, tests/db, two concurrent runs, no leftover ledger_t_ DBs) → confirmed. I-02 step re-run → confirmed. BUG-001..005 filed. Note: working tree has uncommitted WIP that fails ruff/collection; not counted against anyone. |
 
 ## Phase audits
 
