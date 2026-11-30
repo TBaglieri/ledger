@@ -13,6 +13,7 @@ Personal finance statement parser and AI analyst. **The full spec is in SPEC.md.
 ## Git (shared working tree, everyone on `main`)
 - Stage **only your own paths by name**: `git add fixtures/ tests/fixtures/`. Never `git add -A`, `git add .`, `git stash`, `git reset --hard`, `git clean`, or `git checkout --` on files you don't own.
 - If `.git/index.lock` exists, wait a few seconds and retry.
+- If `git push` fails with `cannot lock ref` (another agent pushed at the same moment), wait a few seconds and run `git push` again. Everyone shares one local `main`, so there's nothing to pull or rebase.
 - Commit small with clear messages, then `git push`. When editing `feature_list.json` to flip `passes`, change only your item's `passes` line and commit it on its own.
 - Added a dependency with `uv add`? Commit `pyproject.toml` and `uv.lock` immediately, in a commit of their own.
 
