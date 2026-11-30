@@ -463,7 +463,7 @@
         "Run `cd web && npm test`; component tests cover the chart, holdings and exposure views rendering API data.",
         "Start API and web; open the dashboard and see all three views populated."
       ],
-      "passes": true
+      "passes": false
     },
     {
       "id": "W-04",
@@ -479,7 +479,7 @@
         "Run `cd web && npm test`; tests cover opening the source panel and the issues panel.",
         "Start API and web; click a transaction amount and see its file, page, line and raw text."
       ],
-      "passes": true
+      "passes": false
     },
     {
       "id": "W-05",
@@ -513,7 +513,7 @@
       "steps": [
         "Run `uv run playwright install chromium` once, then `uv run pytest -m e2e -q -k smoke`; the dashboard loads with no console errors."
       ],
-      "passes": true
+      "passes": false
     },
     {
       "id": "Q-02",
