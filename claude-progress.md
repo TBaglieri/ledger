@@ -23,3 +23,9 @@ Format:
 ## 2026-11-30 · lead · L-01 · done
 - What: CI green on both harness commits (python + web jobs). Owner installed Docker mid-run → init.sh now prefers Docker Compose (D-01 updated). Spawned fixtures, ingest, analyst, web, qa with their first batches.
 - Tests: ./init.sh → smoke 2 passed; ruff clean; gh run 46388945213 → success
+
+## 2026-11-30 · qa · Q-01 / Q-04 · partial
+- What: Created reports/bugs.md. Reviewed e15c675..b7dab35 (harness, docker-compose, init.sh retry): ruff clean, unit tests pass, CI green. Re-ran L-01 steps (./init.sh exit 0, ruff, CI success) → L-01 confirmed. Built Q-01 harness scaffold: tests/e2e/conftest.py starts API + built web/dist (via tests/e2e/_static_proxy.py, proxies /api) on free ports, fails on console errors / uncaught exceptions / API 5xx; smoke tests in tests/e2e/test_smoke.py. Chromium installed.
+- Files: reports/bugs.md, tests/e2e/conftest.py, tests/e2e/_static_proxy.py, tests/e2e/test_smoke.py
+- Tests: uv run pytest tests/e2e -m e2e -q → 3 skipped (api/web not built yet)
+- Problems / notes: e2e DB fixture expects ledger.db.testing.throwaway_database(load_fixtures=True); will adapt to ingest's actual API when it lands. Asked web for data-testid conventions.
