@@ -15,6 +15,7 @@ Personal finance statement parser and AI analyst. **The full spec is in SPEC.md.
 - If `.git/index.lock` exists, wait a few seconds and retry.
 - If `git push` fails with `cannot lock ref` (another agent pushed at the same moment), wait a few seconds and run `git push` again. Everyone shares one local `main`, so there's nothing to pull or rebase.
 - Commit small with clear messages, then `git push`. When editing `feature_list.json` to flip `passes`, change only your item's `passes` line and commit it on its own.
+- Your tests must not read another owner's test-data files (e.g. `tests/evals/data/`). Copy what you need into your own test directory, or read the published sources (`fixtures/`). Otherwise their edits turn your tests red.
 - Added a dependency with `uv add`? Commit `pyproject.toml` and `uv.lock` immediately, in a commit of their own.
 
 ## Stack
