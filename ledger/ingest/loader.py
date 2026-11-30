@@ -20,6 +20,7 @@ from ledger.db import database_url, libpq_url
 from ledger.ingest.llm_fallback import LLMFallback, apply_llm_fallback
 from ledger.ingest.models import ParsedStatement, Provenance
 from ledger.ingest.registry import ParserRegistry, default_registry
+from ledger.validate.engine import run_validation
 
 STATEMENT_SUFFIXES = (".pdf", ".csv")
 
@@ -30,6 +31,7 @@ class LoadSummary:
     rows_by_method: Counter[str] = field(default_factory=Counter)
     rows_by_table: Counter[str] = field(default_factory=Counter)
     issues_by_check: Counter[str] = field(default_factory=Counter)
+    validation_by_check: Counter[str] = field(default_factory=Counter)
     errors: list[str] = field(default_factory=list)
 
     def render(self) -> str:
@@ -44,6 +46,10 @@ class LoadSummary:
         out.append(
             "Ingest issues: "
             + (", ".join(f"{k}={v}" for k, v in sorted(self.issues_by_check.items())) or "none")
+        )
+        out.append(
+            "Validation issues: "
+            + (", ".join(f"{k}={v}" for k, v in sorted(self.validation_by_check.items())) or "none")
         )
         for e in self.errors:
             out.append(f"ERROR: {e}")
@@ -253,6 +259,24 @@ def store_statement(
     return by_method
 
 
+def load_reference_securities(conn: psycopg.Connection, path: Path) -> int:
+    """Upsert the securities master (a JSON list, or {"securities": [...]}) and mark it."""
+    data = json.loads(Path(path).read_text())
+    rows = data["securities"] if isinstance(data, dict) else data
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("update securities set in_reference_master = false")
+        for r in rows:
+            cur.execute(
+                "insert into securities (symbol, name, asset_class, currency,"
+                " in_reference_master) values (%s,%s,%s,%s,true)"
+                " on conflict (symbol) do update set name = excluded.name,"
+                "  asset_class = excluded.asset_class, currency = excluded.currency,"
+                "  in_reference_master = true",
+                (r["symbol"], r.get("name"), r.get("asset_class"), r.get("currency")),
+            )
+    return len(rows)
+
+
 def parse_file(path: Path, registry: ParserRegistry, llm: LLMFallback | None) -> ParsedStatement:
     stmt = registry.parse(path)
     if stmt.unparsed_sections and llm is not None:
@@ -268,11 +292,15 @@ def load_directory(
     llm: LLMFallback | None = None,
     suffixes: Iterable[str] = STATEMENT_SUFFIXES,
     repo_root: Path | None = None,  # accepted for ledger.db.testing; paths are derived
+    validate: bool = True,
 ) -> LoadSummary:
     registry = registry or default_registry()
     llm = llm or LLMFallback.from_env()
     summary = LoadSummary()
     with psycopg.connect(libpq_url(url or database_url())) as conn:
+        master = Path(directory) / "reference" / "securities.json"
+        if master.exists():
+            load_reference_securities(conn, master)
         for path in find_statement_files(directory, suffixes):
             try:
                 stmt = parse_file(path, registry, llm)
@@ -288,5 +316,7 @@ def load_directory(
             summary.rows_by_table["holdings_snapshots"] += len(stmt.holdings)
             summary.rows_by_table["statements"] += 1
             summary.issues_by_check.update(i.check_name for i in stmt.issues)
+        if validate:
+            summary.validation_by_check = run_validation(conn)
     summary.rows_by_method = Counter(dict(summary.rows_by_method))
     return summary

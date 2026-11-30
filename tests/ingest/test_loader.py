@@ -139,7 +139,12 @@ def test_loader_stores_rows_with_provenance(fixture_dir: Path, url: str) -> None
     assert summary.rows_by_method == {"rule": 4, "llm": 1}
     c = _counts(url)
     assert c["transactions"] == 2 and c["holdings_snapshots"] == 1 and c["statements"] == 1
-    assert c["validation_issues"] == 1
+    assert c["validation_issues"] >= 1
+    with psycopg.connect(url) as conn:
+        n = conn.execute(
+            "select count(*) from validation_issues where check_name = 'llm_unavailable'"
+        ).fetchone()
+        assert n == (1,)
     with psycopg.connect(url) as conn:
         row = conn.execute(
             "select p.page, p.line_or_row, p.raw_text, p.extraction_method, t.amount"
