@@ -55,6 +55,20 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
 - Status: open
 
+### BUG-009 · ingest · medium · a corrupt or partial LLM cache file crashes extraction
+- Commit: 7513e34 (`ledger/ingest/llm_fallback.py`, `LLMFallback.extract` cache-hit path; cache written with plain `write_text`)
+- Steps: create `<cache_dir>/<cache_key>.json` containing `{"model":` (what an interrupted write leaves), then call `LLMFallback(client=None, cache_dir=...).extract(section)`. Same with a cached output that has an extra top-level key.
+- Expected: the bad cache entry is treated as a miss (or an `llm_invalid_output` issue), never a crash.
+- Actual: `JSONDecodeError` / `InvalidOutputError` escape from the cache path (only the live-API path catches them). The write isn't atomic, so one interrupted run breaks every later load of that PDF. Suggest temp file + `os.replace`, and the same try/except on the cache path.
+- Status: open
+
+### BUG-010 · ingest · medium · with server-side fallback, the wrong text block is read and llm_model can be mislabeled
+- Commit: 7513e34 (`AnthropicLLMClient.extract_json`, uses `fallbacks="default"`)
+- Steps: read the code against the SDK types (`anthropic/types/beta/beta_fallback_block.py`). When the requested model declines mid-turn, `content` is `[text (declined model), fallback block, text (fallback model)]`.
+- Expected: parse the text after the last fallback block, and record the model that actually produced the values (fallback block `to.model`, or `usage.iterations`) in `Provenance.llm_model` and the cache entry.
+- Actual: `next(b.text ...)` takes the first text block (the declined model's partial output), and provenance always says `self.model` even when another model produced the values. Traceability gap: an LLM-labeled value could name the wrong model.
+- Status: open
+
 ## Fixed
 
 ### BUG-004 · lead · low · jsonschema is used but not a declared dependency
@@ -71,6 +85,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | e15c675..49cc1cc (harness) | ruff clean, smoke 2 passed, CI green. No bugs. |
 | 2026-11-30 | 911ff87..bd3b677 (docker-compose, init retry, I-01, 0002, I-02, F-01 contract, evals scorer/runner) | Committed HEAD: ruff clean, 59 passed / 1 skipped, CI green. I-01 steps re-run (init.sh, downgrade base/upgrade head, tests/db, two concurrent runs, no leftover ledger_t_ DBs) → confirmed. I-02 step re-run → confirmed. BUG-001..005 filed. Note: working tree has uncommitted WIP that fails ruff/collection; not counted against anyone. |
 | 2026-11-30 | bb2f5f4..03ab29b (W-01 API, BUG-004 fix) | ruff clean; W-01 steps re-run: tests/api 34 passed (404 and 422 covered), uvicorn on :8000 /api/health returns status ok (source mock) → W-01 confirmed. BUG-004 fixed. BUG-006..008 filed (contract gaps that bite at W-05). |
+| 2026-11-30 | 7513e34..d71c798 (I-05 LLM fallback) | ruff clean; I-05 steps re-run: `-k llm` 15 passed, and 15 passed with ANTHROPIC_API_KEY unset (llm_unavailable recorded) → I-05 confirmed. BUG-009, BUG-010 filed. Note: qa commit b14894b only moved BUG-004 to Fixed; BUG-006..008 landed in d71c798 under the same message. |
 
 ## Phase audits
 
