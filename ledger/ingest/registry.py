@@ -27,7 +27,7 @@ class ParserRegistry:
 
     def parser_for(self, path: Path) -> BaseStatementParser:
         path = Path(path)
-        matches = [p for p in self._parsers if p.can_parse(path)]
+        matches = [p for p in self._parsers if self._safe_can_parse(p, path)]
         if not matches:
             raise UnknownFormatError(
                 f"No parser recognises {path}. Known parsers: {', '.join(self.names)}"
@@ -37,6 +37,14 @@ class ParserRegistry:
                 f"{path} matches several parsers: {', '.join(p.name for p in matches)}"
             )
         return matches[0]
+
+    @staticmethod
+    def _safe_can_parse(parser: BaseStatementParser, path: Path) -> bool:
+        """A parser that raises while sniffing a foreign file simply doesn't match it."""
+        try:
+            return bool(parser.can_parse(path))
+        except Exception:
+            return False
 
     def parse(self, path: Path) -> ParsedStatement:
         return self.parser_for(path).parse(Path(path))

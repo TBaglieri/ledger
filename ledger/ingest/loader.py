@@ -307,9 +307,15 @@ def load_directory(
             except Exception as e:  # report and continue with the other files
                 summary.errors.append(f"{path}: {type(e).__name__}: {e}")
                 continue
-            by_method = store_statement(
-                conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
-            )
+            try:
+                # store_statement runs in its own transaction: an error rolls back this file
+                # only; earlier files stay committed and later files still load.
+                by_method = store_statement(
+                    conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
+                )
+            except psycopg.Error as e:
+                summary.errors.append(f"{path}: could not store: {type(e).__name__}: {e}")
+                continue
             summary.files_loaded += 1
             summary.rows_by_method.update(by_method)
             summary.rows_by_table["transactions"] += len(stmt.transactions)

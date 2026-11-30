@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -96,9 +97,15 @@ OUTPUT_SCHEMA: dict[str, Any] = _obj(
 )
 
 
+@dataclass(frozen=True)
+class LLMReply:
+    text: str
+    model: str  # the model that actually produced `text` (may be a server-side fallback)
+
+
 class LLMClient(Protocol):
-    def extract_json(self, *, model: str, system: str, prompt: str, schema: dict) -> str:
-        """Return the model's JSON text constrained to `schema`."""
+    def extract_json(self, *, model: str, system: str, prompt: str, schema: dict) -> LLMReply | str:
+        """Return the JSON text constrained to `schema` (a bare str means `model` served it)."""
         ...
 
 
@@ -115,7 +122,7 @@ class AnthropicLLMClient:
 
         self._client = anthropic.Anthropic()
 
-    def extract_json(self, *, model: str, system: str, prompt: str, schema: dict) -> str:
+    def extract_json(self, *, model: str, system: str, prompt: str, schema: dict) -> LLMReply:
         response = self._client.beta.messages.create(
             model=model,
             max_tokens=16000,
@@ -129,7 +136,14 @@ class AnthropicLLMClient:
             raise LLMRefusedError(f"model refused: {response.stop_details}")
         if response.stop_reason == "max_tokens":
             raise LLMRefusedError("model output truncated (max_tokens)")
-        return next(b.text for b in response.content if b.type == "text")
+        # With a server-side fallback, content is [declined model's partial text, fallback
+        # block, fallback model's text]: only text after the last fallback block is the answer.
+        blocks = list(response.content)
+        last_fb = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
+        texts = [b.text for b in blocks[last_fb + 1 :] if b.type == "text"]
+        if not texts:
+            raise LLMRefusedError("no text in model response")
+        return LLMReply("".join(texts), response.model)
 
 
 @dataclass
@@ -248,11 +262,9 @@ class LLMFallback:
     def extract(self, section: UnparsedSection) -> LLMResult:
         prompt = build_prompt(section)
         cache_file = self.cache_dir / f"{self.cache_key(prompt)}.json"
-        if cache_file.exists():
-            data = json.loads(cache_file.read_text())["output"]
-            result = self._convert(section, data)
-            result.from_cache = True
-            return result
+        cached = self._read_cache(cache_file, section)
+        if cached is not None:
+            return cached
         if self.client is None:
             return LLMResult(
                 issues=[
@@ -266,22 +278,56 @@ class LLMFallback:
                 ]
             )
         try:
-            text = self.client.extract_json(
+            reply = self.client.extract_json(
                 model=self.model, system=SYSTEM, prompt=prompt, schema=OUTPUT_SCHEMA
             )
-            data = json.loads(text)
-            result = self._convert(section, data)
+            if isinstance(reply, str):
+                reply = LLMReply(reply, self.model)
+            data = json.loads(reply.text)
+            result = self._convert(section, data, reply.model)
         except (json.JSONDecodeError, InvalidOutputError, LLMRefusedError) as e:
             return LLMResult(
                 issues=[self._issue(section, "llm_invalid_output", f"LLM output rejected: {e}")]
             )
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(
-            json.dumps({"model": self.model, "prompt_version": PROMPT_VERSION, "output": data})
+        self._write_cache(
+            cache_file,
+            {
+                "model": self.model,
+                "served_by": reply.model,
+                "prompt_version": PROMPT_VERSION,
+                "output": data,
+            },
         )
         return result
 
-    def _location(self, section: UnparsedSection, rec: dict, name: str) -> Provenance:
+    def _read_cache(self, cache_file: Path, section: UnparsedSection) -> LLMResult | None:
+        """A cached, valid result; None on a miss. A corrupt or invalid entry is a miss
+        (it is overwritten by the next successful call), never a crash."""
+        try:
+            entry = json.loads(cache_file.read_text())
+            result = self._convert(section, entry["output"], entry.get("served_by", self.model))
+        except FileNotFoundError:
+            return None
+        except (json.JSONDecodeError, InvalidOutputError, KeyError, TypeError, ValueError):
+            return None
+        result.from_cache = True
+        return result
+
+    def _write_cache(self, cache_file: Path, entry: dict[str, Any]) -> None:
+        """Atomic: write a temp file in the same directory, then os.replace it."""
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=self.cache_dir, prefix=".tmp-", suffix=".json")
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(entry, f)
+            os.replace(tmp, cache_file)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
+
+    def _location(
+        self, section: UnparsedSection, rec: dict, name: str, served_by: str
+    ) -> Provenance:
         off, cnt = rec["line_offset"], rec["line_count"]
         if not (isinstance(off, int) and isinstance(cnt, int)):
             raise InvalidOutputError(f"{name}: line_offset/line_count must be integers")
@@ -293,10 +339,10 @@ class LLMFallback:
             line_or_row=section.start_line + off,
             raw_text="\n".join(section.lines[off : off + cnt]),
             extraction_method="llm",
-            llm_model=self.model,
+            llm_model=served_by,
         )
 
-    def _convert(self, section: UnparsedSection, data: Any) -> LLMResult:
+    def _convert(self, section: UnparsedSection, data: Any, served_by: str) -> LLMResult:
         if not isinstance(data, dict) or set(data) != {"transactions", "holdings"}:
             raise InvalidOutputError("top level must have exactly transactions and holdings")
         result = LLMResult()
@@ -322,7 +368,7 @@ class LLMFallback:
                     currency=_str(r["currency"], f"{n}.currency", nullable=False) or "",
                     fee=_decimal(r["fee"], f"{n}.fee", nullable=True),
                     fee_currency=_str(r["fee_currency"], f"{n}.fee_currency", nullable=True),
-                    provenance=self._location(section, r, n),
+                    provenance=self._location(section, r, n, served_by),
                 )
             )
         for i, r in enumerate(data["holdings"]):
@@ -344,7 +390,7 @@ class LLMFallback:
                     currency=_str(r["currency"], f"{n}.currency", nullable=False) or "",
                     asset_class=_str(r["asset_class"], f"{n}.asset_class", nullable=True),
                     cost_basis=_decimal(r["cost_basis"], f"{n}.cost_basis", nullable=True),
-                    provenance=self._location(section, r, n),
+                    provenance=self._location(section, r, n, served_by),
                 )
             )
         return result
