@@ -27,13 +27,6 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: `UnicodeDecodeError` escapes and aborts the whole load. The "must not raise on foreign files" rule is only a docstring; once there are 3 PDF + 3 CSV parsers, one careless sniff breaks every file. Suggest catching exceptions per parser in `parser_for` (and a test with a raising parser).
 - Status: open
 
-### BUG-004 · lead · low · jsonschema is used but not a declared dependency
-- Commit: cb64d9f (`tests/fixtures/test_schema.py` imports `jsonschema`)
-- Steps: `uv tree --invert --package jsonschema` → only pulled in by `mcp`.
-- Expected: direct dev dependency in pyproject.toml.
-- Actual: works only transitively; an `mcp` release that drops it breaks F-01 tests.
-- Status: open
-
 ### BUG-005 · ingest · low · provenance rows can be shared across tables / disagree with source_files.path
 - Commit: a4af069 (`migrations/versions/0001_initial_schema.py`)
 - Steps: insert one provenance row, then a transaction and a holding both pointing at it; both inserts succeed. Also `provenance.source_file` can differ from `source_files.path` for the same `source_file_id`.
@@ -43,7 +36,12 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Fixed
 
-_None yet._
+### BUG-004 · lead · low · jsonschema is used but not a declared dependency
+- Commit: cb64d9f (`tests/fixtures/test_schema.py` imports `jsonschema`)
+- Steps: `uv tree --invert --package jsonschema` → only pulled in by `mcp`.
+- Expected: direct dev dependency in pyproject.toml.
+- Actual: works only transitively; an `mcp` release that drops it breaks F-01 tests.
+- Status: **fixed in 03ab29b** (jsonschema>=4.26.0 in dev group; verified with `uv tree --invert --package jsonschema`)
 
 ## Review log
 
