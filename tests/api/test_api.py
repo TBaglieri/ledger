@@ -1,7 +1,10 @@
-"""API contract tests (W-01), run against the in-memory mock repository.
+"""API contract tests against the recorded backend (analytics results recorded from the fixture
+database; regenerate with tests/api/record_backend.py). No database needed.
 
-Money and quantities are Decimal strings in JSON (D-06). Every number the API returns must be
-traceable to a provenance record (SPEC item 3).
+Rules under test: Decimals are strings (D-06), totals never mix currencies (D-14), cash is a
+balance rather than a holding and CSV accounts are derived (D-15), unpriced/unknown values are
+null and never 0, enum values the data holds are passed through (BUG-006), and every number has
+a resolvable source.
 """
 
 from __future__ import annotations
@@ -11,302 +14,365 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
+from api.backend import RecordedBackend
 from api.main import create_app
-from api.mock_repository import MockRepository
 
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
-    return TestClient(create_app(MockRepository()))
+    return TestClient(create_app(RecordedBackend()))
 
 
-def dec(value: str | None) -> Decimal:
+def dec(value: object) -> Decimal:
     assert isinstance(value, str), f"expected a Decimal string, got {value!r}"
     return Decimal(value)
 
 
-# ---------- health ----------
+# ---------- health / accounts ----------
 
 
 def test_health(client: TestClient) -> None:
-    r = client.get("/api/health")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["status"] == "ok"
-    assert body["source"] == "mock"
-
-
-# ---------- accounts / securities ----------
+    assert client.get("/api/health").json() == {"status": "ok", "source": "recorded"}
 
 
 def test_accounts(client: TestClient) -> None:
-    r = client.get("/api/accounts")
-    assert r.status_code == 200
-    accounts = r.json()
-    assert len(accounts) >= 3
+    accounts = client.get("/api/accounts").json()
+    assert len(accounts) == 6
+    assert {a["kind"] for a in accounts} == {"statement", "transaction_only"}
     for a in accounts:
-        assert {"id", "name", "institution", "kind", "currency"} <= a.keys()
-    assert {a["kind"] for a in accounts} >= {"brokerage", "crypto"}
-
-
-def test_securities(client: TestClient) -> None:
-    r = client.get("/api/securities")
-    assert r.status_code == 200
-    symbols = {s["symbol"] for s in r.json()}
-    assert {"VTI", "BTC"} <= symbols
-
-
-# ---------- transactions ----------
-
-
-def test_transactions_decimals_are_strings(client: TestClient) -> None:
-    txs = client.get("/api/transactions").json()
-    assert len(txs) >= 20
-    for t in txs:
-        assert isinstance(t["amount"], str)
-        Decimal(t["amount"])
-        for field in ("quantity", "price", "fee"):
-            assert t[field] is None or isinstance(t[field], str)
-        assert t["extraction_method"] in ("rule", "llm")
-        assert isinstance(t["provenance_id"], int)
-        assert isinstance(t["issue_ids"], list)
-
-
-def test_transactions_include_llm_flagged_and_missing_date(client: TestClient) -> None:
-    txs = client.get("/api/transactions").json()
-    assert any(t["extraction_method"] == "llm" for t in txs)
-    assert any(t["issue_ids"] for t in txs)
-    missing = [t for t in txs if t["date"] is None]
-    assert missing, "mock should contain a transaction whose date could not be parsed"
-    assert all(t["issue_ids"] for t in missing), "a missing date must be flagged, not hidden"
-
-
-def test_transactions_filter_account(client: TestClient) -> None:
-    txs = client.get("/api/transactions", params={"account_id": 3}).json()
-    assert txs and all(t["account_id"] == 3 for t in txs)
-
-
-def test_transactions_filter_type_and_symbol(client: TestClient) -> None:
-    txs = client.get("/api/transactions", params={"type": "buy", "symbol": "VTI"}).json()
-    assert txs and all(t["type"] == "buy" and t["symbol"] == "VTI" for t in txs)
-
-
-def test_transactions_filter_date_range(client: TestClient) -> None:
-    txs = client.get(
-        "/api/transactions", params={"start": "2026-03-01", "end": "2026-03-31"}
-    ).json()
-    assert txs
-    assert all(t["date"] is not None and "2026-03-01" <= t["date"] <= "2026-03-31" for t in txs)
-
-
-def test_transactions_filter_flagged_and_method(client: TestClient) -> None:
-    flagged = client.get("/api/transactions", params={"flagged": "true"}).json()
-    assert flagged and all(t["issue_ids"] for t in flagged)
-    llm = client.get("/api/transactions", params={"method": "llm"}).json()
-    assert llm and all(t["extraction_method"] == "llm" for t in llm)
-
-
-def test_transactions_sorted_by_date_missing_last(client: TestClient) -> None:
-    txs = client.get("/api/transactions").json()
-    dated = [t["date"] for t in txs if t["date"] is not None]
-    assert dated == sorted(dated)
-    first_undated = next(i for i, t in enumerate(txs) if t["date"] is None)
-    assert all(t["date"] is None for t in txs[first_undated:])
-
-
-def test_transactions_invalid_date_is_422(client: TestClient) -> None:
-    assert client.get("/api/transactions", params={"start": "2026-13-45"}).status_code == 422
-    assert client.get("/api/transactions", params={"method": "guess"}).status_code == 422
+        assert a["coverage_start"] <= a["coverage_end"]
+        assert a["base_currency"] == "USD"
 
 
 # ---------- holdings ----------
 
 
-def test_holdings_default_is_latest(client: TestClient) -> None:
-    r = client.get("/api/holdings")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["as_of"] == "2026-06-30"
-    assert body["holdings"]
-    for h in body["holdings"]:
-        assert h["as_of"] <= body["as_of"]
-        assert h["quantity"] is not None
-        assert h["market_value"] is None or isinstance(h["market_value"], str)
+def test_holdings_latest_values_each_account_at_its_coverage_end(client: TestClient) -> None:
+    accounts = {a["id"]: a for a in client.get("/api/accounts").json()}
+    body = client.get("/api/holdings").json()
+    assert body["mode"] == "latest" and body["date"] is None
+    assert {a["account_id"] for a in body["accounts"]} == set(accounts)
+    for a in body["accounts"]:
+        assert a["date"] == accounts[a["account_id"]]["coverage_end"]
+        assert a["status"] == "ok"
 
 
-def test_holdings_total_is_partial_when_a_value_is_missing(client: TestClient) -> None:
-    body = client.get("/api/holdings", params={"date": "2026-06-30"}).json()
-    missing = [h for h in body["holdings"] if h["market_value"] is None]
-    assert missing, "mock should contain a holding without a price"
-    known = sum(dec(h["market_value"]) for h in body["holdings"] if h["market_value"] is not None)
-    assert dec(body["total_value"]) == known
-    assert body["is_complete"] is False
-    assert body["missing_value_count"] == len(missing)
+def test_cash_is_a_balance_not_a_holding(client: TestClient) -> None:
+    body = client.get("/api/holdings").json()
+    for a in body["accounts"]:
+        assert all(p["asset_class"] != "cash" for p in a["positions"])
+        for c in a["cash"]:
+            dec(c["amount"])
+            assert c["refs"]
+    statement = [a for a in body["accounts"] if a["kind"] == "statement"]
+    assert all(a["cash"] for a in statement), "statement accounts report a closing balance"
 
 
-def test_holdings_market_value_is_quantity_times_price(client: TestClient) -> None:
-    body = client.get("/api/holdings", params={"date": "2026-03-31"}).json()
-    for h in body["holdings"]:
-        if h["price"] is not None:
-            assert dec(h["market_value"]) == dec(h["quantity"]) * dec(h["price"])
+def test_account_total_is_securities_plus_cash(client: TestClient) -> None:
+    for a in client.get("/api/holdings").json()["accounts"]:
+        for t in a["totals"]:
+            if t["total"] is not None:
+                assert dec(t["total"]) == dec(t["securities_value"]) + dec(t["cash"])
 
 
-def test_holdings_as_of_past_date(client: TestClient) -> None:
-    body = client.get("/api/holdings", params={"date": "2026-02-15"}).json()
-    assert body["as_of"] == "2026-02-15"
-    assert body["holdings"]
-    assert all(h["as_of"] <= "2026-02-15" for h in body["holdings"])
+def test_derived_positions_are_labelled(client: TestClient) -> None:
+    body = client.get("/api/holdings").json()
+    derived = [a for a in body["accounts"] if a["kind"] == "transaction_only"]
+    assert derived
+    for a in derived:
+        for p in a["positions"]:
+            assert p["derived"] is True
+            assert p["valuation_method"] in ("last_trade_price", None)
+            if p["valuation_method"] == "last_trade_price":
+                assert p["price_ref"].startswith("transaction:")
+        assert all(c["derived"] for c in a["cash"])
+    for a in body["accounts"]:
+        if a["kind"] == "statement":
+            assert all(
+                p["derived"] is False and p["valuation_method"] == "statement"
+                for p in a["positions"]
+            )
 
 
-def test_holdings_before_any_data_is_empty_not_zero(client: TestClient) -> None:
-    body = client.get("/api/holdings", params={"date": "2020-01-01"}).json()
-    assert body["holdings"] == []
-    assert body["total_value"] is None
+def test_unpriced_position_is_null_not_zero(client: TestClient) -> None:
+    unpriced = [
+        (a, p)
+        for d in ("2026-05-31", "2026-07-30")
+        for a in client.get("/api/holdings", params={"date": d}).json()["accounts"]
+        for p in a["positions"]
+        if p["status"] == "unpriced"
+    ]
+    assert unpriced, "fixtures contain a reward-only coin with no trade price"
+    for a, p in unpriced:
+        assert p["value"] is None and p["price"] is None
+        assert p["symbol"] in a["unpriced"]
+        assert a["complete"] is False
+
+
+def test_asset_class_null_and_etf_pass_through(client: TestClient) -> None:
+    """BUG-006: values the data holds (etf, null) must serialize, not 500."""
+    classes = {
+        p["asset_class"]
+        for d in ("2026-03-31", "2026-05-31", "2026-06-30")
+        for a in client.get("/api/holdings", params={"date": d}).json()["accounts"]
+        for p in a["positions"]
+    }
+    assert "etf" in classes
+    assert None in classes
+
+
+def test_holdings_as_of_marks_out_of_coverage(client: TestClient) -> None:
+    body = client.get("/api/holdings", params={"date": "2026-05-31"}).json()
+    assert body["mode"] == "as_of" and body["date"] == "2026-05-31"
+    statuses = {a["account_number"]: a["status"] for a in body["accounts"]}
+    assert statuses["NB-4471-2093"] == "out_of_coverage"  # Northbridge ends 2026-03-31
+    for a in body["accounts"]:
+        if a["status"] == "out_of_coverage":
+            assert a["positions"] == [] and a["cash"] == [] and a["totals"] == []
+
+
+def test_portfolio_totals_are_per_currency(client: TestClient) -> None:
+    body = client.get("/api/holdings").json()
+    totals = {t["currency"]: t for t in body["totals"]}
+    assert "USD" in totals
+    for cur, t in totals.items():
+        parts = [
+            dec(x["total"])
+            for a in body["accounts"]
+            for x in a["totals"]
+            if x["currency"] == cur and x["total"] is not None and a["status"] == "ok"
+        ]
+        assert dec(t["total"]) == sum(parts, Decimal(0))
+        assert t["date_min"] <= t["date_max"]
+    # Kestrel's EUR row produces a separate EUR figure; it is never added into USD.
+    assert "EUR" in totals
+
+
+def test_portfolio_total_incomplete_when_an_account_is(client: TestClient) -> None:
+    body = client.get("/api/holdings").json()
+    usd = next(t for t in body["totals"] if t["currency"] == "USD")
+    incomplete = {a["account_id"] for a in body["accounts"] if not a["complete"]}
+    assert set(usd["incomplete_account_ids"]) <= incomplete | set(usd["account_ids"])
+    assert usd["complete"] == (not usd["incomplete_account_ids"])
+
+
+def test_positions_carry_extraction_and_issue_meta(client: TestClient) -> None:
+    positions = [
+        p
+        for d in ("2026-03-31", "2026-05-31", "2026-06-30", "2026-07-30")
+        for a in client.get("/api/holdings", params={"date": d}).json()["accounts"]
+        for p in a["positions"]
+    ]
+    for p in positions:
+        assert set(p["meta"]["extraction_methods"]) <= {"rule", "llm"}
+        assert p["meta"]["extraction_methods"], p
+    assert any(p["meta"]["issue_ids"] for p in positions), "negative ETH position is flagged"
 
 
 def test_holdings_invalid_date_is_422(client: TestClient) -> None:
-    assert client.get("/api/holdings", params={"date": "not-a-date"}).status_code == 422
     assert client.get("/api/holdings", params={"date": "2026-02-30"}).status_code == 422
+    assert client.get("/api/holdings", params={"date": "soon"}).status_code == 422
 
 
-def test_holdings_filter_account(client: TestClient) -> None:
-    body = client.get("/api/holdings", params={"account_id": 1}).json()
-    assert body["holdings"] and all(h["account_id"] == 1 for h in body["holdings"])
+def test_unrecorded_date_is_503_with_explanation(client: TestClient) -> None:
+    r = client.get("/api/holdings", params={"date": "2026-01-17"})
+    assert r.status_code == 503
+    assert "recorded" in r.json()["detail"].lower()
 
 
-# ---------- portfolio value over time ----------
+# ---------- series ----------
 
 
-def test_value_over_time(client: TestClient) -> None:
-    r = client.get("/api/portfolio/value-over-time")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["currency"] == "USD"
-    points = body["points"]
-    assert len(points) >= 6
-    dates = [p["date"] for p in points]
-    assert dates == sorted(dates)
-    for p in points:
-        parts = sum(dec(a["value"]) for a in p["accounts"] if a["value"] is not None)
-        assert dec(p["value"]) == parts
-        if not p["is_complete"]:
-            assert p["missing_account_ids"] or p["missing_value_count"]
-
-
-def test_value_over_time_marks_gaps(client: TestClient) -> None:
-    points = client.get("/api/portfolio/value-over-time").json()["points"]
-    assert any(not p["is_complete"] for p in points)
-    assert any(p["issue_ids"] for p in points)
+def test_value_over_time_is_per_account_and_currency(client: TestClient) -> None:
+    body = client.get("/api/portfolio/value-over-time").json()
+    keys = [(s["account_id"], s["currency"]) for s in body["series"]]
+    assert len(keys) == len(set(keys))
+    for s in body["series"]:
+        dates = [p["date"] for p in s["points"]]
+        assert dates == sorted(dates)
+        assert s["derived"] == (s["kind"] == "transaction_only")
+        for p in s["points"]:
+            if p["total"] is not None:
+                assert dec(p["total"]) == dec(p["securities_value"]) + dec(p["cash"])
+            assert p["refs"]
 
 
 # ---------- exposure ----------
 
 
-@pytest.mark.parametrize("by", ["asset_class", "security", "account"])
+@pytest.mark.parametrize("by", ["asset_class", "security", "account", "currency"])
 def test_exposure(client: TestClient, by: str) -> None:
-    r = client.get("/api/exposure", params={"by": by})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["by"] == by
-    items = body["items"]
-    assert items
-    assert sum(dec(i["value"]) for i in items) == dec(body["total"])
-    weight_sum = sum(dec(i["weight"]) for i in items)
-    assert abs(weight_sum - 1) < Decimal("0.001")
-    values = [dec(i["value"]) for i in items]
-    assert values == sorted(values, reverse=True)
+    body = client.get("/api/exposure", params={"by": by, "date": "2026-05-31"}).json()
+    assert body["by"] == by and body["date"] == "2026-05-31"
+    for c in body["by_currency"]:
+        assert sum(dec(g["value"]) for g in c["groups"]) == dec(c["total"])
+        for g in c["groups"]:
+            assert g["label"]
+            assert g["refs"]
 
 
-def test_exposure_reports_excluded_holdings(client: TestClient) -> None:
-    body = client.get("/api/exposure", params={"by": "asset_class"}).json()
-    assert body["excluded"], "holdings without a market value must be listed, not counted as 0"
-    assert all(e["reason"] for e in body["excluded"])
+def test_exposure_lists_unpriced_and_excluded(client: TestClient) -> None:
+    body = client.get("/api/exposure", params={"date": "2026-05-31"}).json()
+    assert body["unpriced"] and all(u["refs"] for u in body["unpriced"])
+    assert any("out_of_coverage" in e for e in body["excluded_accounts"])
+
+
+def test_exposure_default_date_is_latest_coverage_end(client: TestClient) -> None:
+    ends = [a["coverage_end"] for a in client.get("/api/accounts").json()]
+    assert client.get("/api/exposure").json()["date"] == max(ends)
 
 
 def test_exposure_invalid_by_is_422(client: TestClient) -> None:
     assert client.get("/api/exposure", params={"by": "vibes"}).status_code == 422
 
 
-# ---------- validation issues ----------
+# ---------- transactions ----------
+
+
+def test_transactions(client: TestClient) -> None:
+    body = client.get("/api/transactions").json()
+    txs = body["transactions"]
+    assert body["count"] == len(txs) == 70
+    for t in txs:
+        for f in ("quantity", "price", "amount", "fee"):
+            assert t[f] is None or isinstance(t[f], str)
+        assert t["ref"] == f"transaction:{t['id']}"
+        assert t["source_file"].startswith("fixtures/statements/")
+        assert t["line_or_row"] >= 1
+    assert "reward" in {t["type"] for t in txs}, "BUG-006: types beyond the old enum pass"
+    assert {t["currency"] for t in txs} == {"USD", "EUR"}
+    totals = {x["currency"]: x for x in body["totals_by_currency"]}
+    assert set(totals) == {"USD", "EUR"}, "amounts are summed per currency"
+
+
+def test_transactions_undated_rows_are_kept_and_flagged(client: TestClient) -> None:
+    txs = client.get("/api/transactions").json()["transactions"]
+    undated = [t for t in txs if t["date"] is None]
+    assert len(undated) == 2  # one missing, one invalid date (Cascade)
+    assert all(t["issue_ids"] for t in undated)
+    assert all(t["date_raw"] is None or t["date_raw"] == "04/31/2026" for t in undated)
+
+
+def test_transactions_filters(client: TestClient) -> None:
+    acct = client.get("/api/transactions", params={"account_id": 4}).json()
+    assert acct["transactions"] and all(t["account_id"] == 4 for t in acct["transactions"])
+    flagged = client.get("/api/transactions", params={"flagged": "true"}).json()
+    assert flagged["transactions"] and all(t["issue_ids"] for t in flagged["transactions"])
+    clean = client.get("/api/transactions", params={"flagged": "false"}).json()
+    assert all(not t["issue_ids"] for t in clean["transactions"])
+    assert clean["totals_by_currency"] is None
+    ranged = client.get("/api/transactions", params={"start": "2026-04-01", "end": "2026-04-30"})
+    body = ranged.json()
+    assert all("2026-04-01" <= t["date"] <= "2026-04-30" for t in body["transactions"])
+    assert body["undated_excluded"] == 2
+    typed = client.get("/api/transactions", params={"type": "buy", "symbol": "eth"}).json()
+    assert all(t["type"] == "buy" and t["symbol"] == "ETH" for t in typed["transactions"])
+
+
+def test_transactions_method_filter(client: TestClient) -> None:
+    rule = client.get("/api/transactions", params={"method": "rule"}).json()
+    assert all(t["extraction_method"] == "rule" for t in rule["transactions"])
+    assert rule["totals_by_currency"] is None, "totals withheld when analytics can't compute them"
+    assert client.get("/api/transactions", params={"method": "guess"}).status_code == 422
+
+
+def test_transactions_invalid_params_are_422(client: TestClient) -> None:
+    assert client.get("/api/transactions", params={"start": "2026-13-45"}).status_code == 422
+    assert client.get("/api/transactions", params={"limit": 0}).status_code == 422
+
+
+# ---------- issues ----------
 
 
 def test_validation_issues(client: TestClient) -> None:
     issues = client.get("/api/validation-issues").json()
-    checks = {i["check"] for i in issues}
-    assert {
+    assert {i["check"] for i in issues} >= {
         "duplicate",
         "missing_date",
+        "invalid_date",
         "reconciliation",
         "unknown_security",
         "negative_holding",
         "currency_mismatch",
-    } <= checks
+    }
+    severities = [i["severity"] for i in issues]
+    order = {"error": 0, "warning": 1, "info": 2}
+    assert [order[s] for s in severities] == sorted(order[s] for s in severities)
     for i in issues:
-        assert i["severity"] in ("error", "warning")
-        assert i["record_kind"] in ("transaction", "holding")
-        prov = client.get(f"/api/provenance/{i['record_kind']}/{i['record_id']}")
-        assert prov.status_code == 200, i
+        if i["ref"] is None:
+            continue  # file-level issue; see test_file_level_issues_name_their_file
+        kind, _, rid = i["ref"].partition(":")
+        assert client.get(f"/api/provenance/{kind}/{rid}").status_code == 200
 
 
-def test_validation_issue_ids_match_records(client: TestClient) -> None:
+@pytest.mark.xfail(
+    strict=True,
+    reason="analytics.validation_issues doesn't join source_files for issues without a "
+    "provenance row (reported to analyst); re-record when fixed",
+)
+def test_file_level_issues_name_their_file(client: TestClient) -> None:
+    """Issues without a record (llm_unavailable with no API key, D-02) must still say which
+    file they are about."""
+    file_level = [i for i in client.get("/api/validation-issues").json() if i["ref"] is None]
+    assert file_level
+    assert all(i["source_file"] for i in file_level)
+
+
+def test_validation_issue_filters(client: TestClient) -> None:
+    errs = client.get("/api/validation-issues", params={"severity": "error"}).json()
+    assert errs and all(i["severity"] == "error" for i in errs)
+    dup = client.get("/api/validation-issues", params={"check": "duplicate"}).json()
+    assert len(dup) == 1
+
+
+def test_transaction_issue_ids_match_issue_refs(client: TestClient) -> None:
     issues = client.get("/api/validation-issues").json()
-    txs = {t["id"]: t for t in client.get("/api/transactions").json()}
+    txs = {t["ref"]: t for t in client.get("/api/transactions").json()["transactions"]}
     for i in issues:
-        if i["record_kind"] == "transaction":
-            assert i["id"] in txs[i["record_id"]]["issue_ids"]
-
-
-def test_validation_issues_filter_severity(client: TestClient) -> None:
-    errors = client.get("/api/validation-issues", params={"severity": "error"}).json()
-    assert errors and all(i["severity"] == "error" for i in errors)
+        if (i["ref"] or "").startswith("transaction:"):
+            assert i["id"] in txs[i["ref"]]["issue_ids"]
 
 
 # ---------- provenance ----------
 
 
-def test_provenance_pdf_transaction(client: TestClient) -> None:
-    txs = client.get("/api/transactions", params={"account_id": 1}).json()
-    r = client.get(f"/api/provenance/transaction/{txs[0]['id']}")
+def test_provenance_csv_and_pdf(client: TestClient) -> None:
+    txs = client.get("/api/transactions").json()["transactions"]
+    csv = next(t for t in txs if t["source_file"].endswith(".csv"))
+    pdf = next(t for t in txs if t["source_file"].endswith(".pdf"))
+    p = client.get(f"/api/provenance/transaction/{csv['id']}").json()["provenance"]
+    assert p["page"] is None and p["line_or_row"] >= 2
+    p = client.get(f"/api/provenance/transaction/{pdf['id']}").json()["provenance"]
+    assert p["page"] >= 1 and p["raw_text"]
+
+
+def test_every_transaction_is_traceable_to_its_row_location(client: TestClient) -> None:
+    for t in client.get("/api/transactions").json()["transactions"]:
+        body = client.get(f"/api/provenance/transaction/{t['id']}").json()
+        p = body["provenance"]
+        assert body["ref"] == t["ref"]
+        assert (p["source_file"], p["page"], p["line_or_row"], p["extraction_method"]) == (
+            t["source_file"],
+            t["page"],
+            t["line_or_row"],
+            t["extraction_method"],
+        )
+
+
+def test_every_position_and_cash_ref_resolves(client: TestClient) -> None:
+    refs = {
+        r
+        for a in client.get("/api/holdings").json()["accounts"]
+        for item in a["positions"] + a["cash"]
+        for r in item["refs"]
+    }
+    r = client.get("/api/provenance", params={"ref": sorted(refs)})
     assert r.status_code == 200
-    body = r.json()
-    assert body["kind"] == "transaction" and body["id"] == txs[0]["id"]
-    p = body["provenance"]
-    assert p["source_file"].endswith(".pdf")
-    assert p["page"] >= 1
-    assert p["line_or_row"] >= 1
-    assert p["extraction_method"] == "rule"
-    assert p["raw_text"]
+    assert [x["ref"] for x in r.json()] == sorted(refs)
 
 
-def test_provenance_csv_has_no_page(client: TestClient) -> None:
-    txs = client.get("/api/transactions", params={"account_id": 3}).json()
-    p = client.get(f"/api/provenance/transaction/{txs[0]['id']}").json()["provenance"]
-    assert p["source_file"].endswith(".csv")
-    assert p["page"] is None
-    assert p["line_or_row"] >= 2  # header is line 1 (D-07)
-
-
-def test_provenance_llm_method_matches_record(client: TestClient) -> None:
-    llm = client.get("/api/transactions", params={"method": "llm"}).json()[0]
-    p = client.get(f"/api/provenance/transaction/{llm['id']}").json()["provenance"]
-    assert p["extraction_method"] == "llm"
-
-
-def test_every_record_is_traceable(client: TestClient) -> None:
-    for t in client.get("/api/transactions").json():
-        r = client.get(f"/api/provenance/transaction/{t['id']}")
-        assert r.status_code == 200
-        assert r.json()["provenance"]["id"] == t["provenance_id"]
-    for h in client.get("/api/holdings").json()["holdings"]:
-        r = client.get(f"/api/provenance/holding/{h['id']}")
-        assert r.status_code == 200
-        assert r.json()["provenance"]["id"] == h["provenance_id"]
-
-
-def test_provenance_unknown_id_is_404(client: TestClient) -> None:
+def test_provenance_errors(client: TestClient) -> None:
     assert client.get("/api/provenance/transaction/999999").status_code == 404
-    assert client.get("/api/provenance/holding/999999").status_code == 404
-
-
-def test_provenance_unknown_kind_is_422(client: TestClient) -> None:
     assert client.get("/api/provenance/banana/1").status_code == 422
+    assert client.get("/api/provenance", params={"ref": "banana:1"}).status_code == 422
+    assert client.get("/api/provenance", params={"ref": "holding:999999"}).status_code == 404

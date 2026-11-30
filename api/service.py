@@ -1,142 +1,434 @@
-"""Derived views computed in Python with Decimal (never floats, never in the LLM or the browser).
+"""Turns ledger.analytics results into API models.
 
-Rules that keep the numbers honest:
-- A holding with no market value is excluded from sums and reported as such, never counted as 0.
-- A date where an account with earlier history has no snapshot is marked incomplete.
+No portfolio math lives here (D-16): values, totals, valuation and exposure come from analytics.
+This layer selects which dates to ask for, adds labels, and annotates refs with how they were
+extracted and which validation issues touch them. The one exception is ``_portfolio_totals``:
+a per-currency sum of account totals that analytics computed, never across currencies (D-14).
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
+from typing import Any
 
+from api.backend import Backend, Row
 from api.models import (
-    AccountValue,
-    ExcludedHolding,
+    Account,
+    AccountHoldings,
+    AccountSeries,
+    CashBalance,
+    CurrencySum,
+    CurrencyTotal,
     ExposureBy,
-    ExposureItem,
+    ExposureCurrency,
+    ExposureGroup,
     ExposureResponse,
-    Holding,
+    ExtractionMethod,
     HoldingsResponse,
+    PortfolioTotal,
+    Position,
+    Provenance,
+    ProvenanceResponse,
+    RefKind,
+    RefMeta,
+    SeriesPoint,
+    Transaction,
+    TransactionsResponse,
+    UnpricedItem,
+    ValidationIssue,
     ValueOverTime,
-    ValuePoint,
 )
-from api.repository import Repository
-
-BASE_CURRENCY = "USD"
-_WEIGHT_Q = Decimal("0.0001")
 
 ASSET_CLASS_LABELS = {
-    "equity": "US equity",
-    "international_equity": "International equity",
+    "equity": "Equity",
+    "etf": "ETFs",
     "bond": "Bonds",
     "crypto": "Crypto",
     "cash": "Cash",
-    "unknown": "Unclassified",
+    "unclassified": "Unclassified",
 }
 
 
-def latest_snapshot_date(repo: Repository) -> date | None:
-    rows = repo.list_snapshot_holdings()
-    return max((h.as_of for h in rows), default=None)
+# ---------- annotation ----------
 
 
-def holdings_as_of(repo: Repository, as_of: date, account_id: int | None) -> HoldingsResponse:
-    rows = repo.list_holdings_as_of(as_of, account_id)
-    known = [h.market_value for h in rows if h.market_value is not None]
-    missing = len(rows) - len(known)
-    return HoldingsResponse(
-        as_of=as_of,
-        holdings=rows,
-        total_value=sum(known, Decimal(0)) if rows else None,
-        is_complete=missing == 0,
-        missing_value_count=missing,
-        currency=BASE_CURRENCY,
+def _meta(refs: list[str], table: dict[str, Row]) -> RefMeta:
+    methods: set[str] = set()
+    issues: set[int] = set()
+    for r in refs:
+        m = table.get(r)
+        if m:
+            methods.update(m["extraction_methods"])
+            issues.update(m["issue_ids"])
+    return RefMeta(extraction_methods=sorted(methods), issue_ids=sorted(issues))  # type: ignore[arg-type]
+
+
+def _all_refs(p: Row) -> list[str]:
+    return list(p.get("refs") or []) + ([p["price_ref"]] if p.get("price_ref") else [])
+
+
+# ---------- accounts ----------
+
+
+def accounts(backend: Backend) -> list[Account]:
+    return [
+        Account(
+            id=a["account_id"],
+            institution=a["institution"],
+            account_number=a["account_number"],
+            name=a["account_name"],
+            account_type=a.get("account_type"),
+            kind=a["kind"],
+            base_currency=a["base_currency"],
+            coverage_start=a["coverage_start"],
+            coverage_end=a["coverage_end"],
+            transaction_count=a["transaction_count"],
+        )
+        for a in backend.accounts()
+    ]
+
+
+# ---------- holdings ----------
+
+
+def _account_holdings(h: Row, v: Row, meta: dict[str, Row]) -> AccountHoldings:
+    derived = h["kind"] == "transaction_only"
+    positions = [
+        Position(
+            symbol=p["symbol"],
+            asset_class=p.get("asset_class"),
+            quantity=p["quantity"],
+            price=p.get("price"),
+            value=p.get("value"),
+            currency=p.get("currency"),
+            cost_basis=p.get("cost_basis"),
+            valuation_method=p.get("valuation_method"),
+            status=p["status"],
+            derived=derived,
+            price_ref=p.get("price_ref"),
+            price_date=p.get("price_date"),
+            refs=p["refs"],
+            meta=_meta(_all_refs(p), meta),
+        )
+        for p in h.get("positions", [])
+    ]
+    cash = [
+        CashBalance(
+            currency=c["currency"],
+            amount=c["amount"],
+            as_of=c.get("as_of"),
+            derived=derived,
+            refs=c["refs"],
+            meta=_meta(c["refs"], meta),
+        )
+        for c in h.get("cash", [])
+    ]
+    return AccountHoldings(
+        account_id=h["account_id"],
+        institution=h["institution"],
+        account_number=h["account_number"],
+        name=h["account_name"],
+        kind=h["kind"],
+        date=h["date"],
+        status=h["status"],
+        coverage_start=h.get("coverage_start"),
+        coverage_end=h.get("coverage_end"),
+        snapshot_as_of=h.get("snapshot_as_of"),
+        positions=positions,
+        cash=cash,
+        totals=[
+            CurrencyTotal(
+                currency=t["currency"],
+                securities_value=t["securities_value"],
+                cash=t["cash"],
+                total=t["total"],
+                refs=t["refs"],
+            )
+            for t in v.get("by_currency", [])
+        ],
+        unpriced=v.get("unpriced", []),
+        complete=v.get("complete", False),
+        excluded_undated=h.get("excluded_undated", []),
     )
 
 
-def value_over_time(repo: Repository, account_id: int | None) -> ValueOverTime:
-    rows = repo.list_snapshot_holdings(account_id)
-    by_date: dict[date, list[Holding]] = defaultdict(list)
-    first_seen: dict[int, date] = {}
-    for h in rows:
-        by_date[h.as_of].append(h)
-        first_seen[h.account_id] = min(first_seen.get(h.account_id, h.as_of), h.as_of)
-
-    points = []
-    for d in sorted(by_date):
-        holdings = by_date[d]
-        per_account: dict[int, list[Holding]] = defaultdict(list)
-        for h in holdings:
-            per_account[h.account_id].append(h)
-        accounts = []
-        for acct_id in sorted(per_account):
-            vals = [h.market_value for h in per_account[acct_id] if h.market_value is not None]
-            accounts.append(
-                AccountValue(account_id=acct_id, value=sum(vals, Decimal(0)) if vals else None)
-            )
-        missing_accounts = sorted(
-            a for a, first in first_seen.items() if first < d and a not in per_account
-        )
-        missing_values = sum(1 for h in holdings if h.market_value is None)
-        points.append(
-            ValuePoint(
-                date=d,
-                value=sum((a.value for a in accounts if a.value is not None), Decimal(0)),
-                accounts=accounts,
-                is_complete=not missing_accounts and missing_values == 0,
-                missing_account_ids=missing_accounts,
-                missing_value_count=missing_values,
-                has_llm_values=any(h.extraction_method == "llm" for h in holdings),
-                issue_ids=sorted({i for h in holdings for i in h.issue_ids}),
-            )
-        )
-    return ValueOverTime(currency=BASE_CURRENCY, points=points)
-
-
-def exposure(repo: Repository, by: ExposureBy, as_of: date) -> ExposureResponse:
-    rows = repo.list_holdings_as_of(as_of)
-    account_names = {a.id: a.name for a in repo.list_accounts()}
-    groups: dict[str, list[Holding]] = defaultdict(list)
-    labels: dict[str, str] = {}
-    excluded = []
-    for h in rows:
-        if h.market_value is None:
-            excluded.append(
-                ExcludedHolding(
-                    holding_id=h.id,
-                    symbol=h.symbol,
-                    reason="No market value on the statement (unknown price)",
-                )
-            )
+def _portfolio_totals(accts: list[AccountHoldings]) -> list[PortfolioTotal]:
+    by_cur: dict[str, list[tuple[AccountHoldings, Decimal | None]]] = defaultdict(list)
+    for a in accts:
+        if a.status != "ok":
             continue
-        if by == "asset_class":
-            key, label = h.asset_class, ASSET_CLASS_LABELS[h.asset_class]
-        elif by == "security":
-            key, label = h.symbol, h.security_name
-        else:
-            key, label = str(h.account_id), account_names.get(h.account_id, str(h.account_id))
-        groups[key].append(h)
-        labels[key] = label
-
-    values = {
-        k: sum((h.market_value or Decimal(0) for h in g), Decimal(0)) for k, g in groups.items()
-    }  # noqa: E501
-    total = sum(values.values(), Decimal(0))
-    items = [
-        ExposureItem(
-            key=k,
-            label=labels[k],
-            value=v,
-            weight=(v / total).quantize(_WEIGHT_Q, ROUND_HALF_EVEN) if total else Decimal(0),
-            holding_ids=[h.id for h in groups[k]],
-            has_llm_values=any(h.extraction_method == "llm" for h in groups[k]),
-            issue_ids=sorted({i for h in groups[k] for i in h.issue_ids}),
+        for t in a.totals:
+            by_cur[t.currency].append((a, t.total))
+    out = []
+    for cur in sorted(by_cur):
+        entries = by_cur[cur]
+        incomplete = sorted(
+            {a.account_id for a, total in entries if total is None or not a.complete}
         )
-        for k, v in values.items()
+        out.append(
+            PortfolioTotal(
+                currency=cur,
+                total=sum((t for _, t in entries if t is not None), Decimal(0)),
+                complete=not incomplete,
+                account_ids=sorted({a.account_id for a, _ in entries}),
+                incomplete_account_ids=incomplete,
+                date_min=min(a.date for a, _ in entries),
+                date_max=max(a.date for a, _ in entries),
+            )
+        )
+    return out
+
+
+def holdings(backend: Backend, on: date | None, account_id: int | None) -> HoldingsResponse:
+    """`on=None` is "latest": each account at its own last covered date (coverage_end)."""
+    pairs: list[tuple[Row, Row]] = []
+    if on is None:
+        for a in backend.accounts():
+            if account_id is not None and a["account_id"] != account_id:
+                continue
+            if a["coverage_end"] is None:
+                continue
+            h = backend.holdings_on(a["coverage_end"], a["account_id"])[0]
+            v = backend.account_values(a["coverage_end"], a["account_id"])[0]
+            pairs.append((h, v))
+    else:
+        values = {v["account_id"]: v for v in backend.account_values(on, account_id)}
+        pairs = [(h, values[h["account_id"]]) for h in backend.holdings_on(on, account_id)]
+
+    refs = [
+        r
+        for h, _ in pairs
+        for item in h.get("positions", []) + h.get("cash", [])
+        for r in _all_refs(item)
     ]
-    items.sort(key=lambda i: (-i.value, i.key))
+    meta = backend.ref_meta(sorted(set(refs)))
+    accts = [_account_holdings(h, v, meta) for h, v in pairs]
+    return HoldingsResponse(
+        mode="latest" if on is None else "as_of",
+        date=on,
+        accounts=accts,
+        totals=_portfolio_totals(accts),
+    )
+
+
+# ---------- series ----------
+
+
+def value_over_time(backend: Backend, account_id: int | None) -> ValueOverTime:
+    names = {a["account_id"]: a for a in backend.accounts()}
+    grouped: dict[tuple[int, str], list[Row]] = defaultdict(list)
+    for r in backend.value_series(account_id):
+        grouped[(r["account_id"], r["currency"])].append(r)
+    series = []
+    for (acct_id, cur), rows in sorted(grouped.items()):
+        a = names[acct_id]
+        series.append(
+            AccountSeries(
+                account_id=acct_id,
+                institution=a["institution"],
+                account_number=a["account_number"],
+                name=a["account_name"],
+                kind=a["kind"],
+                derived=a["kind"] == "transaction_only",
+                currency=cur,
+                points=[
+                    SeriesPoint(
+                        date=r["date"],
+                        securities_value=r["securities_value"],
+                        cash=r["cash"],
+                        total=r["total"],
+                        complete=r["complete"],
+                        refs=sorted(set(r["refs"])),
+                    )
+                    for r in sorted(rows, key=lambda r: r["date"])
+                ],
+            )
+        )
+    return ValueOverTime(series=series)
+
+
+# ---------- exposure ----------
+
+
+def default_exposure_date(backend: Backend) -> date | None:
+    ends = [a["coverage_end"] for a in backend.accounts() if a["coverage_end"] is not None]
+    return max(ends) if ends else None
+
+
+def exposure(backend: Backend, by: ExposureBy, on: date) -> ExposureResponse:
+    raw = backend.exposure(by, on)
+    refs = sorted({r for c in raw["by_currency"] for g in c["groups"] for r in g["refs"]})
+    meta = backend.ref_meta(refs)
+
+    def label(key: str) -> str:
+        if by == "asset_class":
+            return ASSET_CLASS_LABELS.get(key, key.replace("_", " ").capitalize())
+        return key
+
     return ExposureResponse(
-        as_of=as_of, by=by, currency=BASE_CURRENCY, total=total, items=items, excluded=excluded
+        by=by,
+        date=raw["date"],
+        by_currency=[
+            ExposureCurrency(
+                currency=c["currency"],
+                total=c["total"],
+                groups=[
+                    ExposureGroup(
+                        key=g["key"],
+                        label=label(g["key"]),
+                        value=g["value"],
+                        percent=g.get("percent"),
+                        refs=sorted(set(g["refs"])),
+                        meta=_meta(g["refs"], meta),
+                    )
+                    for g in c["groups"]
+                ],
+            )
+            for c in raw["by_currency"]
+        ],
+        unpriced=[UnpricedItem(**u) for u in raw["unpriced"]],
+        excluded_accounts=raw["excluded_accounts"],
+    )
+
+
+# ---------- transactions / issues / provenance ----------
+
+
+def _issue_ids_by_ref(backend: Backend) -> dict[str, list[int]]:
+    out: dict[str, list[int]] = defaultdict(list)
+    for i in backend.validation_issues():
+        if i.get("ref"):
+            out[i["ref"]].append(i["id"])
+    return out
+
+
+def transactions(
+    backend: Backend,
+    *,
+    account_id: int | None,
+    symbol: str | None,
+    txn_type: str | None,
+    start: date | None,
+    end: date | None,
+    flagged: bool | None,
+    method: ExtractionMethod | None,
+    limit: int,
+) -> TransactionsResponse:
+    raw = backend.transactions(
+        account_id=account_id,
+        symbol=symbol,
+        txn_type=txn_type,
+        start=start,
+        end=end,
+        flagged_only=bool(flagged),
+        limit=limit,
+    )
+    issues = _issue_ids_by_ref(backend)
+    rows: list[Row] = raw["transactions"]
+    totals: list[CurrencySum] | None = [CurrencySum(**t) for t in raw["totals_by_currency"]]
+    count = raw["count"]
+    # Filters analytics doesn't offer: applied here, and totals are withheld rather than wrong.
+    if method is not None or flagged is False:
+        rows = [
+            t
+            for t in rows
+            if (method is None or t["extraction_method"] == method)
+            and (flagged is not False or not t["issues"])
+        ]
+        totals = None
+        count = len(rows)
+    return TransactionsResponse(
+        count=count,
+        returned=len(rows),
+        undated_excluded=raw["undated_excluded"],
+        totals_by_currency=totals,
+        transactions=[
+            Transaction(
+                id=t["id"],
+                ref=t["ref"],
+                account_id=t["account_id"],
+                institution=t["institution"],
+                account_number=t["account_number"],
+                date=t["txn_date"],
+                date_raw=t.get("date_raw"),
+                timestamp_utc=(
+                    t["timestamp_utc"].strftime("%Y-%m-%dT%H:%M:%SZ")
+                    if t.get("timestamp_utc")
+                    else None
+                ),
+                type=t["txn_type"],
+                symbol=t.get("symbol"),
+                description=t.get("description"),
+                quantity=t.get("quantity"),
+                price=t.get("price"),
+                amount=t.get("amount"),
+                currency=t["currency"],
+                fee=t.get("fee"),
+                fee_currency=t.get("fee_currency"),
+                counterparty_account_id=t.get("counterparty_account_id"),
+                split_ratio=t.get("split_ratio"),
+                source_file=t["source_file"],
+                page=t.get("page"),
+                line_or_row=t["line_or_row"],
+                extraction_method=t["extraction_method"],
+                issue_ids=sorted(issues.get(t["ref"], [])),
+            )
+            for t in rows
+        ],
+    )
+
+
+_SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
+
+
+def validation_issues(
+    backend: Backend, severity: str | None, check: str | None
+) -> list[ValidationIssue]:
+    out = []
+    for i in backend.validation_issues():
+        if severity and i["severity"] != severity:
+            continue
+        if check and i["check_name"] != check:
+            continue
+        details: Any = i.get("details") or {}
+        out.append(
+            ValidationIssue(
+                id=i["id"],
+                check=i["check_name"],
+                severity=i["severity"],
+                message=i["message"],
+                details=details if isinstance(details, dict) else {"value": details},
+                account_id=i.get("account_id"),
+                institution=i.get("institution"),
+                account_number=i.get("account_number"),
+                ref=i.get("ref"),
+                source_file=i.get("source_file"),
+                page=i.get("page"),
+                line_or_row=i.get("line_or_row"),
+            )
+        )
+    out.sort(key=lambda i: (_SEVERITY_ORDER.get(i.severity, 9), i.check, i.id))
+    return out
+
+
+def provenance(backend: Backend, kind: RefKind, record_id: int) -> ProvenanceResponse | None:
+    ref = f"{kind}:{record_id}"
+    row = backend.trace(ref)
+    if row is None:
+        return None
+    return ProvenanceResponse(
+        ref=ref,
+        kind=kind,
+        id=record_id,
+        provenance=Provenance(
+            id=row["provenance_id"],
+            source_file=row["source_file"],
+            page=row["page"],
+            line_or_row=row["line_or_row"],
+            extraction_method=row["extraction_method"],
+            llm_model=row.get("llm_model"),
+            raw_text=row["raw_text"],
+        ),
     )

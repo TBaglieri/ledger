@@ -1,15 +1,17 @@
-"""Pydantic response models. They mirror the planned Postgres schema so the mock and the real
-repository return the same shapes.
+"""Response models. They mirror what ``ledger.analytics`` returns (D-16), so the API adds no math
+of its own: it types, labels and annotates the analytics results.
 
 Money and quantities are ``Decimal`` in Python and plain decimal strings in JSON (D-06).
-Missing values are ``None`` (JSON ``null``), never 0.
+Missing values are ``None`` (JSON ``null``), never 0. Totals are always per currency (D-14).
+Enum-like fields from the database (asset class, transaction type, severity, check) are plain
+strings: the API serializes what the data holds instead of rejecting values it doesn't know.
 """
 
 from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, PlainSerializer
 
@@ -22,54 +24,33 @@ def _decimal_to_str(value: Decimal) -> str:
 Money = Annotated[Decimal, PlainSerializer(_decimal_to_str, return_type=str, when_used="json")]
 
 ExtractionMethod = Literal["rule", "llm"]
-AccountKind = Literal["brokerage", "retirement", "crypto"]
-AssetClass = Literal["equity", "international_equity", "bond", "crypto", "cash", "unknown"]
-TransactionType = Literal[
-    "deposit",
-    "withdrawal",
-    "buy",
-    "sell",
-    "dividend",
-    "interest",
-    "fee",
-    "transfer_in",
-    "transfer_out",
-    "split",
-]
-RecordKind = Literal["transaction", "holding"]
-Severity = Literal["error", "warning"]
-CheckName = Literal[
-    "reconciliation",
-    "duplicate",
-    "missing_date",
-    "invalid_date",
-    "unknown_security",
-    "negative_holding",
-    "currency_mismatch",
-    "llm_unavailable",
-]
-ExposureBy = Literal["asset_class", "security", "account"]
+RefKind = Literal["transaction", "holding", "provenance"]
+ExposureBy = Literal["asset_class", "security", "account", "currency"]
+Ref = str  # "transaction:12" | "holding:7" | "provenance:40"; resolve with /api/provenance
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+
+class RefMeta(_Model):
+    """What the UI needs to mark a value: how its sources were read and which issues touch them."""
+
+    extraction_methods: list[ExtractionMethod]
+    issue_ids: list[int]
 
 
 class Account(_Model):
     id: int
-    name: str
     institution: str
-    kind: AccountKind
-    currency: str
-    number_masked: str | None = None
-
-
-class Security(_Model):
-    id: int
-    symbol: str
+    account_number: str
     name: str
-    asset_class: AssetClass
-    currency: str
+    account_type: str | None
+    kind: Literal["statement", "transaction_only"]
+    base_currency: str
+    coverage_start: date | None
+    coverage_end: date | None
+    transaction_count: int
 
 
 class Provenance(_Model):
@@ -78,123 +59,199 @@ class Provenance(_Model):
     page: int | None  # 1-based; None for CSV (D-07)
     line_or_row: int  # 1-based line on the PDF page, or physical CSV line (header = 1)
     extraction_method: ExtractionMethod
+    llm_model: str | None = None
     raw_text: str
+
+
+class ProvenanceResponse(_Model):
+    ref: Ref
+    kind: RefKind
+    id: int
+    provenance: Provenance
+
+
+class Position(_Model):
+    symbol: str
+    asset_class: str | None
+    quantity: Money
+    price: Money | None
+    value: Money | None  # None = unpriced, never 0
+    currency: str | None
+    cost_basis: Money | None = None
+    valuation_method: str | None  # "statement" | "last_trade_price" | None (unpriced)
+    status: str  # "priced" | "unpriced"
+    derived: bool  # True when computed from transactions rather than stated (D-15)
+    price_ref: Ref | None = None
+    price_date: date | None = None
+    refs: list[Ref]
+    meta: RefMeta
+
+
+class CashBalance(_Model):
+    currency: str
+    amount: Money
+    as_of: date | None
+    derived: bool
+    refs: list[Ref]
+    meta: RefMeta
+
+
+class CurrencyTotal(_Model):
+    currency: str
+    securities_value: Money
+    cash: Money | None  # None when cash on that date is unknown (D-20)
+    total: Money | None  # None when cash is unknown
+    refs: list[Ref]
+
+
+class AccountHoldings(_Model):
+    account_id: int
+    institution: str
+    account_number: str
+    name: str
+    kind: Literal["statement", "transaction_only"]
+    date: date  # the date this account is valued at
+    status: str  # "ok" | "out_of_coverage" | "no_data_yet"
+    coverage_start: date | None
+    coverage_end: date | None
+    snapshot_as_of: date | None = None
+    positions: list[Position]
+    cash: list[CashBalance]
+    totals: list[CurrencyTotal]
+    unpriced: list[str]
+    complete: bool
+    excluded_undated: list[Ref] = []
+
+
+class PortfolioTotal(_Model):
+    """Sum of account totals in one currency. Never mixes currencies (D-14)."""
+
+    currency: str
+    total: Money  # sum of the account totals that are known
+    complete: bool  # False if any account in this currency has an unknown total or unpriced pos.
+    account_ids: list[int]
+    incomplete_account_ids: list[int]
+    date_min: date
+    date_max: date
+
+
+class HoldingsResponse(_Model):
+    mode: Literal["latest", "as_of"]
+    date: date | None  # requested date (as_of mode); None in latest mode
+    accounts: list[AccountHoldings]
+    totals: list[PortfolioTotal]
+
+
+class SeriesPoint(_Model):
+    date: date
+    securities_value: Money
+    cash: Money | None
+    total: Money | None
+    complete: bool
+    refs: list[Ref]
+
+
+class AccountSeries(_Model):
+    account_id: int
+    institution: str
+    account_number: str
+    name: str
+    kind: Literal["statement", "transaction_only"]
+    derived: bool
+    currency: str
+    points: list[SeriesPoint]
+
+
+class ValueOverTime(_Model):
+    series: list[AccountSeries]
+
+
+class ExposureGroup(_Model):
+    key: str
+    label: str
+    value: Money
+    percent: Money | None  # 0-100, 2 dp, within its currency
+    refs: list[Ref]
+    meta: RefMeta
+
+
+class ExposureCurrency(_Model):
+    currency: str
+    total: Money
+    groups: list[ExposureGroup]
+
+
+class UnpricedItem(_Model):
+    account: str
+    symbol: str
+    refs: list[Ref]
+
+
+class ExposureResponse(_Model):
+    by: ExposureBy
+    date: date
+    by_currency: list[ExposureCurrency]
+    unpriced: list[UnpricedItem]
+    excluded_accounts: list[str]
 
 
 class Transaction(_Model):
     id: int
+    ref: Ref
     account_id: int
-    account_name: str
-    date: date | None
-    type: TransactionType
-    security_id: int | None
+    institution: str
+    account_number: str
+    date: date | None  # None when missing or invalid in the source
+    date_raw: str | None
+    timestamp_utc: str | None
+    type: str
     symbol: str | None
-    description: str
+    description: str | None
     quantity: Money | None
     price: Money | None
-    amount: Money  # signed net cash effect on the account, fees included
+    amount: Money | None
+    currency: str
     fee: Money | None
-    currency: str
+    fee_currency: str | None
+    counterparty_account_id: str | None  # account number as printed
+    split_ratio: str | None
+    source_file: str
+    page: int | None
+    line_or_row: int
     extraction_method: ExtractionMethod
-    provenance_id: int
     issue_ids: list[int]
 
 
-class Holding(_Model):
-    """One position line from a holdings snapshot (statement positions section / balance export)."""
+class CurrencySum(_Model):
+    currency: str | None
+    n: int | None = None
+    amount_sum: Money | None = None
+    fee_sum: Money | None = None
 
-    id: int
-    account_id: int
-    account_name: str
-    as_of: date
-    security_id: int | None
-    symbol: str
-    security_name: str
-    asset_class: AssetClass
-    quantity: Money
-    price: Money | None
-    market_value: Money | None
-    currency: str
-    extraction_method: ExtractionMethod
-    provenance_id: int
-    issue_ids: list[int]
+
+class TransactionsResponse(_Model):
+    count: int  # rows matching the filters (before the limit)
+    returned: int
+    undated_excluded: int  # undated rows hidden by a date filter
+    totals_by_currency: list[CurrencySum] | None  # None when a filter analytics can't total
+    transactions: list[Transaction]
 
 
 class ValidationIssue(_Model):
     id: int
-    check: CheckName
-    severity: Severity
+    check: str
+    severity: str  # "error" | "warning" | "info"
     message: str
-    record_kind: RecordKind
-    record_id: int
+    details: dict[str, Any]
     account_id: int | None
-    details: dict[str, str]
-
-
-# ---------- composite responses ----------
+    institution: str | None
+    account_number: str | None
+    ref: Ref | None
+    source_file: str | None
+    page: int | None
+    line_or_row: int | None
 
 
 class Health(_Model):
     status: Literal["ok"]
-    source: Literal["mock", "postgres"]
-
-
-class HoldingsResponse(_Model):
-    as_of: date
-    holdings: list[Holding]
-    total_value: Money | None  # sum of known market values; None when there are no holdings
-    is_complete: bool  # False when any holding has no market value
-    missing_value_count: int
-    currency: str
-
-
-class AccountValue(_Model):
-    account_id: int
-    value: Money | None
-
-
-class ValuePoint(_Model):
-    date: date
-    value: Money  # sum of the known account values on this date
-    accounts: list[AccountValue]
-    is_complete: bool
-    missing_account_ids: list[int]  # accounts with history but no snapshot on this date
-    missing_value_count: int  # holdings on this date without a market value
-    has_llm_values: bool
-    issue_ids: list[int]
-
-
-class ValueOverTime(_Model):
-    currency: str
-    points: list[ValuePoint]
-
-
-class ExposureItem(_Model):
-    key: str
-    label: str
-    value: Money
-    weight: Money  # fraction of total, rounded to 4 dp
-    holding_ids: list[int]
-    has_llm_values: bool
-    issue_ids: list[int]
-
-
-class ExcludedHolding(_Model):
-    holding_id: int
-    symbol: str
-    reason: str
-
-
-class ExposureResponse(_Model):
-    as_of: date
-    by: ExposureBy
-    currency: str
-    total: Money
-    items: list[ExposureItem]
-    excluded: list[ExcludedHolding]
-
-
-class ProvenanceResponse(_Model):
-    kind: RecordKind
-    id: int
-    provenance: Provenance
+    source: Literal["recorded", "postgres"]
