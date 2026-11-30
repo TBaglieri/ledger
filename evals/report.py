@@ -47,7 +47,7 @@ Regenerate the questions after fixture changes with `uv run python evals/build_e
 
 SCORING = """## How answers are scored
 
-Claude gets the question, a system prompt and the seven read-only Ledger MCP tools, and must
+Claude gets the question, a system prompt and the read-only Ledger MCP tools, and must
 finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`, `explanation`). The
 scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
 

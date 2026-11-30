@@ -192,6 +192,27 @@ def create_server(url: str | None = None) -> MCPServer:
             return _dump(an.exposure(conn, by, on))
 
     @server.tool()
+    def get_portfolio_totals(date: str | None = None) -> str:
+        """Portfolio value per currency: the sum of each account's known total in that
+        currency (never across currencies, no FX). With a date, every account is valued on
+        that date; accounts with no data then are listed in excluded_accounts, and accounts
+        with an unpriced position or unknown cash in incomplete_accounts (not counted as 0).
+        Without a date, each account is valued at its own latest date: if min_date and
+        max_date differ (mixed_dates true) the sum spans several dates and is NOT the
+        portfolio value on any single day."""
+        on = _date(date, "date") if date else None
+        with connect() as conn:
+            t = an.portfolio_totals(conn, on)
+        t["mixed_dates"] = t["min_date"] != t["max_date"]
+        if t["mixed_dates"]:
+            t["note"] = (
+                f"Accounts are valued at different dates ({t['min_date']} to {t['max_date']}); "
+                "this sum is not the portfolio value on any single date. Pass a date for an "
+                "as-of total."
+            )
+        return _dump(t)
+
+    @server.tool()
     def get_validation_issues(check: str | None = None, account: str | None = None) -> str:
         """Data-quality issues found in the statements (never silently fixed): e.g.
         reconciliation, duplicate, missing_date, invalid_date, unknown_security,

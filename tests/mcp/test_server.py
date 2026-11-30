@@ -322,6 +322,7 @@ def test_accounts_over_stdio_subprocess(loaded_db_url: str) -> None:  # noqa: F8
         "get_performance",
         "get_exposure",
         "get_validation_issues",
+        "get_portfolio_totals",
         "trace_value",
     }
     assert {a["account_number"] for a in json.loads(text)} == {acct_no(f) for f in TRUTH}
@@ -340,3 +341,55 @@ def test_issues_llm_unavailable_keeps_file_page_and_text(server) -> None:
     for r in rows:
         assert r["source_file"] in llm
         assert r["page"] is not None and r["raw_text"]
+
+
+def _truth_total_on(f: dict[str, Any], on: date) -> dict[str, Decimal] | None:
+    """Independent per-currency account total from truth, or None when the total is unknown:
+    a statement account needs cash stated on its snapshot date (D-20); an exchange account
+    needs every non-zero position priced (D-15)."""
+    v = _truth_value_on(f, on)
+    if not v:
+        return None
+    if f["file_type"] == "pdf":
+        snaps = [d for d in bx.snapshots(f) if d <= on.isoformat()]
+        cb = f["closing_balance"]
+        return v if cb and snaps and cb["as_of"] == max(snaps) else None
+    return v
+
+
+@pytest.mark.parametrize("on", ["2026-03-31", "2026-05-31", "2026-06-30"])
+def test_portfolio_totals_as_of_date_match_truth(server, on: str) -> None:
+    """Sum of each account's known per-currency total (an unpriced position is left out of
+    its account's total, not counted as 0); accounts with an unknown total or an unpriced
+    position are listed as incomplete. Expected values come from truth."""
+    d = date.fromisoformat(on)
+    want: dict[str, Decimal] = {}
+    want_incomplete: set[str] = set()
+    for f in TRUTH:
+        in_cov = bool(_truth_value_on(f, d))
+        t = _truth_total_on(f, d)
+        if in_cov and t is None:
+            want_incomplete.add(acct_no(f))  # statement cash unknown that day (D-20)
+        if (
+            f["file_type"] == "csv"
+            and in_cov
+            and any(
+                q != 0 and bx.last_trade_price(f, s, d) is None
+                for s, q in bx.derived_positions(f, d).items()
+            )
+        ):
+            want_incomplete.add(acct_no(f))  # unpriced position (D-15)
+        for c, x in (t or {}).items():
+            want[c] = want.get(c, D(0)) + x
+    r = call(server, "get_portfolio_totals", date=on)
+    assert r["mixed_dates"] is False and "note" not in r
+    assert {c["currency"]: D(c["total"]) for c in r["by_currency"]} == want
+    got_incomplete = {i["account"].split(" ")[-1] for i in r["incomplete_accounts"]}
+    assert got_incomplete == want_incomplete
+    assert want_incomplete  # the fixtures do exercise the incomplete path on these dates
+
+
+def test_portfolio_totals_latest_mode_flags_mixed_dates(server) -> None:
+    r = call(server, "get_portfolio_totals")
+    assert r["min_date"] != r["max_date"]
+    assert r["mixed_dates"] is True and "not the portfolio value" in r["note"]
