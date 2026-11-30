@@ -124,7 +124,7 @@ def csv_points(t: Truth) -> list[Point]:
         qty: dict[str, Decimal] = defaultdict(Decimal)
         cash: dict[str, Decimal] = defaultdict(Decimal)
         last_price: dict[str, tuple[Decimal, str]] = {}  # symbol -> (price, currency)
-        for r in sorted(upto, key=lambda r: (r["timestamp_utc"] or r["date"])):
+        for r in sorted(upto, key=lambda r: r["timestamp_utc"] or r["date"]):
             cash[r["currency"]] += Decimal(r["amount"])
             if r["symbol"] and r["quantity"] is not None:
                 qty[r["symbol"]] += Decimal(r["quantity"])
@@ -161,9 +161,7 @@ def account_points(t: Truth) -> list[Point]:
 def expected_issues(truths: list[Truth]) -> list[tuple[str, str, str]]:
     """(source_file, check, record_id) for every expected issue."""
     return [
-        (t["source_file"], i["check"], i["record_id"])
-        for t in truths
-        for i in t["expected_issues"]
+        (t["source_file"], i["check"], i["record_id"]) for t in truths for i in t["expected_issues"]
     ]
 
 

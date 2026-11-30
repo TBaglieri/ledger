@@ -27,14 +27,21 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
 - Status: open
 
+## Fixed
+
 ### BUG-015 · lead · low · two decisions numbered D-25
 - Commit: 837c856 (ingest "D-25 · Unmatched PDF lines become unparsed sections") and 57498fb (analyst "D-25 · No values outside an account's coverage")
 - Steps: grep -n "## D-25" DECISIONS.md
 - Expected: unique D-NN ids (references like "D-25" in code and reports must be unambiguous).
 - Actual: two different D-25 entries.
-- Status: open
+- Status: **fixed in 7ce496b** (analyst's entry renumbered D-28)
 
-## Fixed
+### BUG-017 · lead (process) · critical · a bare `git commit` in the shared index committed another agent's staged deletions
+- Commit: 06fb24f (qa's Phase A audit commit). It also contained web's staged deletions of `api/mock_repository.py` and `api/repository.py`, which broke main and turned CI red.
+- Steps: with web's deletions staged in the shared index, qa ran `git add reports/bugs.md && git commit -qm ...`, which commits everything staged, not just the added path.
+- Expected: each agent commits only its own paths.
+- Actual: foreign staged changes rode along. I audited all other qa commits (`git show --stat`) and none touched paths outside tests/e2e, reports/bugs.md, claude-progress.md and Q-01's passes line.
+- Status: **fixed in 1dc1754** (CLAUDE.md rule: always `git commit -m "..." -- <your paths>`) plus web's follow-up commit restoring HEAD. qa now commits only with an explicit path list.
 
 ### BUG-016 · qa · high · CI red: oracle tests depended on analyst's mutable mini truth
 - Commit: 167b04d (tests/e2e/test_truth_oracle.py read tests/evals/data/mini/truth); broke when 5b81365 added a CAD holding there.
