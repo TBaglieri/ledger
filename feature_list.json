@@ -561,7 +561,7 @@
         "Open reports/bugs.md; it has a dated audit section per phase listing each item checked and its result.",
         "Every bug listed has owner, severity, steps to reproduce, and either 'open' or the fixing commit."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "L-02",
