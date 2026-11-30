@@ -43,6 +43,14 @@ Python 3.12 + uv + pytest + ruff · Postgres 17 (Docker Compose, or a local clus
 
 Some commands only work once their owner has built them (see `feature_list.json`).
 
+## Tools and token budget
+- Don't re-read the whole repo. Hand off through `claude-progress.md` and `git log`; keep task messages to a few lines.
+- Load a skill only when the task needs it: Superpowers for TDD/debugging, Context7 for version-sensitive library APIs, frontend-design / `vercel-react-best-practices` / `web-design-guidelines` for `web/` only, Playwright for browser checks, Code Review at phase checkpoints (lead), `find-skills` only when no installed skill covers a real need.
+- Graphify for targeted architecture questions: `graphify update .` (AST only, no API cost) builds `graphify-out/` (gitignored), then `graphify query "<question>"`, `graphify path "A" "B"` or `graphify explain "X"` instead of broad greps.
+- The ponytail plugin favours the smallest working change. That never overrides SPEC.md: tests first, provenance, and validation are not "extra code".
+- Effort comes from `.claude/agents/*.md` (`effort:`). Leave `CLAUDE_CODE_EFFORT_LEVEL` unset, or it overrides every teammate.
+- Low disk (D-35): keep at most one dev server and one Playwright browser running; stop them when done; remove scratch worktrees and throwaway DBs.
+
 ## Environment
 - `DATABASE_URL` defaults to `postgresql://ledger:ledger@localhost:54329/ledger` (dev DB; don't run tests against it).
 - Tests that need a database use the throwaway-DB helper in `ledger/db/testing.py` (D-05).

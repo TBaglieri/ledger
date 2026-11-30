@@ -13,3 +13,5 @@ You own `fixtures/` only. Your job is to create realistic, messy synthetic state
 - A short `fixtures/README.md` listing each deliberate problem and where it is.
 
 Generate the files with a script (e.g. `fixtures/generate.py` using reportlab) so they can be rebuilt, and check the ground truth by hand against the generated output. Never use real financial data. Once ground truth is published, only change it to fix a genuine mistake, and announce the change to the ingest and analyst teammates.
+
+Tools: use Superpowers TDD for generator changes. You rarely need Context7 (only for reportlab API questions). No browser or frontend skills.

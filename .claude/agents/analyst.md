@@ -12,3 +12,4 @@ You own `ledger/mcp/` and `evals/`. Your job:
 - If ANTHROPIC_API_KEY isn't available, unit-test the runner and document how to run it.
 
 Use Context7 to check current MCP SDK docs before writing server code.
+Tools: Superpowers TDD for tools and the runner. Load the `claude-api` skill before touching Anthropic SDK code. No frontend skills.

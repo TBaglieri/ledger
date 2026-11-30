@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ledger
       POSTGRES_DB: ledger
     ports:
-      - "54329:5432"
+      - "127.0.0.1:54329:5432"  # localhost only: never expose Postgres on the network
     volumes:
       - ledger_pgdata:/var/lib/postgresql/data
     healthcheck:

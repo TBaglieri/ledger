@@ -25,3 +25,11 @@ playwright-report/
 
 # Local Postgres cluster (used when Docker is unavailable)
 .pgdata/
+
+# Any env variant except the example
+.env.*
+!.env.example
+
+# Local-only tooling
+.claude/settings.local.json
+graphify-out/

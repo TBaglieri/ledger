@@ -172,3 +172,18 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 **Decision:** The default ("latest") view values each account at its own coverage end and prints that date beside it. The header shows each account's latest value with its date, grouped by currency, plus a coverage strip showing each account's window. The latest view has **no portfolio total**: `/api/holdings` without `date` returns `totals: []`. The value chart draws one line per account and currency. A strict as-of view (`/api/holdings?date=`) gives per-currency totals over only the accounts in coverage on that date, labelled "N of M accounts have data on <date>" (`accounts_with_data` / `account_count`).
 **Not chosen:** (1) A single portfolio-value line, which would jump as accounts enter and leave coverage. (2) A headline sum of each account's latest value, even with a label. It adds values from different dates, the kind of number this project exists to avoid.
 **Note:** This is D-28 in earlier messages; that number was taken by the time it was written down.
+
+## D-34 · Postgres bound to localhost only (setup, 2026-11-30)
+**Context:** `docker-compose.yml` published `54329:5432`, which listens on every network interface with the dev password `ledger`. The machine is reached remotely.
+**Decision:** Publish as `127.0.0.1:54329:5432`. The connection string is unchanged for local tools and tests.
+**Not chosen:** Keeping the bind open and relying on the firewall. A dev password shouldn't depend on that.
+
+## D-35 · Lean continuation run because disk is nearly full (setup, 2026-11-30)
+**Context:** All 35 items pass. What remains in SPEC is the lead's phase-end Code Review, MORNING_REPORT.md and LEARNING.md. The disk has 1.5–5 GB free, and macOS swap grows under memory pressure (≈4.8 GB at setup), which already caused ENOSPC during the first run.
+**Decision:** The lead spawns only the teammates that review findings require (always qa for independent verification), never all five at once. Dev servers and browsers are stopped after use.
+**Not chosen:** Re-spawning the full five-person team to idle. It costs tokens and RAM, and the extra swap risks another ENOSPC.
+
+## D-36 · Graphify without PreToolUse hooks (setup, 2026-11-30)
+**Context:** `graphify install --project` adds PreToolUse hooks that run on every Read/Grep/Bash call by every agent.
+**Decision:** Keep the graphify skill and CLI, but skip the per-call hooks. Agents use graphify deliberately for architecture questions (CLAUDE.md, "Tools and token budget").
+**Not chosen:** The hooks. They add a process spawn and reminder text to every tool call across five agents, which works against the token budget.
