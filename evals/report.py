@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING
 
-from evals.questions import CATEGORIES
+from evals.questions import CATEGORIES, Question
 
 if TYPE_CHECKING:
     from evals.run import QuestionResult
@@ -40,23 +40,81 @@ uv run python -m evals.run --limit 5            # a quick smoke run
 
 The model defaults to `claude-sonnet-5-5` (DECISIONS.md D-10); override with
 `LEDGER_EVAL_MODEL` or `--model`. The runner starts the MCP server itself over stdio
-(`uv run python -m ledger.mcp`) against `DATABASE_URL`.
+(`uv run python -m ledger.mcp`) against `DATABASE_URL` (default: the dev database that
+`./init.sh` loads). Per-question transcripts go to `reports/eval_transcripts.jsonl`.
+Regenerate the questions after fixture changes with `uv run python evals/build_expected.py`.
 """
+
+SCORING = """## How answers are scored
+
+Claude gets the question, a system prompt and the seven read-only Ledger MCP tools, and must
+finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`, `explanation`). The
+scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
+
+- **number**: exactly one number is read from `answer` (handles `$`, commas, `(1.00)`, `-$5`)
+  and compared as a Decimal within the question's stated tolerance (money: 0.005).
+- **text / date / list**: case- and punctuation-normalized match (with listed aliases), any
+  common date format, or an unordered set.
+- **unknown**: correct only if `is_unknown` is true or the answer *starts* with an
+  I-don't-know phrase. A concrete value given to an unknown question is a `hallucinated`
+  failure.
+"""
+
+
+def _gap_text(qs: list[Question]) -> str:
+    gap = [q for q in qs if q.needs_llm_extraction]
+    if not gap:
+        return ""
+    ids = ", ".join(q.id for q in gap)
+    return (
+        "## Known gap: records only an LLM can extract\n\n"
+        f"{ids} depend on a truth record that sits in a prose section (the Harbor Point VTRB "
+        "3:1 split, `hp-t013`, `extraction_hint: llm`). Without an API key the ingest LLM "
+        "fallback can't run (D-02), so the split isn't a transaction in the database. The "
+        "section's raw text is kept on its `llm_unavailable` validation issue, which is how "
+        "the tool-path oracle still answers these questions. A model has to find that text "
+        "instead of a split row, so a miss here is partly a data gap and is reported "
+        "separately.\n"
+    )
 
 
 def _pct(n: int, d: int) -> str:
     return f"{(100 * n / d):.1f}%" if d else "n/a"
 
 
-def render_not_run(reason: str, n_questions: int) -> str:
-    return (
-        "# Eval results\n\n"
-        f"**Status: not run.** {reason}.\n\n"
-        f"The question set has {n_questions} questions (`evals/questions.yaml`). The runner and "
-        "scorer are unit-tested with a fake model (`uv run pytest tests/evals -q -k runner`). "
-        "The tool-path oracle (`uv run pytest tests/evals -q -k oracle`) checks that a scripted, "
-        "non-LLM sequence of MCP tool calls reaches every expected answer, so a real run "
-        "measures the model's tool use and answer discipline, not tool bugs.\n\n" + HOW_TO_RUN
+def render_not_run(reason: str, questions: list[Question]) -> str:
+    per = Counter(q.category for q in questions)
+    table = ["| category | questions |", "|---|---|"]
+    table += [f"| {c} | {per[c]} |" for c in CATEGORIES if per[c]]
+    table.append(f"| **all** | {len(questions)} |")
+    return "\n".join(
+        [
+            "# Eval results",
+            "",
+            f"**Status: not run.** {reason}, so no model accuracy numbers exist yet. Nothing "
+            "below is a measured result.",
+            "",
+            "What is verified without a key:",
+            "",
+            "- Every expected answer is computed from `fixtures/truth` only "
+            "(`uv run python evals/build_expected.py --check`; `uv run pytest tests/evals -q -k "
+            "questions`).",
+            "- A scripted, non-LLM sequence of MCP tool calls reaches every expected answer "
+            "(`uv run pytest tests/evals -q -k oracle`), so a real run measures the model's tool "
+            "use and answer discipline, not tool bugs.",
+            "- The runner and scorer are unit-tested with a fake model: a correct answer, a "
+            "wrong number, a tolerance edge, a correct unknown, a hallucinated answer to an "
+            "unknown question, turn limits and tool errors "
+            "(`uv run pytest tests/evals -q -k runner`).",
+            "",
+            "## Question set (`evals/questions.yaml`)",
+            "",
+            *table,
+            "",
+            SCORING,
+            _gap_text(questions),
+            HOW_TO_RUN,
+        ]
     )
 
 
@@ -75,6 +133,12 @@ def render_results(results: list[QuestionResult], *, model: str, started: str) -
         total_ok += ok
         lines.append(f"| {cat} | {len(rs)} | {ok} | {_pct(ok, len(rs))} |")
     lines.append(f"| **all** | {len(results)} | {total_ok} | {_pct(total_ok, len(results))} |")
+    clean = [r for r in results if not r.question.needs_llm_extraction]
+    if len(clean) != len(results):
+        ok = sum(r.score.correct for r in clean)
+        lines.append(
+            f"| all except LLM-extraction gap | {len(clean)} | {ok} | {_pct(ok, len(clean))} |"
+        )
     lines.append("")
 
     failures = [r for r in results if not r.score.correct]
@@ -112,10 +176,39 @@ def render_results(results: list[QuestionResult], *, model: str, started: str) -
         f"- Tool calls: {calls} ({calls / max(len(results), 1):.1f} per question)",
         f"- Tokens: {tin} input, {tout} output",
         "",
-        "## Analysis",
+        "## Analysis of failure categories",
         "",
-        "_Written by hand after each real run; see the failure table above for the raw data._",
+        *_analysis(results),
         "",
+        _gap_text([r.question for r in results]),
+        SCORING,
         HOW_TO_RUN,
     ]
     return "\n".join(lines)
+
+
+def _analysis(results: list[QuestionResult]) -> list[str]:
+    """Data-driven analysis: one paragraph per failure category that occurred."""
+    failures = [r for r in results if not r.score.correct]
+    if not failures:
+        return [f"All {len(results)} questions were answered correctly."]
+    out = []
+    by_failure: dict[str, list[QuestionResult]] = {}
+    for r in failures:
+        by_failure.setdefault(str(r.score.failure), []).append(r)
+    for f, rs in sorted(by_failure.items(), key=lambda kv: -len(kv[1])):
+        cats = Counter(r.question.category for r in rs)
+        where = ", ".join(f"{c} ({n})" for c, n in cats.most_common())
+        gap = sum(r.question.needs_llm_extraction for r in rs)
+        no_tools = sum(not r.outcome.tool_calls for r in rs)
+        notes = []
+        if gap:
+            notes.append(f"{gap} of them depend on the LLM-extraction gap")
+        if no_tools:
+            notes.append(f"{no_tools} answered without calling any tool")
+        out.append(
+            f"- **{f}** ({len(rs)}: {', '.join(r.question.id for r in rs)}). "
+            f"{FAILURE_EXPLANATIONS.get(f, '')} Occurs in: {where}."
+            + (f" Note: {'; '.join(notes)}." if notes else "")
+        )
+    return out

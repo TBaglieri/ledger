@@ -46,19 +46,29 @@ def _request_extras(model: str) -> dict[str, Any]:
 
 
 async def run_all(
-    questions: list[Question], *, model: str, max_turns: int, concurrency: int
+    questions: list[Question],
+    *,
+    model: str,
+    max_turns: int,
+    concurrency: int,
+    llm: Any = None,
+    database_url: str | None = None,
 ) -> list[QuestionResult]:
-    from anthropic import AsyncAnthropic
+    """Ask every question over one stdio MCP session. `llm` defaults to AsyncAnthropic();
+    tests inject a scripted fake. `database_url` overrides DATABASE_URL for the server."""
     from mcp import Client, StdioServerParameters
 
     from evals.mcp_tools import McpExecutor
 
-    llm = AsyncAnthropic()
+    if llm is None:
+        from anthropic import AsyncAnthropic
+
+        llm = AsyncAnthropic()
+    env = {k: v for k, v in os.environ.items() if k in ("DATABASE_URL", "PATH", "HOME")}
+    if database_url:
+        env["DATABASE_URL"] = database_url
     params = StdioServerParameters(
-        command=sys.executable,
-        args=["-m", "ledger.mcp"],
-        cwd=str(REPO_ROOT),
-        env={k: v for k, v in os.environ.items() if k in ("DATABASE_URL", "PATH", "HOME")},
+        command=sys.executable, args=["-m", "ledger.mcp"], cwd=str(REPO_ROOT), env=env
     )
     sem = asyncio.Semaphore(concurrency)
     async with Client(params) as client:
@@ -112,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if not _has_credentials():
-        args.out.write_text(render_not_run("ANTHROPIC_API_KEY is not set", len(questions)))
+        args.out.write_text(render_not_run("ANTHROPIC_API_KEY is not set", questions))
         print(f"ANTHROPIC_API_KEY not set: eval not run. Wrote instructions to {args.out}")
         return 0
 

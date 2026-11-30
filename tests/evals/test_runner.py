@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import itertools
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -19,6 +20,7 @@ from evals.questions import Question
 from evals.report import render_not_run, render_results
 from evals.run import QuestionResult, grade, main
 from evals.scoring import Expected
+from ledger.db.testing import loaded_db_url  # noqa: F401
 
 _ids = itertools.count(1)
 
@@ -202,8 +204,11 @@ def test_runner_report_has_accuracy_table_and_failures() -> None:
 
 
 def test_runner_not_run_report_explains_how() -> None:
-    md = render_not_run(reason="ANTHROPIC_API_KEY is not set", n_questions=42)
+    qs = [q("number", "1", qid="A"), q("unknown", qid="B")]
+    md = render_not_run(reason="ANTHROPIC_API_KEY is not set", questions=qs)
     assert "not run" in md.lower()
+    assert "| lookup | 1 |" in md and "| unknown | 1 |" in md and "| **all** | 2 |" in md
+    assert "-k oracle" in md and "-k runner" in md
     assert "ANTHROPIC_API_KEY" in md
     assert "uv run python -m evals.run" in md
 
@@ -260,3 +265,44 @@ def test_runner_mcp_executor_in_process() -> None:
     assert by_name["add"]["input_schema"]["properties"]["a"]["type"] == "integer"
     assert ok == ("5", False)
     assert err[1] is True and "kaboom" in err[0]
+
+
+def test_runner_report_separates_llm_extraction_gap() -> None:
+    from dataclasses import replace
+
+    ok = run(q("number", "1", qid="A"), [reply(submit("1"))])[0]
+    gap = run(q("number", "3", qid="GAP"), [reply(submit("", unknown=True))])[0]
+    gap.question = replace(gap.question, needs_llm_extraction=True)
+    md = render_results([ok, gap], model="fake-model", started="t")
+    assert "| all except LLM-extraction gap | 1 | 1 | 100.0% |" in md
+    assert "Known gap" in md and "GAP" in md
+    assert "**false_unknown** (1: GAP)" in md
+    assert "depend on the LLM-extraction gap" in md
+    assert render_not_run("x", [gap.question]).count("GAP") >= 1
+
+
+def test_runner_end_to_end_over_stdio_with_fake_model(loaded_db_url: str) -> None:  # noqa: F811
+    """run_all's real wiring: stdio MCP server on a fixture DB, tool loop, grading."""
+    from evals.questions import load_questions
+    from evals.run import run_all
+
+    q1 = next(x for x in load_questions() if "closing cash balance" in x.question)
+    acct = q1.question.split(" account ")[1].split(" ")[0]
+
+    class ReadsTool(FakeLLM):
+        async def _create(self, **kwargs: Any) -> SimpleNamespace:
+            self.calls.append({**kwargs, "messages": list(kwargs["messages"])})
+            last = kwargs["messages"][-1]["content"]
+            if isinstance(last, str):
+                return reply(tool_use("list_accounts", {}))
+            accts = json.loads(last[0]["content"])
+            [a] = [a for a in accts if a["account_number"] == acct]
+            return reply(submit(a["statements"][0]["closing_balance"]))
+
+    llm = ReadsTool([])
+    [res] = asyncio.run(
+        run_all([q1], model="fake", max_turns=4, concurrency=1, llm=llm, database_url=loaded_db_url)
+    )
+    assert res.score.correct, res.score.detail
+    assert res.outcome.tool_calls == ["list_accounts"]
+    assert any(t["name"] == "get_holdings" for t in llm.calls[0]["tools"])
