@@ -479,7 +479,7 @@
         "Run `cd web && npm test`; tests cover opening the source panel and the issues panel.",
         "Start API and web; click a transaction amount and see its file, page, line and raw text."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "W-05",
