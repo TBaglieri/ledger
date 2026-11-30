@@ -5,31 +5,32 @@ import type {
   ExposureResponse,
   HoldingsResponse,
   ProvenanceResponse,
-  Transaction,
+  TransactionsResponse,
   ValidationIssue,
   ValueOverTime,
 } from '../api/types'
 
-/** Responses captured from the mock FastAPI app (regenerate with scripts in tests/api). */
+/** Real API responses over the recorded backend (regenerate: tests/api/dump_web_fixture.py). */
 export const data = fixture as unknown as {
+  as_of: string
   accounts: Account[]
-  holdings: HoldingsResponse
+  holdings_latest: HoldingsResponse
+  holdings_as_of: HoldingsResponse
   value_over_time: ValueOverTime
-  exposure: Record<string, ExposureResponse>
-  transactions: Transaction[]
+  exposure_latest: Record<string, ExposureResponse>
+  exposure_as_of: Record<string, ExposureResponse>
+  transactions: TransactionsResponse
   issues: ValidationIssue[]
   provenance: Record<string, ProvenanceResponse>
 }
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
-function filterTransactions(q: URLSearchParams): Transaction[] {
-  return data.transactions.filter((t) => {
+function transactions(q: URLSearchParams): TransactionsResponse {
+  const all = data.transactions.transactions
+  const rows = all.filter((t) => {
     const acct = q.get('account_id')
     if (acct && t.account_id !== Number(acct)) return false
     const type = q.get('type')
@@ -45,21 +46,44 @@ function filterTransactions(q: URLSearchParams): Transaction[] {
     if (end && t.date !== null && t.date > end) return false
     return true
   })
+  const filtered = [...q.keys()].length > 0
+  return {
+    ...data.transactions,
+    count: rows.length,
+    returned: rows.length,
+    totals_by_currency: filtered ? null : data.transactions.totals_by_currency,
+    undated_excluded: q.get('start') || q.get('end') ? all.filter((t) => t.date === null).length : 0,
+    transactions: rows,
+  }
 }
 
 export function route(url: string): Response {
   const u = new URL(url, 'http://test')
   const p = u.pathname
+  const q = u.searchParams
+  const date = q.get('date')
   if (p === '/api/accounts') return json(data.accounts)
-  if (p === '/api/holdings') return json(data.holdings)
+  if (p === '/api/holdings') {
+    if (!date) return json(data.holdings_latest)
+    if (date === data.as_of) return json(data.holdings_as_of)
+    return json({ detail: `No recorded result for ${date}` }, 503)
+  }
   if (p === '/api/portfolio/value-over-time') return json(data.value_over_time)
-  if (p === '/api/exposure') return json(data.exposure[u.searchParams.get('by') ?? 'asset_class'])
-  if (p === '/api/transactions') return json(filterTransactions(u.searchParams))
+  if (p === '/api/exposure') {
+    const by = q.get('by') ?? 'asset_class'
+    const src = !date ? data.exposure_latest : date === data.as_of ? data.exposure_as_of : null
+    return src ? json(src[by]) : json({ detail: `No recorded result for ${date}` }, 503)
+  }
+  if (p === '/api/transactions') return json(transactions(q))
   if (p === '/api/validation-issues') return json(data.issues)
-  const m = /^\/api\/provenance\/(\w+)\/(\d+)$/.exec(p)
-  if (m) {
-    const hit = data.provenance[`${m[1]}/${m[2]}`]
-    return hit ? json(hit) : json({ detail: 'not found' }, 404)
+  if (p === '/api/provenance') {
+    const out = []
+    for (const r of q.getAll('ref')) {
+      const hit = data.provenance[r]
+      if (!hit) return json({ detail: `No source for ${r}` }, 404)
+      out.push(hit)
+    }
+    return json(out)
   }
   return json({ detail: `unrouted ${p}` }, 404)
 }

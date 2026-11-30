@@ -1,11 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { api } from '../api/client'
-import type { ValidationIssue } from '../api/types'
+import type { Provenance, ProvenanceResponse, ValidationIssue } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
 import { display, rawTextCandidates } from '../lib/format'
 import type { SourceTarget } from '../source'
 import { SeverityIcon } from './Markers'
 import { checkLabel } from './labels'
+
+/** At most this many source lines are fetched for one value (a derived quantity can have many). */
+export const MAX_SOURCES = 25
 
 interface Props {
   target: SourceTarget
@@ -25,9 +28,9 @@ function locate(raw: string, target: SourceTarget): [number, number] | null {
   if (target.format === 'date') candidates = dateCandidates(target.value)
   else if (target.format === 'money' || target.format === 'quantity')
     candidates = rawTextCandidates(target.value.replace(/^[-+]/, ''))
-  else candidates = [target.value]
+  else return null
   for (const c of candidates) {
-    // Match whole numbers only: "40" must not light up inside "1,404.80".
+    // Whole numbers only: "40" must not light up inside "1,404.80".
     const re = new RegExp(`(?<![\\d.,])${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\d])`)
     const m = re.exec(raw)
     if (m) return [m.index, m.index + c.length]
@@ -70,15 +73,64 @@ function RawText({ raw, firstLine, target }: { raw: string; firstLine: number; t
   )
 }
 
+function Method({ p }: { p: Provenance }) {
+  return (
+    <div className={`method method-${p.extraction_method}`} data-testid="source-method" data-method={p.extraction_method}>
+      {p.extraction_method === 'llm' ? (
+        <>
+          <strong>LLM</strong> read this line (the rule-based parser couldn’t)
+          {p.llm_model ? <span className="model"> using {p.llm_model}</span> : null}
+        </>
+      ) : (
+        <>
+          <strong>Rule</strong>-based parser read this line
+        </>
+      )}
+    </div>
+  )
+}
+
+function Excerpt({ item, target }: { item: ProvenanceResponse; target: SourceTarget }) {
+  const p = item.provenance
+  const isCsv = p.page === null
+  return (
+    <figure className="excerpt" data-testid="source-item" data-ref={item.ref}>
+      <dl className="loc">
+        <div>
+          <dt>File</dt>
+          <dd data-testid="source-file">{p.source_file}</dd>
+        </div>
+        <div>
+          <dt>Page</dt>
+          <dd data-testid="source-page" data-page={p.page ?? ''}>
+            {p.page ?? 'No pages (CSV file)'}
+          </dd>
+        </div>
+        <div>
+          <dt>{isCsv ? 'Line in file' : 'Line on page'}</dt>
+          <dd data-testid="source-line">{p.line_or_row}</dd>
+        </div>
+      </dl>
+      <RawText raw={p.raw_text} firstLine={p.line_or_row} target={target} />
+      <figcaption>
+        <span className="ref">{item.ref}</span>
+        {isCsv ? 'Exact line from the CSV export. Line 1 is the header.' : 'Exact text pdfplumber extracted from this line of the page.'}
+      </figcaption>
+    </figure>
+  )
+}
+
 export function SourcePanel({ target, issues, onClose }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const key = `${target.kind}/${target.id}`
-  const prov = useAsync(key, () => api.provenance(target.kind, target.id))
-  const recordIssues = issues.filter((i) => i.record_kind === target.kind && i.record_id === target.id)
+  const refs = target.refs.slice(0, MAX_SOURCES)
+  const key = refs.join(' ')
+  const res = useAsync(key, () => api.provenance(refs))
+  const current = res.loading ? undefined : res.data
+  const recordIssues = issues.filter((i) => i.ref !== null && target.refs.includes(i.ref))
 
   useEffect(() => {
     headingRef.current?.focus()
-  }, [key, target.field])
+  }, [key, target.fieldLabel])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -88,9 +140,8 @@ export function SourcePanel({ target, issues, onClose }: Props) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const recordName = `${target.kind} #${target.id}`
-  const p = prov.data?.kind === target.kind && prov.data.id === target.id ? prov.data.provenance : undefined
-  const isCsv = p ? p.page === null : false
+  const first = current?.[0]
+  const llm = current?.some((c) => c.provenance.extraction_method === 'llm') ?? false
 
   return (
     <aside className="source-panel" data-testid="source-panel" aria-labelledby="source-heading">
@@ -103,75 +154,51 @@ export function SourcePanel({ target, issues, onClose }: Props) {
         </button>
       </header>
 
-      <p className="source-field" data-testid="source-field" data-kind={target.kind} data-id={target.id}>
-        {target.fieldLabel ? `${target.fieldLabel} on ${recordName}` : `The whole ${recordName}`}
+      <p className="source-field" data-testid="source-field" data-refs={target.refs.join(' ')}>
+        {target.fieldLabel ? `${target.fieldLabel} of ${target.subject}` : `The whole ${target.subject}`}
       </p>
       {target.value !== null && (
         <p className="source-value" data-testid="source-value">
           {display(target.value, target.format, target.currency)}
         </p>
       )}
-
-      {prov.error && (
-        <p className="panel-error" data-testid="source-error" role="alert">
-          Couldn’t load the source: {prov.error.message}
+      {target.note && (
+        <p className="source-note" data-testid="source-note">
+          {target.note}
         </p>
       )}
-      {!p && !prov.error && (
+
+      {res.error && (
+        <p className="panel-error" data-testid="source-error" role="alert">
+          Couldn’t load the source: {res.error.message}
+        </p>
+      )}
+      {!current && !res.error && (
         <p className="loading" data-testid="source-loading">
           Loading source…
         </p>
       )}
 
-      {p && (
-        <>
-          <div className={`method method-${p.extraction_method}`} data-testid="source-method" data-method={p.extraction_method}>
-            {p.extraction_method === 'llm' ? (
-              <>
-                <strong>LLM</strong> read this line (the rule-based parser couldn’t)
-              </>
-            ) : (
-              <>
-                <strong>Rule</strong>-based parser read this line
-              </>
-            )}
-          </div>
-          {p.extraction_method === 'llm' && (
-            <p className="llm-warning" data-testid="source-llm-warning">
-              A language model extracted this value. Compare it with the source text below before relying on it.
-            </p>
-          )}
-
-          <figure className="excerpt">
-            <dl className="loc">
-              <div>
-                <dt>File</dt>
-                <dd data-testid="source-file">{p.source_file}</dd>
-              </div>
-              <div>
-                <dt>Page</dt>
-                <dd data-testid="source-page" data-page={p.page ?? ''}>
-                  {p.page ?? 'No pages (CSV file)'}
-                </dd>
-              </div>
-              <div>
-                <dt>{isCsv ? 'Line in file' : 'Line on page'}</dt>
-                <dd data-testid="source-line">{p.line_or_row}</dd>
-              </div>
-            </dl>
-            <RawText raw={p.raw_text} firstLine={p.line_or_row} target={target} />
-            <figcaption>
-              {isCsv
-                ? 'Exact line from the CSV export. Line 1 is the header.'
-                : 'Exact text pdfplumber extracted from this line of the page.'}
-            </figcaption>
-          </figure>
-        </>
+      {first && <Method p={first.provenance} />}
+      {llm && (
+        <p className="llm-warning" data-testid="source-llm-warning">
+          A language model extracted {current && current.length > 1 ? 'at least one of these lines' : 'this value'}.
+          Compare it with the source text before relying on it.
+        </p>
       )}
+      {current && current.length > 1 && (
+        <p className="source-count" data-testid="source-count">
+          {target.refs.length} source lines
+          {target.refs.length > refs.length ? `, showing the first ${refs.length}` : ''}
+        </p>
+      )}
+      {current?.map((item) => (
+        <Excerpt key={item.ref} item={item} target={target} />
+      ))}
 
       {recordIssues.length > 0 && (
-        <section className="source-issues" aria-label="Validation issues on this record">
-          <h3>Validation issues on this {target.kind}</h3>
+        <section className="source-issues" aria-label="Validation issues on these lines">
+          <h3>Validation issues on {recordIssues.length === 1 ? 'this line' : 'these lines'}</h3>
           <ul>
             {recordIssues.map((i) => (
               <li key={i.id} className={`sev-${i.severity}`} data-testid={`issue-badge-${i.id}`}>

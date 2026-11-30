@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { Account, ValuePoint } from '../api/types'
+import type { AccountSeries, SeriesPoint } from '../api/types'
 import { formatDate, formatMoney, formatMonth } from '../lib/format'
+import { DerivedBadge } from './Markers'
+import { seriesSlot } from './labels'
 
 interface Props {
-  points: ValuePoint[]
-  accounts: Account[]
+  series: AccountSeries[]
 }
 
-const HEIGHT = 260
-const PAD = { top: 16, right: 20, bottom: 34, left: 64 }
+const HEIGHT = 280
+const PAD = { top: 16, right: 20, bottom: 34, left: 68 }
 
 function useWidth<T extends HTMLElement>(fallback: number) {
   const ref = useRef<T>(null)
@@ -25,7 +26,7 @@ function useWidth<T extends HTMLElement>(fallback: number) {
   return [ref, width] as const
 }
 
-/** Round tick step: 1, 2, 2.5 or 5 x 10^n. Geometry only; values are never displayed from floats. */
+/** Round tick step: 1, 2, 2.5 or 5 x 10^n. Geometry only; displayed values never come from floats. */
 function niceStep(range: number, target: number): number {
   const raw = range / target
   const mag = 10 ** Math.floor(Math.log10(raw))
@@ -34,186 +35,255 @@ function niceStep(range: number, target: number): number {
   return nice * mag
 }
 
-function compactUsd(n: number): string {
-  if (Math.abs(n) >= 1000) return `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`
-  return `$${n.toFixed(0)}`
+function compact(n: number, currency: string): string {
+  const sym = currency === 'USD' ? '$' : ''
+  const sign = n < 0 ? '-' : ''
+  const a = Math.abs(n)
+  const body = a >= 1000 ? `${(a / 1000).toFixed(a % 1000 === 0 ? 0 : 1)}k` : a.toFixed(0)
+  return `${sign}${sym}${body}${sym ? '' : ` ${currency}`}`
 }
 
-function gapNotes(p: ValuePoint, names: Map<number, string>): string[] {
-  const notes = p.missing_account_ids.map(
-    (id) => `${names.get(id) ?? `Account ${id}`} has no balance for this date, so it is not included`,
-  )
-  if (p.missing_value_count > 0) {
-    notes.push(
-      `${p.missing_value_count} holding${p.missing_value_count === 1 ? ' has' : 's have'} no market value and ${p.missing_value_count === 1 ? 'is' : 'are'} left out`,
-    )
-  }
-  return notes
+const toTime = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
+
+interface Active {
+  series: AccountSeries
+  point: SeriesPoint
 }
 
-export function ValueChart({ points, accounts }: Props) {
-  const [wrapRef, width] = useWidth<HTMLDivElement>(720)
-  const [active, setActive] = useState<number | null>(null)
-  const names = new Map(accounts.map((a) => [a.id, a.name]))
+function pointNote(p: SeriesPoint): string | null {
+  if (p.total === null) return 'No cash balance is stated on this date, so the account value is unknown (not plotted).'
+  if (!p.complete) return 'Incomplete: a position has no price, so it is left out of this value.'
+  return null
+}
 
-  if (points.length === 0) {
-    return (
-      <p className="empty" data-testid="chart-empty">
-        No holdings snapshots yet. Load statements to see the portfolio value over time.
-      </p>
-    )
-  }
+function CurrencyChart({ currency, series, allIds }: { currency: string; series: AccountSeries[]; allIds: number[] }) {
+  const [wrapRef, width] = useWidth<HTMLDivElement>(760)
+  const [active, setActive] = useState<Active | null>(null)
+  const [asTable, setAsTable] = useState(false)
 
-  const values = points.map((p) => Number(p.value))
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  const step = niceStep(Math.max(hi - lo, hi * 0.05, 1), 4)
-  const yMin = Math.max(0, Math.floor((lo - step * 0.5) / step) * step)
-  const yMax = Math.ceil((hi + step * 0.25) / step) * step
+  const plotted = series.flatMap((s) => s.points.filter((p) => p.total !== null).map((p) => ({ s, p, v: Number(p.total) })))
+  const dates = series.flatMap((s) => s.points.map((p) => p.date))
+  if (dates.length === 0) return null
+
+  const tMin = Math.min(...dates.map(toTime))
+  const tMax = Math.max(...dates.map(toTime))
+  const vals = plotted.map((x) => x.v)
+  const lo = Math.min(0, ...vals)
+  const hi = Math.max(0, ...vals)
+  const step = niceStep(Math.max(hi - lo, 1), 4)
+  const yMin = Math.floor(lo / step) * step
+  const yMax = Math.ceil(hi / step) * step || step
   const ticks: number[] = []
   for (let t = yMin; t <= yMax + step / 2; t += step) ticks.push(t)
 
   const innerW = width - PAD.left - PAD.right
   const innerH = HEIGHT - PAD.top - PAD.bottom
-  const x = (i: number) => PAD.left + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW)
+  const x = (iso: string) => PAD.left + (tMax === tMin ? innerW / 2 : ((toTime(iso) - tMin) / (tMax - tMin)) * innerW)
   const y = (v: number) => PAD.top + innerH - ((v - yMin) / (yMax - yMin)) * innerH
 
-  // Thin x labels so each gets ~72px; the first and last are always shown.
-  const labelEvery = Math.max(1, Math.ceil((points.length * 72) / innerW))
-  const showLabel = (i: number) => i === 0 || i === points.length - 1 || (i % labelEvery === 0 && points.length - 1 - i >= labelEvery)
-
-  const segments = points.slice(1).map((p, i) => {
-    const prev = points[i]!
-    return {
-      key: p.date,
-      d: `M${x(i)},${y(values[i]!)} L${x(i + 1)},${y(values[i + 1]!)}`,
-      partial: !p.is_complete || !prev.is_complete,
-    }
-  })
-
-  const nearest = (clientX: number, rect: DOMRect) => {
-    const px = ((clientX - rect.left) / rect.width) * width
-    let best = 0
-    points.forEach((_, i) => {
-      if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i
-    })
-    return best
+  const months: string[] = []
+  const d = new Date(tMin)
+  d.setUTCDate(1)
+  d.setUTCMonth(d.getUTCMonth() + 1)
+  while (d.getTime() <= tMax) {
+    months.push(d.toISOString().slice(0, 10))
+    d.setUTCMonth(d.getUTCMonth() + 1)
   }
-
-  const activePoint = active !== null ? points[active] : undefined
-  const incomplete = points.filter((p) => !p.is_complete)
+  const labelEvery = Math.max(1, Math.ceil((months.length * 64) / innerW))
 
   return (
-    <div className="chart" ref={wrapRef}>
-      <svg
-        className="chart-svg"
-        viewBox={`0 0 ${width} ${HEIGHT}`}
-        width="100%"
-        height={HEIGHT}
-        role="img"
-        aria-label={`Portfolio value at ${points.length} statement dates, from ${formatMoney(points[0]!.value)} on ${formatDate(points[0]!.date)} to ${formatMoney(points.at(-1)!.value)} on ${formatDate(points.at(-1)!.date)}.`}
-        onMouseMove={(e) => setActive(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
-        onMouseLeave={() => setActive(null)}
-      >
-        <g className="grid" aria-hidden="true">
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} />
-              <text x={PAD.left - 10} y={y(t)} dy="0.32em" textAnchor="end">
-                {compactUsd(t)}
-              </text>
-            </g>
+    <div className="chart" ref={wrapRef} data-testid={`chart-${currency}`}>
+      <div className="chart-head">
+        <h3>{currency}</h3>
+        <ul className="legend" aria-label="Accounts">
+          {series.map((s) => (
+            <li key={s.account_id} data-testid={`legend-${s.account_id}-${currency}`}>
+              <span className={`swatch slot-${seriesSlot(s.account_id, allIds)}`} aria-hidden="true" />
+              {s.institution}
+              {s.derived && <DerivedBadge />}
+            </li>
           ))}
-          {points.map((p, i) =>
-            showLabel(i) ? (
-              <text
-                key={p.date}
-                x={x(i)}
-                y={HEIGHT - 10}
-                textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
-                className="x-label"
-              >
-                {formatMonth(p.date)}
-              </text>
-            ) : null,
-          )}
-        </g>
+        </ul>
+        <button type="button" className="link small" data-testid={`chart-table-toggle-${currency}`} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
+          {asTable ? 'Show chart' : 'Show as table'}
+        </button>
+      </div>
 
-        {activePoint && (
-          <line
-            className="crosshair"
-            x1={x(active!)}
-            x2={x(active!)}
-            y1={PAD.top}
-            y2={PAD.top + innerH}
-            aria-hidden="true"
-          />
-        )}
-
-        {segments.map((s) => (
-          <path key={s.key} d={s.d} className={s.partial ? 'line partial' : 'line'} />
-        ))}
-
-        {points.map((p, i) => (
-          <g
-            key={p.date}
-            className={`pt${p.is_complete ? '' : ' incomplete'}${active === i ? ' active' : ''}`}
-            data-testid={`chart-point-${p.date}`}
-            data-complete={String(p.is_complete)}
-            data-value={p.value}
-            tabIndex={0}
-            role="button"
-            aria-label={`${formatDate(p.date)}: ${formatMoney(p.value)}${p.is_complete ? '' : ' (incomplete)'}`}
-            onFocus={() => setActive(i)}
-            onBlur={() => setActive(null)}
-          >
-            <circle className="hit" cx={x(i)} cy={y(values[i]!)} r={16} />
-            <circle className="mark" cx={x(i)} cy={y(values[i]!)} r={p.is_complete ? 4 : 5} />
-          </g>
-        ))}
-      </svg>
-
-      {activePoint && (
-        <div
-          className={`tooltip${x(active!) > width * 0.6 ? ' left' : ''}`}
-          data-testid="chart-tooltip"
-          role="status"
-          style={{ left: `${(x(active!) / width) * 100}%`, top: `${y(values[active!]!) }px` }}
-        >
-          <p className="tt-date">{formatDate(activePoint.date)}</p>
-          <p className="tt-total">{formatMoney(activePoint.value)}</p>
-          <table>
+      {asTable ? (
+        <div className="table-wrap">
+          <table className="ledger-table" data-testid={`chart-table-${currency}`}>
+            <thead>
+              <tr>
+                <th scope="col">Account</th>
+                <th scope="col">Date</th>
+                <th scope="col" className="n">Securities</th>
+                <th scope="col" className="n">Cash</th>
+                <th scope="col" className="n">Value</th>
+              </tr>
+            </thead>
             <tbody>
-              {activePoint.accounts.map((a) => (
-                <tr key={a.account_id}>
-                  <th scope="row">{names.get(a.account_id) ?? `Account ${a.account_id}`}</th>
-                  <td>{a.value === null ? 'missing' : formatMoney(a.value)}</td>
-                </tr>
-              ))}
+              {series.flatMap((s) =>
+                s.points.map((p) => (
+                  <tr key={`${s.account_id}-${p.date}`}>
+                    <th scope="row">{s.institution}</th>
+                    <td>{formatDate(p.date)}</td>
+                    <td className="n">{formatMoney(p.securities_value, currency)}</td>
+                    <td className="n">{p.cash === null ? <span className="missing">not stated</span> : formatMoney(p.cash, currency)}</td>
+                    <td className="n">
+                      {p.total === null ? <span className="missing">unknown</span> : formatMoney(p.total, currency)}
+                      {!p.complete && p.total !== null ? ' (incomplete)' : ''}
+                    </td>
+                  </tr>
+                )),
+              )}
             </tbody>
           </table>
-          {gapNotes(activePoint, names).map((n) => (
-            <p className="tt-note gap" key={n}>
-              {n}
-            </p>
-          ))}
-          {activePoint.has_llm_values && <p className="tt-note llm">Includes values read by the LLM fallback</p>}
-          {activePoint.issue_ids.length > 0 && (
-            <p className="tt-note flag">
-              {activePoint.issue_ids.length} validation issue{activePoint.issue_ids.length === 1 ? '' : 's'} on this
-              date’s holdings
-            </p>
+        </div>
+      ) : (
+        <div className="plot">
+          <svg
+            className="chart-svg"
+            viewBox={`0 0 ${width} ${HEIGHT}`}
+            width="100%"
+            height={HEIGHT}
+            role="img"
+            aria-label={`Account values in ${currency} over time, one line per account. Use Show as table for the numbers.`}
+          >
+            <g className="grid" aria-hidden="true">
+              {ticks.map((t) => (
+                <g key={t}>
+                  <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className={t === 0 ? 'zero' : undefined} />
+                  <text x={PAD.left - 10} y={y(t)} dy="0.32em" textAnchor="end">
+                    {compact(t, currency)}
+                  </text>
+                </g>
+              ))}
+              {months.map((m, i) =>
+                i % labelEvery === 0 ? (
+                  <text key={m} x={x(m)} y={HEIGHT - 10} textAnchor="middle" className="x-label">
+                    {formatMonth(m)}
+                  </text>
+                ) : null,
+              )}
+            </g>
+
+            {series.map((s) => {
+              const slot = seriesSlot(s.account_id, allIds)
+              const pts = s.points
+              return (
+                <g key={s.account_id} className={`series slot-${slot}`}>
+                  {pts.slice(1).map((p, i) => {
+                    const prev = pts[i]!
+                    if (p.total === null || prev.total === null) return null
+                    const partial = !p.complete || !prev.complete
+                    return (
+                      <path
+                        key={p.date}
+                        className={partial ? 'line partial' : 'line'}
+                        d={`M${x(prev.date)},${y(Number(prev.total))} L${x(p.date)},${y(Number(p.total))}`}
+                      />
+                    )
+                  })}
+                  {pts.map((p) => {
+                    if (p.total === null) return null
+                    const isActive = active?.series === s && active.point === p
+                    return (
+                      <g
+                        key={p.date}
+                        className={`pt${p.complete ? '' : ' incomplete'}${isActive ? ' active' : ''}`}
+                        data-testid={`chart-point-${s.account_id}-${currency}-${p.date}`}
+                        data-complete={String(p.complete)}
+                        data-value={p.total}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${s.institution}, ${formatDate(p.date)}: ${formatMoney(p.total, currency)}${p.complete ? '' : ' (incomplete)'}`}
+                        onMouseEnter={() => setActive({ series: s, point: p })}
+                        onMouseLeave={() => setActive(null)}
+                        onFocus={() => setActive({ series: s, point: p })}
+                        onBlur={() => setActive(null)}
+                      >
+                        <circle className="hit" cx={x(p.date)} cy={y(Number(p.total))} r={12} />
+                        <circle className="mark" cx={x(p.date)} cy={y(Number(p.total))} r={p.complete ? 3.5 : 4.5} />
+                      </g>
+                    )
+                  })}
+                </g>
+              )
+            })}
+          </svg>
+
+          {active && active.point.total !== null && (
+            <div
+              className={`tooltip${x(active.point.date) > width * 0.6 ? ' left' : ''}`}
+              data-testid="chart-tooltip"
+              role="status"
+              style={{ left: `${(x(active.point.date) / width) * 100}%`, top: `${y(Number(active.point.total))}px` }}
+            >
+              <p className="tt-date">
+                {active.series.institution} {active.series.account_number}
+              </p>
+              <p className="tt-date">{formatDate(active.point.date)}</p>
+              <p className="tt-total">{formatMoney(active.point.total, currency)}</p>
+              <table>
+                <tbody>
+                  <tr>
+                    <th scope="row">Securities</th>
+                    <td>{formatMoney(active.point.securities_value, currency)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{active.series.derived ? 'Cash (derived)' : 'Cash (stated)'}</th>
+                    <td>{active.point.cash === null ? 'not stated' : formatMoney(active.point.cash, currency)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              {pointNote(active.point) && <p className="tt-note gap">{pointNote(active.point)}</p>}
+              {active.series.derived && <p className="tt-note">Derived from trades, valued at last trade prices</p>}
+            </div>
           )}
         </div>
       )}
+    </div>
+  )
+}
 
-      {incomplete.length > 0 && (
-        <ul className="chart-gaps" data-testid="chart-gaps" aria-label="Dates with incomplete totals">
-          {incomplete.map((p) => (
-            <li key={p.date} data-testid={`chart-gap-${p.date}`}>
+export function ValueChart({ series }: Props) {
+  if (series.length === 0) {
+    return (
+      <p className="empty" data-testid="chart-empty">
+        No valuation points yet. Load statements to see account values over time.
+      </p>
+    )
+  }
+  const allIds = [...new Set(series.map((s) => s.account_id))]
+  const currencies = [...new Set(series.map((s) => s.currency))].sort((a, b) => (a === 'USD' ? -1 : b === 'USD' ? 1 : a.localeCompare(b)))
+  const unknown = series.flatMap((s) => s.points.filter((p) => p.total === null).map((p) => ({ s, p })))
+  const incomplete = series.flatMap((s) => s.points.filter((p) => p.total !== null && !p.complete).map((p) => ({ s, p })))
+  return (
+    <div className="charts">
+      {currencies.map((c) => (
+        <CurrencyChart key={c} currency={c} series={series.filter((s) => s.currency === c)} allIds={allIds} />
+      ))}
+      {(unknown.length > 0 || incomplete.length > 0) && (
+        <ul className="chart-gaps" data-testid="chart-gaps" aria-label="Points that are missing or incomplete">
+          {unknown.map(({ s, p }) => (
+            <li key={`u-${s.account_id}-${s.currency}-${p.date}`} data-testid={`chart-gap-${s.account_id}-${s.currency}-${p.date}`}>
               <span className="gap-key" aria-hidden="true" />
               <span>
-                <strong>{formatDate(p.date)}</strong> is incomplete. {gapNotes(p, names).join('. ')}.
+                <strong>
+                  {s.institution}, {formatDate(p.date)}
+                </strong>{' '}
+                ({s.currency}): no cash balance stated on this date, so the value is unknown and not plotted.
+              </span>
+            </li>
+          ))}
+          {incomplete.map(({ s, p }) => (
+            <li key={`i-${s.account_id}-${s.currency}-${p.date}`} data-testid={`chart-gap-${s.account_id}-${s.currency}-${p.date}`}>
+              <span className="gap-key" aria-hidden="true" />
+              <span>
+                <strong>
+                  {s.institution}, {formatDate(p.date)}
+                </strong>{' '}
+                ({s.currency}) is incomplete: a position has no price and is left out.
               </span>
             </li>
           ))}

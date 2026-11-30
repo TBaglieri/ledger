@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMoney, formatPercent, formatQuantity } from './format'
+import { formatDate, formatMoney, formatPct, formatPercent, formatQuantity } from './format'
 
 describe('formatMoney', () => {
   it('adds grouping and two decimals', () => {
@@ -51,5 +51,13 @@ describe('formatDate', () => {
   it('formats ISO dates without timezone drift', () => {
     expect(formatDate('2026-01-31')).toBe('Jan 31, 2026')
     expect(formatDate('2026-06-01')).toBe('Jun 1, 2026')
+  })
+})
+
+describe('formatPct', () => {
+  it('rounds an already-percent string to one decimal', () => {
+    expect(formatPct('50.06')).toBe('50.1%')
+    expect(formatPct('100.00')).toBe('100.0%')
+    expect(formatPct('-0.04')).toBe('0.0%')
   })
 })

@@ -1,66 +1,80 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { HoldingsResponse } from '../api/types'
 import { data } from '../test/mockApi'
 import { SourceContext } from '../source'
 import { HoldingsTable } from './HoldingsTable'
 
-function renderTable(open = vi.fn()) {
+function renderTable(body: HoldingsResponse = data.holdings_latest, open = vi.fn()) {
   render(
     <SourceContext.Provider value={{ open, focus: null }}>
-      <HoldingsTable data={data.holdings} issues={data.issues} />
+      <HoldingsTable data={body} issues={data.issues} />
     </SourceContext.Provider>,
   )
   return open
 }
 
+const latest = data.holdings_latest.accounts
+
 describe('HoldingsTable', () => {
-  const holdings = data.holdings.holdings
-
-  it('renders a row and numbers for every holding', () => {
+  it('renders every position, cash balance and account total', () => {
     renderTable()
-    for (const h of holdings) {
-      expect(screen.getByTestId(`holding-row-${h.id}`)).toBeInTheDocument()
-      expect(screen.getByTestId(`holding-${h.id}-quantity`)).toBeInTheDocument()
+    for (const a of latest) {
+      for (const p of a.positions) expect(screen.getByTestId(`pos-${a.account_id}-${p.symbol}`)).toBeInTheDocument()
+      for (const c of a.cash) {
+        expect(screen.getByTestId(`cash-${a.account_id}-${c.currency}-amount`)).toHaveAttribute('data-value', c.amount)
+      }
+      for (const t of a.totals) expect(screen.getByTestId(`acct-total-${a.account_id}-${t.currency}`)).toBeInTheDocument()
     }
   })
 
-  it('shows a missing market value as missing, never as zero', () => {
+  it('never shows cash as a holding row', () => {
     renderTable()
-    const unpriced = holdings.find((h) => h.market_value === null)!
-    const cell = screen.getByTestId(`holding-${unpriced.id}-market_value`)
+    for (const a of latest) expect(screen.queryByTestId(`pos-${a.account_id}-USD`)).toBeNull()
+  })
+
+  it('shows an unpriced position as missing, never as zero', () => {
+    renderTable()
+    const a = latest.find((x) => x.unpriced.length > 0)!
+    const sym = a.unpriced[0]!
+    const cell = screen.getByTestId(`pos-${a.account_id}-${sym}-value`)
     expect(cell).toHaveAttribute('data-missing', 'true')
-    expect(cell).toHaveTextContent(/missing/i)
     expect(cell).not.toHaveTextContent('$0.00')
+    expect(screen.getByTestId('holdings-completeness')).toHaveTextContent(/1 position has no price/)
   })
 
-  it('marks LLM-extracted rows and flagged rows', () => {
+  it('marks derived positions and cash', () => {
     renderTable()
-    const llm = holdings.find((h) => h.extraction_method === 'llm')!
-    const llmRow = screen.getByTestId(`holding-row-${llm.id}`)
-    expect(llmRow).toHaveAttribute('data-method', 'llm')
-    expect(within(llmRow).getByTestId('llm-badge')).toBeInTheDocument()
-
-    const flagged = holdings.find((h) => h.issue_ids.length > 0)!
-    const flaggedRow = screen.getByTestId(`holding-row-${flagged.id}`)
-    expect(flaggedRow).toHaveAttribute('data-flagged', 'true')
-    for (const id of flagged.issue_ids) {
-      expect(within(flaggedRow).getByTestId(`issue-badge-${id}`)).toBeInTheDocument()
-    }
+    const a = latest.find((x) => x.kind === 'transaction_only')!
+    const p = a.positions[0]!
+    const row = screen.getByTestId(`pos-${a.account_id}-${p.symbol}`)
+    expect(row).toHaveAttribute('data-derived', 'true')
+    expect(within(row).getByTestId('derived-badge')).toBeInTheDocument()
+    const stmt = latest.find((x) => x.kind === 'statement')!
+    expect(screen.getByTestId(`pos-${stmt.account_id}-${stmt.positions[0]!.symbol}`)).toHaveAttribute('data-derived', 'false')
   })
 
-  it('shows the total and says it is incomplete', () => {
+  it('flags positions touched by a validation issue', () => {
     renderTable()
-    expect(screen.getByTestId('holdings-total')).toHaveTextContent('$')
-    expect(screen.getByTestId('holdings-completeness')).toHaveTextContent(/1 holding has no market value/)
+    const a = latest.find((x) => x.positions.some((p) => p.meta.issue_ids.length > 0))!
+    const p = a.positions.find((x) => x.meta.issue_ids.length > 0)!
+    const row = screen.getByTestId(`pos-${a.account_id}-${p.symbol}`)
+    expect(row).toHaveAttribute('data-flagged', 'true')
+    for (const id of p.meta.issue_ids) expect(within(row).getByTestId(`issue-badge-${id}`)).toBeInTheDocument()
   })
 
-  it('opens the source of a clicked number', async () => {
+  it('opens the source lines of a clicked number', async () => {
     const open = renderTable()
-    const h = holdings[0]!
-    await userEvent.click(screen.getByTestId(`holding-${h.id}-quantity`))
-    expect(open).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'holding', id: h.id, field: 'quantity', value: h.quantity }),
-    )
+    const a = latest.find((x) => x.kind === 'statement')!
+    const p = a.positions[0]!
+    await userEvent.click(screen.getByTestId(`pos-${a.account_id}-${p.symbol}-value`))
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ refs: p.refs, value: p.value, fieldLabel: 'Value' }))
+  })
+
+  it('says when an account has no data on the chosen date', () => {
+    renderTable(data.holdings_as_of)
+    const out = data.holdings_as_of.accounts.find((a) => a.status === 'out_of_coverage')!
+    expect(screen.getByTestId(`holdings-account-${out.account_id}-status`)).toHaveTextContent(/No data on/)
   })
 })

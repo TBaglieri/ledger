@@ -1,34 +1,30 @@
 import { createContext, useContext } from 'react'
-import type { RecordKind } from './api/types'
+import type { Ref } from './api/types'
 
-export type ValueFormat = 'money' | 'quantity' | 'date' | 'text'
+export type ValueFormat = 'money' | 'quantity' | 'date' | 'percent' | 'text'
 
-/** A clicked number (or a whole record, when `field` is null) whose source should be shown. */
+/** A clicked value (or a whole record, when `fieldLabel` is null) whose sources should be shown. */
 export interface SourceTarget {
-  kind: RecordKind
-  id: number
-  field: string | null
+  /** Source lines behind the value; the first is the primary one. */
+  refs: Ref[]
+  /** What was clicked, e.g. "Amount". Null when opening a whole record. */
   fieldLabel: string | null
+  /** What it belongs to, e.g. "transaction #12" or "BTC in Tidewater Coin TDW-6620". */
+  subject: string
   value: string | null
   format: ValueFormat
   currency?: string
-}
-
-export interface RecordRef {
-  kind: RecordKind
-  id: number
+  /** How the value was obtained when it isn't read off one line (derived values). */
+  note?: string
 }
 
 export interface SourceContextValue {
   open: (target: SourceTarget) => void
   /** The record the user jumped to from the issues panel; tables highlight and scroll to it. */
-  focus: RecordRef | null
+  focus: Ref | null
 }
 
-export const SourceContext = createContext<SourceContextValue>({
-  open: () => {},
-  focus: null,
-})
+export const SourceContext = createContext<SourceContextValue>({ open: () => {}, focus: null })
 
 export function useSource(): SourceContextValue {
   return useContext(SourceContext)

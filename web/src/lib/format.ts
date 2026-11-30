@@ -61,6 +61,12 @@ export function formatPercent(fraction: string): string {
   return `${r.negative ? '-' : ''}${r.int}.${r.frac}%`
 }
 
+/** "50.06" (already a percentage) -> "50.1%" */
+export function formatPct(percent: string): string {
+  const r = round(percent, 1)
+  return `${r.negative ? '-' : ''}${r.int}.${r.frac}%`
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export function formatDate(iso: string): string {
@@ -95,6 +101,8 @@ export function display(value: string, format: ValueFormat, currency = 'USD'): s
       return formatQuantity(value)
     case 'date':
       return formatDate(value)
+    case 'percent':
+      return formatPct(value)
     default:
       return value
   }

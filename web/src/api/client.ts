@@ -4,9 +4,9 @@ import type {
   ExposureResponse,
   HoldingsResponse,
   ProvenanceResponse,
-  RecordKind,
-  Transaction,
+  Ref,
   TransactionFilters,
+  TransactionsResponse,
   ValidationIssue,
   ValueOverTime,
 } from './types'
@@ -20,13 +20,17 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
+type Param = string | number | boolean | undefined | null | string[]
+
+async function get<T>(path: string, params: Record<string, Param> = {}): Promise<T> {
   const qs = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== '') qs.set(k, String(v))
+    if (v === undefined || v === null || v === '') continue
+    if (Array.isArray(v)) v.forEach((x) => qs.append(k, x))
+    else qs.set(k, String(v))
   }
-  const url = qs.size ? `${path}?${qs.toString()}` : path
-  const res = await fetch(url, { headers: { Accept: 'application/json' } })
+  const q = qs.toString()
+  const res = await fetch(q ? `${path}?${q}` : path, { headers: { Accept: 'application/json' } })
   if (!res.ok) {
     let detail = res.statusText
     try {
@@ -35,19 +39,23 @@ async function get<T>(path: string, params: Record<string, string | number | boo
     } catch {
       /* body was not JSON */
     }
-    throw new ApiError(res.status, `${res.status} ${detail}`)
+    throw new ApiError(res.status, `${res.status} ${detail}`.trim())
   }
   return (await res.json()) as T
 }
 
 export const api = {
   accounts: () => get<Account[]>('/api/accounts'),
+  /** No date: each account at its own latest date. With a date: strict as-of view. */
   holdings: (date?: string) => get<HoldingsResponse>('/api/holdings', { date }),
   valueOverTime: () => get<ValueOverTime>('/api/portfolio/value-over-time'),
-  exposure: (by: ExposureBy) => get<ExposureResponse>('/api/exposure', { by }),
-  transactions: (f: TransactionFilters = {}) =>
-    get<Transaction[]>('/api/transactions', { ...f }),
+  exposure: (by: ExposureBy, date?: string) => get<ExposureResponse>('/api/exposure', { by, date }),
+  transactions: (f: TransactionFilters = {}) => get<TransactionsResponse>('/api/transactions', { ...f }),
   issues: () => get<ValidationIssue[]>('/api/validation-issues'),
-  provenance: (kind: RecordKind, id: number) =>
-    get<ProvenanceResponse>(`/api/provenance/${kind}/${id}`),
+  provenance: (refs: Ref[]) => get<ProvenanceResponse[]>('/api/provenance', { ref: refs }),
+}
+
+export function parseRef(ref: Ref): { kind: string; id: number } {
+  const [kind = '', id = ''] = ref.split(':')
+  return { kind, id: Number(id) }
 }

@@ -1,35 +1,47 @@
-import type { ExtractionMethod, RecordKind } from '../api/types'
+import type { ExtractionMethod, Ref } from '../api/types'
 import { display } from '../lib/format'
 import { useSource, type ValueFormat } from '../source'
 
 interface NumProps {
   testId: string
-  kind: RecordKind
-  id: number
-  field: string
+  refs: Ref[]
   fieldLabel: string
+  subject: string
   value: string
   format: ValueFormat
-  method: ExtractionMethod
-  currency?: string
+  /** How the sources behind this value were read; any "llm" gets the violet mark. */
+  methods: ExtractionMethod[]
+  derived?: boolean
+  currency?: string | undefined
+  note?: string | undefined
   className?: string
 }
 
-/** A value that opens its source when clicked. */
-export function Num({ testId, kind, id, field, fieldLabel, value, format, method, currency, className }: NumProps) {
+/** A value that opens its source lines when clicked. */
+export function Num({ testId, refs, fieldLabel, subject, value, format, methods, derived, currency, note, className }: NumProps) {
   const { open } = useSource()
   const shown = display(value, format, currency)
-  const negative = format !== 'date' && value.trim().startsWith('-')
+  const llm = methods.includes('llm')
   return (
     <button
       type="button"
-      className={`num${negative ? ' neg' : ''}${className ? ` ${className}` : ''}`}
+      className={`num${derived ? ' derived' : ''}${className ? ` ${className}` : ''}`}
       data-testid={testId}
-      data-method={method}
+      data-method={llm ? 'llm' : 'rule'}
+      data-derived={derived ? 'true' : undefined}
       data-value={value}
-      aria-label={`${fieldLabel} ${shown}. Show source`}
+      data-refs={refs.join(' ')}
+      aria-label={`${fieldLabel} ${shown}${derived ? ' (derived)' : ''}. Show source`}
       onClick={() =>
-        open({ kind, id, field, fieldLabel, value, format, ...(currency ? { currency } : {}) })
+        open({
+          refs,
+          fieldLabel,
+          subject,
+          value,
+          format,
+          ...(currency ? { currency } : {}),
+          ...(note ? { note } : {}),
+        })
       }
     >
       {shown}

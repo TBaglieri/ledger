@@ -1,88 +1,213 @@
 import { useEffect, useRef } from 'react'
-import type { Holding, HoldingsResponse, ValidationIssue } from '../api/types'
-import { formatDate, formatMoney } from '../lib/format'
+import type { AccountHoldings, HoldingsResponse, Position, ValidationIssue } from '../api/types'
+import { formatDate } from '../lib/format'
 import { useSource } from '../source'
-import { IssueBadges, LlmBadge, Missing } from './Markers'
+import { DerivedBadge, IssueBadges, LlmBadge, Missing } from './Markers'
 import { Num } from './Num'
-import { ASSET_CLASS_LABELS } from './labels'
+import { accountLabel, assetClassLabel } from './labels'
 
 interface Props {
   data: HoldingsResponse
   issues: ValidationIssue[]
 }
 
-function sortKey(h: Holding): [number, number] {
-  // Cash last; otherwise largest market value first; unknown values after known ones.
-  const cash = h.asset_class === 'cash' ? 1 : 0
-  const mv = h.market_value === null ? Number.NEGATIVE_INFINITY : Number(h.market_value)
-  return [cash, -mv]
-}
-
-function HoldingRow({ h, issues }: { h: Holding; issues: Map<number, ValidationIssue> }) {
+function PositionRow({ a, p, issues }: { a: AccountHoldings; p: Position; issues: Map<number, ValidationIssue> }) {
   const { focus } = useSource()
   const ref = useRef<HTMLTableRowElement>(null)
-  const focused = focus?.kind === 'holding' && focus.id === h.id
+  const focused = focus !== null && p.refs.includes(focus)
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
   }, [focused])
-  const flagged = h.issue_ids.length > 0
-  const common = { kind: 'holding' as const, id: h.id, method: h.extraction_method }
+
+  const id = `pos-${a.account_id}-${p.symbol}`
+  const subject = `${p.symbol} in ${accountLabel(a)} on ${formatDate(a.date)}`
+  const methods = p.meta.extraction_methods
+  const flagged = p.meta.issue_ids.length > 0
+  const priceRefs = p.price_ref ? [p.price_ref] : p.refs
+  const cur = p.currency ?? undefined
   return (
     <tr
       ref={ref}
-      data-testid={`holding-row-${h.id}`}
-      data-method={h.extraction_method}
+      data-testid={id}
+      data-refs={p.refs.join(' ')}
+      data-derived={String(p.derived)}
+      data-status={p.status}
+      data-method={methods.includes('llm') ? 'llm' : 'rule'}
       data-flagged={String(flagged)}
       data-focused={String(focused)}
       className={`${flagged ? 'flagged' : ''}${focused ? ' focused' : ''}`}
     >
       <th scope="row" className="sec">
-        <span className="sym">{h.symbol}</span>
-        <span className="sec-name">{h.security_name}</span>
+        <span className="sym">{p.symbol}</span>
       </th>
-      <td className="cls">{ASSET_CLASS_LABELS[h.asset_class] ?? h.asset_class}</td>
+      <td className="cls">{assetClassLabel(p.asset_class)}</td>
       <td className="n">
-        <Num {...common} testId={`holding-${h.id}-quantity`} field="quantity" fieldLabel="Quantity" value={h.quantity} format="quantity" />
+        <Num
+          testId={`${id}-quantity`}
+          refs={p.refs}
+          fieldLabel="Quantity"
+          subject={subject}
+          value={p.quantity}
+          format="quantity"
+          methods={methods}
+          derived={p.derived}
+          note={p.derived ? `Sum of the signed quantities of ${p.refs.length} transaction rows up to this date.` : undefined}
+        />
       </td>
       <td className="n">
-        {h.price === null ? (
-          <Missing testId={`holding-${h.id}-price`} reason="The statement shows no price for this position" />
+        {p.price === null ? (
+          <Missing testId={`${id}-price`} reason="No trade price for this symbol on or before this date" />
         ) : (
-          <Num {...common} testId={`holding-${h.id}-price`} field="price" fieldLabel="Price" value={h.price} format="money" currency={h.currency} />
+          <Num
+            testId={`${id}-price`}
+            refs={priceRefs}
+            fieldLabel="Price"
+            subject={subject}
+            value={p.price}
+            format="money"
+            currency={cur}
+            methods={methods}
+            derived={p.derived}
+            note={p.derived && p.price_date ? `Last trade price, from the trade on ${formatDate(p.price_date)}.` : undefined}
+          />
         )}
       </td>
       <td className="n">
-        {h.market_value === null ? (
-          <Missing testId={`holding-${h.id}-market_value`} reason="No market value: left out of totals, not counted as zero" />
+        {p.value === null ? (
+          <Missing testId={`${id}-value`} reason="Unpriced: left out of totals, never counted as zero" />
         ) : (
-          <Num {...common} testId={`holding-${h.id}-market_value`} field="market_value" fieldLabel="Market value" value={h.market_value} format="money" currency={h.currency} />
+          <Num
+            testId={`${id}-value`}
+            refs={p.derived ? [...priceRefs, ...p.refs.filter((r) => !priceRefs.includes(r))] : p.refs}
+            fieldLabel="Value"
+            subject={subject}
+            value={p.value}
+            format="money"
+            currency={cur}
+            methods={methods}
+            derived={p.derived}
+            note={p.derived ? 'Derived quantity × last trade price, rounded to cents.' : undefined}
+          />
         )}
       </td>
       <td className="marks">
-        {h.extraction_method === 'llm' && <LlmBadge />}
-        <IssueBadges ids={h.issue_ids} issues={issues} />
+        {p.derived && <DerivedBadge />}
+        {methods.includes('llm') && <LlmBadge />}
+        {p.status === 'unpriced' && <span className="unpriced-tag">unpriced</span>}
+        <IssueBadges ids={p.meta.issue_ids} issues={issues} />
       </td>
     </tr>
   )
 }
 
+function AccountBlock({ a, issues }: { a: AccountHoldings; issues: Map<number, ValidationIssue> }) {
+  const derived = a.kind === 'transaction_only'
+  return (
+    <tbody data-testid={`holdings-account-${a.account_id}`} data-status={a.status}>
+      <tr className="group">
+        <th scope="rowgroup" colSpan={6}>
+          <span className="acct">{a.institution}</span> <span className="acct-no">{a.account_number}</span>
+          {derived && <DerivedBadge title="No holdings or balances in this file: positions and cash are computed from its transactions" />}
+          <span className="asof">
+            {a.status === 'ok' ? `Valued on ${formatDate(a.date)}` : ''}
+            {a.status === 'ok' && a.snapshot_as_of && a.snapshot_as_of !== a.date
+              ? `, positions from the ${formatDate(a.snapshot_as_of)} snapshot`
+              : ''}
+          </span>
+        </th>
+      </tr>
+      {a.status !== 'ok' ? (
+        <tr className="status-row">
+          <td colSpan={6} data-testid={`holdings-account-${a.account_id}-status`}>
+            {a.status === 'out_of_coverage'
+              ? `No data on ${formatDate(a.date)}. This account covers ${a.coverage_start ? formatDate(a.coverage_start) : '?'} to ${a.coverage_end ? formatDate(a.coverage_end) : '?'}.`
+              : `No data yet on ${formatDate(a.date)}.`}
+          </td>
+        </tr>
+      ) : (
+        <>
+          {a.positions.map((p) => (
+            <PositionRow key={p.symbol} a={a} p={p} issues={issues} />
+          ))}
+          {a.cash.map((c) => {
+            const id = `cash-${a.account_id}-${c.currency}`
+            const flagged = c.meta.issue_ids.length > 0
+            return (
+              <tr key={id} data-testid={id} data-refs={c.refs.join(' ')} data-derived={String(c.derived)} data-flagged={String(flagged)} className={`cash-row${flagged ? ' flagged' : ''}`}>
+                <th scope="row" className="sec">
+                  <span className="sym">Cash</span>
+                  <span className="sec-name">{c.derived ? 'running sum of transaction amounts' : `stated closing balance${c.as_of ? `, ${formatDate(c.as_of)}` : ''}`}</span>
+                </th>
+                <td className="cls">{c.currency}</td>
+                <td className="n" />
+                <td className="n" />
+                <td className="n">
+                  <Num
+                    testId={`${id}-amount`}
+                    refs={c.refs}
+                    fieldLabel={`Cash (${c.currency})`}
+                    subject={`${accountLabel(a)} on ${formatDate(a.date)}`}
+                    value={c.amount}
+                    format="money"
+                    currency={c.currency}
+                    methods={c.meta.extraction_methods}
+                    derived={c.derived}
+                    note={c.derived ? `Running sum of the amounts of ${c.refs.length} transaction rows in ${c.currency}.` : undefined}
+                  />
+                </td>
+                <td className="marks">
+                  {c.derived && <DerivedBadge />}
+                  {c.meta.extraction_methods.includes('llm') && <LlmBadge />}
+                  <IssueBadges ids={c.meta.issue_ids} issues={issues} />
+                </td>
+              </tr>
+            )
+          })}
+          {a.totals.map((t) => (
+            <tr key={`total-${t.currency}`} className="acct-total" data-testid={`acct-total-${a.account_id}-${t.currency}`}>
+              <th scope="row" colSpan={4}>
+                {t.total === null ? `Holdings value (excludes cash), ${t.currency}` : `Account value, ${t.currency}`}
+                {!a.complete && t.total !== null ? ' (incomplete: unpriced positions left out)' : ''}
+              </th>
+              <td className="n sum">
+                <Num
+                  testId={`acct-total-${a.account_id}-${t.currency}-value`}
+                  refs={t.refs}
+                  fieldLabel={t.total === null ? 'Holdings value (excludes cash)' : 'Account value'}
+                  subject={`${accountLabel(a)} on ${formatDate(a.date)}`}
+                  value={t.total ?? t.securities_value}
+                  format="money"
+                  currency={t.currency}
+                  methods={[]}
+                  derived={derived}
+                />
+              </td>
+              <td />
+            </tr>
+          ))}
+          {a.excluded_undated.length > 0 && (
+            <tr className="status-row">
+              <td colSpan={6} data-testid={`holdings-account-${a.account_id}-undated`}>
+                {a.excluded_undated.length} undated row{a.excluded_undated.length === 1 ? ' is' : 's are'} left out of these positions because {a.excluded_undated.length === 1 ? 'it' : 'they'} can’t be placed in time.
+              </td>
+            </tr>
+          )}
+        </>
+      )}
+    </tbody>
+  )
+}
+
 export function HoldingsTable({ data, issues }: Props) {
   const issueMap = new Map(issues.map((i) => [i.id, i]))
-  const byAccount = new Map<number, Holding[]>()
-  for (const h of data.holdings) {
-    const rows = byAccount.get(h.account_id) ?? []
-    rows.push(h)
-    byAccount.set(h.account_id, rows)
-  }
-
-  if (data.holdings.length === 0) {
+  if (data.accounts.length === 0) {
     return (
       <p className="empty" data-testid="holdings-empty">
-        No holdings on or before {formatDate(data.as_of)}.
+        No accounts loaded yet.
       </p>
     )
   }
-
+  const unpriced = data.accounts.reduce((n, a) => n + a.unpriced.length, 0)
   return (
     <div className="table-wrap">
       <table className="ledger-table holdings" data-testid="holdings-table">
@@ -92,47 +217,18 @@ export function HoldingsTable({ data, issues }: Props) {
             <th scope="col">Class</th>
             <th scope="col" className="n">Quantity</th>
             <th scope="col" className="n">Price</th>
-            <th scope="col" className="n">Market value</th>
+            <th scope="col" className="n">Value</th>
             <th scope="col">Notes</th>
           </tr>
         </thead>
-        {[...byAccount.entries()].map(([accountId, rows]) => {
-          const first = rows[0]!
-          const sorted = [...rows].sort((a, b) => {
-            const [ac, av] = sortKey(a)
-            const [bc, bv] = sortKey(b)
-            return ac - bc || av - bv
-          })
-          return (
-            <tbody key={accountId} data-testid={`holdings-account-${accountId}`}>
-              <tr className="group">
-                <th scope="rowgroup" colSpan={6}>
-                  <span className="acct">{first.account_name}</span>
-                  <span className="asof">Statement of {formatDate(first.as_of)}</span>
-                </th>
-              </tr>
-              {sorted.map((h) => (
-                <HoldingRow key={h.id} h={h} issues={issueMap} />
-              ))}
-            </tbody>
-          )
-        })}
-        <tfoot>
-          <tr>
-            <th scope="row" colSpan={4}>
-              Total of known values
-            </th>
-            <td className="n sum" data-testid="holdings-total" data-value={data.total_value ?? ''}>
-              {data.total_value === null ? '–' : formatMoney(data.total_value)}
-            </td>
-            <td />
-          </tr>
-        </tfoot>
+        {data.accounts.map((a) => (
+          <AccountBlock key={a.account_id} a={a} issues={issueMap} />
+        ))}
       </table>
-      <p className={`completeness${data.is_complete ? '' : ' incomplete'}`} data-testid="holdings-completeness">
-        {data.is_complete
-          ? 'Every holding has a market value.'
-          : `${data.missing_value_count} holding${data.missing_value_count === 1 ? ' has' : 's have'} no market value, so the total leaves ${data.missing_value_count === 1 ? 'it' : 'them'} out.`}
+      <p className={`completeness${unpriced ? ' incomplete' : ''}`} data-testid="holdings-completeness">
+        {unpriced === 0
+          ? 'Every position has a value.'
+          : `${unpriced} position${unpriced === 1 ? ' has' : 's have'} no price and ${unpriced === 1 ? 'is' : 'are'} left out of the account values.`}
       </p>
     </div>
   )

@@ -1,1744 +1,6550 @@
 {
  "health": {
   "status": "ok",
-  "source": "mock"
+  "source": "recorded"
  },
  "accounts": [
   {
    "id": 1,
-   "name": "Individual Brokerage",
-   "institution": "Northwind Securities",
-   "kind": "brokerage",
-   "currency": "USD",
-   "number_masked": "****4821"
+   "institution": "Bluefin Markets",
+   "account_number": "BFN-77219",
+   "name": "Bluefin Markets crypto account",
+   "account_type": "crypto",
+   "kind": "transaction_only",
+   "base_currency": "USD",
+   "coverage_start": "2026-01-05",
+   "coverage_end": "2026-04-28",
+   "transaction_count": 11
   },
   {
    "id": 2,
-   "name": "Roth IRA",
-   "institution": "Harbor Point Investments",
-   "kind": "retirement",
-   "currency": "USD",
-   "number_masked": "****0937"
+   "institution": "Cascade Brokerage Services",
+   "account_number": "CB-5520-117",
+   "name": "Taxable Brokerage",
+   "account_type": "brokerage",
+   "kind": "statement",
+   "base_currency": "USD",
+   "coverage_start": "2026-03-01",
+   "coverage_end": "2026-05-31",
+   "transaction_count": 13
   },
   {
    "id": 3,
-   "name": "Coinpeak Spot",
-   "institution": "Coinpeak",
-   "kind": "crypto",
-   "currency": "USD",
-   "number_masked": null
+   "institution": "Harbor Point Investments",
+   "account_number": "HP-88-310572",
+   "name": "Joint Investment Account",
+   "account_type": "brokerage",
+   "kind": "statement",
+   "base_currency": "USD",
+   "coverage_start": "2026-03-31",
+   "coverage_end": "2026-06-30",
+   "transaction_count": 12
+  },
+  {
+   "id": 4,
+   "institution": "Kestrel Exchange",
+   "account_number": "KES-30418",
+   "name": "Kestrel Exchange account",
+   "account_type": "crypto",
+   "kind": "transaction_only",
+   "base_currency": "USD",
+   "coverage_start": "2026-06-01",
+   "coverage_end": "2026-08-31",
+   "transaction_count": 8
+  },
+  {
+   "id": 5,
+   "institution": "Northbridge Securities LLC",
+   "account_number": "NB-4471-2093",
+   "name": "Individual Brokerage Account",
+   "account_type": "brokerage",
+   "kind": "statement",
+   "base_currency": "USD",
+   "coverage_start": "2026-01-01",
+   "coverage_end": "2026-03-31",
+   "transaction_count": 16
+  },
+  {
+   "id": 6,
+   "institution": "Tidewater Coin Pte (fictional)",
+   "account_number": "TDW-6620",
+   "name": "Tidewater Coin spot account",
+   "account_type": "crypto",
+   "kind": "transaction_only",
+   "base_currency": "USD",
+   "coverage_start": "2026-02-03",
+   "coverage_end": "2026-07-30",
+   "transaction_count": 10
   }
  ],
- "holdings": {
-  "as_of": "2026-06-30",
-  "holdings": [
+ "holdings_latest": {
+  "mode": "latest",
+  "date": null,
+  "accounts": [
    {
-    "id": 54,
     "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 2,
-    "symbol": "AAPL",
-    "security_name": "Apple Inc.",
-    "asset_class": "equity",
-    "quantity": "20",
-    "price": "245.15",
-    "market_value": "4903.00",
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "name": "Bluefin Markets crypto account",
+    "kind": "transaction_only",
+    "date": "2026-04-28",
+    "status": "ok",
+    "coverage_start": "2026-01-05",
+    "coverage_end": "2026-04-28",
+    "snapshot_as_of": null,
+    "positions": [
+     {
+      "symbol": "BTC",
+      "asset_class": "crypto",
+      "quantity": "0.03",
+      "price": "88100.00",
+      "value": "2643.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:6",
+      "price_date": "2026-03-03",
+      "refs": [
+       "transaction:2",
+       "transaction:6"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ETH",
+      "asset_class": "crypto",
+      "quantity": "-0.2",
+      "price": "3310.00",
+      "value": "-662.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:3",
+      "price_date": "2026-01-20",
+      "refs": [
+       "transaction:3",
+       "transaction:5",
+       "transaction:11"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        7
+       ]
+      }
+     },
+     {
+      "symbol": "SOL",
+      "asset_class": "crypto",
+      "quantity": "7.0412",
+      "price": "181.25",
+      "value": "1276.22",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:8",
+      "price_date": "2026-03-22",
+      "refs": [
+       "transaction:4",
+       "transaction:7",
+       "transaction:8",
+       "transaction:9"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "-501.07",
+      "as_of": "2026-04-28",
+      "derived": true,
+      "refs": [
+       "transaction:1",
+       "transaction:2",
+       "transaction:3",
+       "transaction:4",
+       "transaction:5",
+       "transaction:6",
+       "transaction:7",
+       "transaction:8",
+       "transaction:9",
+       "transaction:10",
+       "transaction:11"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        7
+       ]
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "3257.22",
+      "cash": "-501.07",
+      "total": "2756.15",
+      "refs": [
+       "transaction:2",
+       "transaction:6",
+       "transaction:6",
+       "transaction:3",
+       "transaction:5",
+       "transaction:11",
+       "transaction:3",
+       "transaction:4",
+       "transaction:7",
+       "transaction:8",
+       "transaction:9",
+       "transaction:8",
+       "transaction:1",
+       "transaction:2",
+       "transaction:3",
+       "transaction:4",
+       "transaction:5",
+       "transaction:6",
+       "transaction:7",
+       "transaction:8",
+       "transaction:9",
+       "transaction:10",
+       "transaction:11"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "name": "Taxable Brokerage",
+    "kind": "statement",
+    "date": "2026-05-31",
+    "status": "ok",
+    "coverage_start": "2026-03-01",
+    "coverage_end": "2026-05-31",
+    "snapshot_as_of": "2026-05-31",
+    "positions": [
+     {
+      "symbol": "BWTM",
+      "asset_class": "etf",
+      "quantity": "12",
+      "price": "111.05",
+      "value": "1332.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:1"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "KGSL",
+      "asset_class": "equity",
+      "quantity": "30",
+      "price": "32.70",
+      "value": "981.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:2"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "MPLW",
+      "asset_class": "equity",
+      "quantity": "20",
+      "price": "50.88",
+      "value": "1017.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:3"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ORNX",
+      "asset_class": "equity",
+      "quantity": "10",
+      "price": "139.40",
+      "value": "1394.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:4"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "1891.11",
+      "as_of": "2026-05-31",
+      "derived": false,
+      "refs": [
+       "provenance:14"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "4725.20",
+      "cash": "1891.11",
+      "total": "6616.31",
+      "refs": [
+       "holding:1",
+       "holding:2",
+       "holding:3",
+       "holding:4",
+       "provenance:14"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "name": "Joint Investment Account",
+    "kind": "statement",
+    "date": "2026-06-30",
+    "status": "ok",
+    "coverage_start": "2026-03-31",
+    "coverage_end": "2026-06-30",
+    "snapshot_as_of": "2026-06-30",
+    "positions": [
+     {
+      "symbol": "BWTM",
+      "asset_class": "etf",
+      "quantity": "20",
+      "price": "113.20",
+      "value": "2264.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:8"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "MPLW",
+      "asset_class": "equity",
+      "quantity": "25",
+      "price": "51.30",
+      "value": "1282.50",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:9"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ORNX",
+      "asset_class": "equity",
+      "quantity": "8",
+      "price": "141.05",
+      "value": "1128.40",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:10"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "SLTE",
+      "asset_class": "equity",
+      "quantity": "100",
+      "price": "25.10",
+      "value": "2510.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:11"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "VTRB",
+      "asset_class": "equity",
+      "quantity": "150",
+      "price": "52.35",
+      "value": "7852.50",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:12"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "3453.63",
+      "as_of": "2026-06-30",
+      "derived": false,
+      "refs": [
+       "provenance:34"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        2
+       ]
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "15037.40",
+      "cash": "3453.63",
+      "total": "18491.03",
+      "refs": [
+       "holding:8",
+       "holding:9",
+       "holding:10",
+       "holding:11",
+       "holding:12",
+       "provenance:34"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "name": "Kestrel Exchange account",
+    "kind": "transaction_only",
+    "date": "2026-08-31",
+    "status": "ok",
+    "coverage_start": "2026-06-01",
+    "coverage_end": "2026-08-31",
+    "snapshot_as_of": null,
+    "positions": [
+     {
+      "symbol": "BTC",
+      "asset_class": "crypto",
+      "quantity": "0.025",
+      "price": "112300.00",
+      "value": "2807.50",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:41",
+      "price_date": "2026-07-20",
+      "refs": [
+       "transaction:38",
+       "transaction:41"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ETH",
+      "asset_class": "crypto",
+      "quantity": "0.50",
+      "price": "3550.00",
+      "value": "1775.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:39",
+      "price_date": "2026-06-15",
+      "refs": [
+       "transaction:39",
+       "transaction:42"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "SOL",
+      "asset_class": "crypto",
+      "quantity": "4",
+      "price": "171.20",
+      "value": "684.80",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:43",
+      "price_date": "2026-08-18",
+      "refs": [
+       "transaction:40",
+       "transaction:43"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        8
+       ]
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "EUR",
+      "amount": "-954.20",
+      "as_of": "2026-08-31",
+      "derived": true,
+      "refs": [
+       "transaction:40"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        8
+       ]
+      }
+     },
+     {
+      "currency": "USD",
+      "amount": "2148.92",
+      "as_of": "2026-08-31",
+      "derived": true,
+      "refs": [
+       "transaction:37",
+       "transaction:38",
+       "transaction:39",
+       "transaction:41",
+       "transaction:42",
+       "transaction:43",
+       "transaction:44"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "EUR",
+      "securities_value": "0",
+      "cash": "-954.20",
+      "total": "-954.20",
+      "refs": [
+       "transaction:40"
+      ]
+     },
+     {
+      "currency": "USD",
+      "securities_value": "5267.30",
+      "cash": "2148.92",
+      "total": "7416.22",
+      "refs": [
+       "transaction:38",
+       "transaction:41",
+       "transaction:41",
+       "transaction:39",
+       "transaction:42",
+       "transaction:39",
+       "transaction:40",
+       "transaction:43",
+       "transaction:43",
+       "transaction:37",
+       "transaction:38",
+       "transaction:39",
+       "transaction:41",
+       "transaction:42",
+       "transaction:43",
+       "transaction:44"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "name": "Individual Brokerage Account",
+    "kind": "statement",
+    "date": "2026-03-31",
+    "status": "ok",
+    "coverage_start": "2026-01-01",
+    "coverage_end": "2026-03-31",
+    "snapshot_as_of": "2026-03-31",
+    "positions": [
+     {
+      "symbol": "BWTM",
+      "asset_class": "etf",
+      "quantity": "55",
+      "price": "110.42",
+      "value": "6073.10",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:13"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "MPLW",
+      "asset_class": "equity",
+      "quantity": "60",
+      "price": "50.06",
+      "value": "3003.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:14"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ORNX",
+      "asset_class": "equity",
+      "quantity": "15",
+      "price": "137.85",
+      "value": "2067.75",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:15"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "SLTE",
+      "asset_class": "equity",
+      "quantity": "60",
+      "price": "23.90",
+      "value": "1434.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:16"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "UST27",
+      "asset_class": "bond",
+      "quantity": "5",
+      "price": "997.25",
+      "value": "4986.25",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:17"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "2819.50",
+      "as_of": "2026-03-31",
+      "derived": false,
+      "refs": [
+       "provenance:66"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "17564.70",
+      "cash": "2819.50",
+      "total": "20384.20",
+      "refs": [
+       "holding:13",
+       "holding:14",
+       "holding:15",
+       "holding:16",
+       "holding:17",
+       "provenance:66"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "name": "Tidewater Coin spot account",
+    "kind": "transaction_only",
+    "date": "2026-07-30",
+    "status": "ok",
+    "coverage_start": "2026-02-03",
+    "coverage_end": "2026-07-30",
+    "snapshot_as_of": null,
+    "positions": [
+     {
+      "symbol": "BTC",
+      "asset_class": "crypto",
+      "quantity": "0.02",
+      "price": "103400.00",
+      "value": "2068.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:67",
+      "price_date": "2026-05-19",
+      "refs": [
+       "transaction:63",
+       "transaction:67"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ETH",
+      "asset_class": "crypto",
+      "quantity": "0.8",
+      "price": "3420.00",
+      "value": "2736.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:69",
+      "price_date": "2026-07-14",
+      "refs": [
+       "transaction:64",
+       "transaction:65",
+       "transaction:69"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3
+       ]
+      }
+     },
+     {
+      "symbol": "FLRB",
+      "asset_class": null,
+      "quantity": "250",
+      "price": null,
+      "value": null,
+      "currency": null,
+      "cost_basis": null,
+      "valuation_method": null,
+      "status": "unpriced",
+      "derived": true,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "transaction:66"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        6
+       ]
+      }
+     },
+     {
+      "symbol": "SOL",
+      "asset_class": "crypto",
+      "quantity": "4",
+      "price": "161.25",
+      "value": "645.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:68",
+      "price_date": "2026-06-02",
+      "refs": [
+       "transaction:68"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "TDC",
+      "asset_class": "crypto",
+      "quantity": "493.81",
+      "price": "0.8500",
+      "value": "419.74",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:62",
+      "price_date": "2026-02-03",
+      "refs": [
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:67",
+       "transaction:68",
+       "transaction:69"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3
+       ]
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "-711.00",
+      "as_of": "2026-07-30",
+      "derived": true,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67",
+       "transaction:68",
+       "transaction:69",
+       "transaction:70"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3,
+        6
+       ]
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "5868.74",
+      "cash": "-711.00",
+      "total": "5157.74",
+      "refs": [
+       "transaction:63",
+       "transaction:67",
+       "transaction:67",
+       "transaction:64",
+       "transaction:65",
+       "transaction:69",
+       "transaction:69",
+       "transaction:68",
+       "transaction:68",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:67",
+       "transaction:68",
+       "transaction:69",
+       "transaction:62",
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67",
+       "transaction:68",
+       "transaction:69",
+       "transaction:70"
+      ]
+     }
+    ],
+    "unpriced": [
+     "FLRB"
+    ],
+    "complete": false,
+    "excluded_undated": []
+   }
+  ],
+  "totals": [],
+  "accounts_with_data": 6,
+  "account_count": 6
+ },
+ "holdings_as_of": {
+  "mode": "as_of",
+  "date": "2026-05-31",
+  "accounts": [
+   {
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "name": "Bluefin Markets crypto account",
+    "kind": "transaction_only",
+    "date": "2026-05-31",
+    "status": "out_of_coverage",
+    "coverage_start": "2026-01-05",
+    "coverage_end": "2026-04-28",
+    "snapshot_as_of": null,
+    "positions": [],
+    "cash": [],
+    "totals": [],
+    "unpriced": [],
+    "complete": false,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "name": "Taxable Brokerage",
+    "kind": "statement",
+    "date": "2026-05-31",
+    "status": "ok",
+    "coverage_start": "2026-03-01",
+    "coverage_end": "2026-05-31",
+    "snapshot_as_of": "2026-05-31",
+    "positions": [
+     {
+      "symbol": "BWTM",
+      "asset_class": "etf",
+      "quantity": "12",
+      "price": "111.05",
+      "value": "1332.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:1"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "KGSL",
+      "asset_class": "equity",
+      "quantity": "30",
+      "price": "32.70",
+      "value": "981.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:2"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "MPLW",
+      "asset_class": "equity",
+      "quantity": "20",
+      "price": "50.88",
+      "value": "1017.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:3"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ORNX",
+      "asset_class": "equity",
+      "quantity": "10",
+      "price": "139.40",
+      "value": "1394.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:4"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "1891.11",
+      "as_of": "2026-05-31",
+      "derived": false,
+      "refs": [
+       "provenance:14"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "4725.20",
+      "cash": "1891.11",
+      "total": "6616.31",
+      "refs": [
+       "holding:1",
+       "holding:2",
+       "holding:3",
+       "holding:4",
+       "provenance:14"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": true,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "name": "Joint Investment Account",
+    "kind": "statement",
+    "date": "2026-05-31",
+    "status": "ok",
+    "coverage_start": "2026-03-31",
+    "coverage_end": "2026-06-30",
+    "snapshot_as_of": "2026-03-31",
+    "positions": [
+     {
+      "symbol": "BWTM",
+      "asset_class": "etf",
+      "quantity": "30",
+      "price": "110.42",
+      "value": "3312.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:5"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "SLTE",
+      "asset_class": "equity",
+      "quantity": "150",
+      "price": "23.95",
+      "value": "3592.50",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:6"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "VTRB",
+      "asset_class": "equity",
+      "quantity": "40",
+      "price": "148.20",
+      "value": "5928.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "statement",
+      "status": "priced",
+      "derived": false,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "holding:7"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     }
+    ],
+    "cash": [],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "12833.10",
+      "cash": null,
+      "total": null,
+      "refs": [
+       "holding:5",
+       "holding:6",
+       "holding:7"
+      ]
+     }
+    ],
+    "unpriced": [],
+    "complete": false,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "name": "Kestrel Exchange account",
+    "kind": "transaction_only",
+    "date": "2026-05-31",
+    "status": "out_of_coverage",
+    "coverage_start": "2026-06-01",
+    "coverage_end": "2026-08-31",
+    "snapshot_as_of": null,
+    "positions": [],
+    "cash": [],
+    "totals": [],
+    "unpriced": [],
+    "complete": false,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "name": "Individual Brokerage Account",
+    "kind": "statement",
+    "date": "2026-05-31",
+    "status": "out_of_coverage",
+    "coverage_start": "2026-01-01",
+    "coverage_end": "2026-03-31",
+    "snapshot_as_of": null,
+    "positions": [],
+    "cash": [],
+    "totals": [],
+    "unpriced": [],
+    "complete": false,
+    "excluded_undated": []
+   },
+   {
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "name": "Tidewater Coin spot account",
+    "kind": "transaction_only",
+    "date": "2026-05-31",
+    "status": "ok",
+    "coverage_start": "2026-02-03",
+    "coverage_end": "2026-07-30",
+    "snapshot_as_of": null,
+    "positions": [
+     {
+      "symbol": "BTC",
+      "asset_class": "crypto",
+      "quantity": "0.02",
+      "price": "103400.00",
+      "value": "2068.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:67",
+      "price_date": "2026-05-19",
+      "refs": [
+       "transaction:63",
+       "transaction:67"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": []
+      }
+     },
+     {
+      "symbol": "ETH",
+      "asset_class": "crypto",
+      "quantity": "1.0",
+      "price": "3105.00",
+      "value": "3105.00",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:65",
+      "price_date": "2026-03-01",
+      "refs": [
+       "transaction:64",
+       "transaction:65"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3
+       ]
+      }
+     },
+     {
+      "symbol": "FLRB",
+      "asset_class": null,
+      "quantity": "250",
+      "price": null,
+      "value": null,
+      "currency": null,
+      "cost_basis": null,
+      "valuation_method": null,
+      "status": "unpriced",
+      "derived": true,
+      "price_ref": null,
+      "price_date": null,
+      "refs": [
+       "transaction:66"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        6
+       ]
+      }
+     },
+     {
+      "symbol": "TDC",
+      "asset_class": "crypto",
+      "quantity": "494.82",
+      "price": "0.8500",
+      "value": "420.60",
+      "currency": "USD",
+      "cost_basis": null,
+      "valuation_method": "last_trade_price",
+      "status": "priced",
+      "derived": true,
+      "price_ref": "transaction:62",
+      "price_date": "2026-02-03",
+      "refs": [
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:67"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3
+       ]
+      }
+     }
+    ],
+    "cash": [
+     {
+      "currency": "USD",
+      "amount": "750.00",
+      "as_of": "2026-05-31",
+      "derived": true,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67"
+      ],
+      "meta": {
+       "extraction_methods": [
+        "rule"
+       ],
+       "issue_ids": [
+        3,
+        6
+       ]
+      }
+     }
+    ],
+    "totals": [
+     {
+      "currency": "USD",
+      "securities_value": "5593.60",
+      "cash": "750.00",
+      "total": "6343.60",
+      "refs": [
+       "transaction:63",
+       "transaction:67",
+       "transaction:67",
+       "transaction:64",
+       "transaction:65",
+       "transaction:65",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:67",
+       "transaction:62",
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67"
+      ]
+     }
+    ],
+    "unpriced": [
+     "FLRB"
+    ],
+    "complete": false,
+    "excluded_undated": []
+   }
+  ],
+  "totals": [
+   {
     "currency": "USD",
+    "total": "12959.91",
+    "complete": false,
+    "account_ids": [
+     2,
+     6
+    ],
+    "incomplete_account_ids": [
+     6
+    ],
+    "date": "2026-05-31"
+   }
+  ],
+  "accounts_with_data": 3,
+  "account_count": 6
+ },
+ "value_over_time": {
+  "series": [
+   {
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "name": "Bluefin Markets crypto account",
+    "kind": "transaction_only",
+    "derived": true,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-01-05",
+      "securities_value": "0",
+      "cash": "10000.00",
+      "total": "10000.00",
+      "complete": true,
+      "refs": [
+       "transaction:1"
+      ]
+     },
+     {
+      "date": "2026-01-31",
+      "securities_value": "8684.50",
+      "cash": "1185.23",
+      "total": "9869.73",
+      "complete": true,
+      "refs": [
+       "transaction:1",
+       "transaction:2",
+       "transaction:3"
+      ]
+     },
+     {
+      "date": "2026-02-28",
+      "securities_value": "7629.50",
+      "cash": "-767.63",
+      "total": "6861.87",
+      "complete": true,
+      "refs": [
+       "transaction:1",
+       "transaction:2",
+       "transaction:3",
+       "transaction:4",
+       "transaction:5"
+      ]
+     },
+     {
+      "date": "2026-03-31",
+      "securities_value": "4904.75",
+      "cash": "1498.93",
+      "total": "6403.68",
+      "complete": true,
+      "refs": [
+       "transaction:1",
+       "transaction:2",
+       "transaction:3",
+       "transaction:4",
+       "transaction:5",
+       "transaction:6",
+       "transaction:7",
+       "transaction:8"
+      ]
+     },
+     {
+      "date": "2026-04-28",
+      "securities_value": "3257.22",
+      "cash": "-501.07",
+      "total": "2756.15",
+      "complete": true,
+      "refs": [
+       "transaction:1",
+       "transaction:10",
+       "transaction:11",
+       "transaction:2",
+       "transaction:3",
+       "transaction:4",
+       "transaction:5",
+       "transaction:6",
+       "transaction:7",
+       "transaction:8",
+       "transaction:9"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "name": "Taxable Brokerage",
+    "kind": "statement",
+    "derived": false,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-05-31",
+      "securities_value": "4725.20",
+      "cash": "1891.11",
+      "total": "6616.31",
+      "complete": true,
+      "refs": [
+       "holding:1",
+       "holding:2",
+       "holding:3",
+       "holding:4",
+       "provenance:14"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "name": "Joint Investment Account",
+    "kind": "statement",
+    "derived": false,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-06-30",
+      "securities_value": "15037.40",
+      "cash": "3453.63",
+      "total": "18491.03",
+      "complete": true,
+      "refs": [
+       "holding:10",
+       "holding:11",
+       "holding:12",
+       "holding:8",
+       "holding:9",
+       "provenance:34"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "name": "Kestrel Exchange account",
+    "kind": "transaction_only",
+    "derived": true,
+    "currency": "EUR",
+    "points": [
+     {
+      "date": "2026-07-31",
+      "securities_value": "950.40",
+      "cash": "-954.20",
+      "total": "-3.80",
+      "complete": true,
+      "refs": [
+       "transaction:40"
+      ]
+     },
+     {
+      "date": "2026-08-31",
+      "securities_value": "0",
+      "cash": "-954.20",
+      "total": "-954.20",
+      "complete": true,
+      "refs": [
+       "transaction:40"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "name": "Kestrel Exchange account",
+    "kind": "transaction_only",
+    "derived": true,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-06-01",
+      "securities_value": "4180.00",
+      "cash": "3803.28",
+      "total": "7983.28",
+      "complete": true,
+      "refs": [
+       "transaction:37",
+       "transaction:38"
+      ]
+     },
+     {
+      "date": "2026-06-30",
+      "securities_value": "6842.50",
+      "cash": "1130.13",
+      "total": "7972.63",
+      "complete": true,
+      "refs": [
+       "transaction:37",
+       "transaction:38",
+       "transaction:39"
+      ]
+     },
+     {
+      "date": "2026-07-31",
+      "securities_value": "5470.00",
+      "cash": "2807.89",
+      "total": "8277.89",
+      "complete": true,
+      "refs": [
+       "transaction:37",
+       "transaction:38",
+       "transaction:39",
+       "transaction:41"
+      ]
+     },
+     {
+      "date": "2026-08-31",
+      "securities_value": "5267.30",
+      "cash": "2148.92",
+      "total": "7416.22",
+      "complete": true,
+      "refs": [
+       "transaction:37",
+       "transaction:38",
+       "transaction:39",
+       "transaction:40",
+       "transaction:41",
+       "transaction:42",
+       "transaction:43",
+       "transaction:44"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "name": "Individual Brokerage Account",
+    "kind": "statement",
+    "derived": false,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-03-31",
+      "securities_value": "17564.70",
+      "cash": "2819.50",
+      "total": "20384.20",
+      "complete": true,
+      "refs": [
+       "holding:13",
+       "holding:14",
+       "holding:15",
+       "holding:16",
+       "holding:17",
+       "provenance:66"
+      ]
+     }
+    ]
+   },
+   {
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "name": "Tidewater Coin spot account",
+    "kind": "transaction_only",
+    "derived": true,
+    "currency": "USD",
+    "points": [
+     {
+      "date": "2026-02-03",
+      "securities_value": "425.00",
+      "cash": "5575.00",
+      "total": "6000.00",
+      "complete": true,
+      "refs": [
+       "transaction:61",
+       "transaction:62"
+      ]
+     },
+     {
+      "date": "2026-02-28",
+      "securities_value": "3177.22",
+      "cash": "2821.00",
+      "total": "5998.22",
+      "complete": true,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63"
+      ]
+     },
+     {
+      "date": "2026-03-31",
+      "securities_value": "6280.26",
+      "cash": "-284.00",
+      "total": "5996.26",
+      "complete": true,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65"
+      ]
+     },
+     {
+      "date": "2026-04-30",
+      "securities_value": "6280.26",
+      "cash": "-284.00",
+      "total": "5996.26",
+      "complete": false,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66"
+      ]
+     },
+     {
+      "date": "2026-05-31",
+      "securities_value": "5593.60",
+      "cash": "750.00",
+      "total": "6343.60",
+      "complete": false,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67"
+      ]
+     },
+     {
+      "date": "2026-06-30",
+      "securities_value": "6238.18",
+      "cash": "105.00",
+      "total": "6343.18",
+      "complete": false,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67",
+       "transaction:68"
+      ]
+     },
+     {
+      "date": "2026-07-30",
+      "securities_value": "5868.74",
+      "cash": "-711.00",
+      "total": "5157.74",
+      "complete": false,
+      "refs": [
+       "transaction:61",
+       "transaction:62",
+       "transaction:63",
+       "transaction:64",
+       "transaction:65",
+       "transaction:66",
+       "transaction:67",
+       "transaction:68",
+       "transaction:69",
+       "transaction:70"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "exposure_latest": {
+  "asset_class": {
+   "by": "asset_class",
+   "date": null,
+   "dates_used": [
+    "2026-03-31",
+    "2026-04-28",
+    "2026-05-31",
+    "2026-06-30",
+    "2026-07-30",
+    "2026-08-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "EUR",
+     "total": "-954.20",
+     "groups": [
+      {
+       "key": "cash",
+       "label": "Cash",
+       "account_id": null,
+       "value": "-954.20",
+       "percent": "100.00",
+       "refs": [
+        "transaction:40"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "currency": "USD",
+     "total": "60821.65",
+     "groups": [
+      {
+       "key": "equity",
+       "label": "Equity",
+       "account_id": null,
+       "value": "22671.35",
+       "percent": "37.28",
+       "refs": [
+        "holding:10",
+        "holding:11",
+        "holding:12",
+        "holding:14",
+        "holding:15",
+        "holding:16",
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "holding:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "crypto",
+       "label": "Crypto",
+       "account_id": null,
+       "value": "14393.26",
+       "percent": "23.66",
+       "refs": [
+        "transaction:11",
+        "transaction:2",
+        "transaction:3",
+        "transaction:38",
+        "transaction:39",
+        "transaction:4",
+        "transaction:40",
+        "transaction:41",
+        "transaction:42",
+        "transaction:43",
+        "transaction:5",
+        "transaction:6",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69",
+        "transaction:7",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         7,
+         8
+        ]
+       }
+      },
+      {
+       "key": "etf",
+       "label": "ETFs",
+       "account_id": null,
+       "value": "9669.70",
+       "percent": "15.90",
+       "refs": [
+        "holding:1",
+        "holding:13",
+        "holding:8"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "cash",
+       "label": "Cash",
+       "account_id": null,
+       "value": "9101.09",
+       "percent": "14.96",
+       "refs": [
+        "provenance:14",
+        "provenance:34",
+        "provenance:66",
+        "transaction:1",
+        "transaction:10",
+        "transaction:11",
+        "transaction:2",
+        "transaction:3",
+        "transaction:37",
+        "transaction:38",
+        "transaction:39",
+        "transaction:4",
+        "transaction:41",
+        "transaction:42",
+        "transaction:43",
+        "transaction:44",
+        "transaction:5",
+        "transaction:6",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69",
+        "transaction:7",
+        "transaction:70",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         2,
+         3,
+         6,
+         7
+        ]
+       }
+      },
+      {
+       "key": "bond",
+       "label": "Bonds",
+       "account_id": null,
+       "value": "4986.25",
+       "percent": "8.20",
+       "refs": [
+        "holding:17"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": []
+  },
+  "security": {
+   "by": "security",
+   "date": null,
+   "dates_used": [
+    "2026-03-31",
+    "2026-04-28",
+    "2026-05-31",
+    "2026-06-30",
+    "2026-07-30",
+    "2026-08-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "EUR",
+     "total": "-954.20",
+     "groups": [
+      {
+       "key": "cash",
+       "label": "cash",
+       "account_id": null,
+       "value": "-954.20",
+       "percent": "100.00",
+       "refs": [
+        "transaction:40"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "currency": "USD",
+     "total": "60821.65",
+     "groups": [
+      {
+       "key": "BWTM",
+       "label": "BWTM",
+       "account_id": null,
+       "value": "9669.70",
+       "percent": "15.90",
+       "refs": [
+        "holding:1",
+        "holding:13",
+        "holding:8"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "cash",
+       "label": "cash",
+       "account_id": null,
+       "value": "9101.09",
+       "percent": "14.96",
+       "refs": [
+        "provenance:14",
+        "provenance:34",
+        "provenance:66",
+        "transaction:1",
+        "transaction:10",
+        "transaction:11",
+        "transaction:2",
+        "transaction:3",
+        "transaction:37",
+        "transaction:38",
+        "transaction:39",
+        "transaction:4",
+        "transaction:41",
+        "transaction:42",
+        "transaction:43",
+        "transaction:44",
+        "transaction:5",
+        "transaction:6",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69",
+        "transaction:7",
+        "transaction:70",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         2,
+         3,
+         6,
+         7
+        ]
+       }
+      },
+      {
+       "key": "VTRB",
+       "label": "VTRB",
+       "account_id": null,
+       "value": "7852.50",
+       "percent": "12.91",
+       "refs": [
+        "holding:12"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "BTC",
+       "label": "BTC",
+       "account_id": null,
+       "value": "7518.50",
+       "percent": "12.36",
+       "refs": [
+        "transaction:2",
+        "transaction:38",
+        "transaction:41",
+        "transaction:6",
+        "transaction:63",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "MPLW",
+       "label": "MPLW",
+       "account_id": null,
+       "value": "5303.70",
+       "percent": "8.72",
+       "refs": [
+        "holding:14",
+        "holding:3",
+        "holding:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "UST27",
+       "label": "UST27",
+       "account_id": null,
+       "value": "4986.25",
+       "percent": "8.20",
+       "refs": [
+        "holding:17"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "ORNX",
+       "label": "ORNX",
+       "account_id": null,
+       "value": "4590.15",
+       "percent": "7.55",
+       "refs": [
+        "holding:10",
+        "holding:15",
+        "holding:4"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "SLTE",
+       "label": "SLTE",
+       "account_id": null,
+       "value": "3944.00",
+       "percent": "6.48",
+       "refs": [
+        "holding:11",
+        "holding:16"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "ETH",
+       "label": "ETH",
+       "account_id": null,
+       "value": "3849.00",
+       "percent": "6.33",
+       "refs": [
+        "transaction:11",
+        "transaction:3",
+        "transaction:39",
+        "transaction:42",
+        "transaction:5",
+        "transaction:64",
+        "transaction:65",
+        "transaction:69"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         7
+        ]
+       }
+      },
+      {
+       "key": "SOL",
+       "label": "SOL",
+       "account_id": null,
+       "value": "2606.02",
+       "percent": "4.28",
+       "refs": [
+        "transaction:4",
+        "transaction:40",
+        "transaction:43",
+        "transaction:68",
+        "transaction:7",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      },
+      {
+       "key": "KGSL",
+       "label": "KGSL",
+       "account_id": null,
+       "value": "981.00",
+       "percent": "1.61",
+       "refs": [
+        "holding:2"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "TDC",
+       "label": "TDC",
+       "account_id": null,
+       "value": "419.74",
+       "percent": "0.69",
+       "refs": [
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": []
+  },
+  "account": {
+   "by": "account",
+   "date": null,
+   "dates_used": [
+    "2026-03-31",
+    "2026-04-28",
+    "2026-05-31",
+    "2026-06-30",
+    "2026-07-30",
+    "2026-08-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "EUR",
+     "total": "-954.20",
+     "groups": [
+      {
+       "key": "Kestrel Exchange KES-30418",
+       "label": "Kestrel Exchange KES-30418",
+       "account_id": 4,
+       "value": "-954.20",
+       "percent": "100.00",
+       "refs": [
+        "transaction:40"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "currency": "USD",
+     "total": "60821.65",
+     "groups": [
+      {
+       "key": "Northbridge Securities LLC NB-4471-2093",
+       "label": "Northbridge Securities LLC NB-4471-2093",
+       "account_id": 5,
+       "value": "20384.20",
+       "percent": "33.51",
+       "refs": [
+        "holding:13",
+        "holding:14",
+        "holding:15",
+        "holding:16",
+        "holding:17",
+        "provenance:66"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "Harbor Point Investments HP-88-310572",
+       "label": "Harbor Point Investments HP-88-310572",
+       "account_id": 3,
+       "value": "18491.03",
+       "percent": "30.40",
+       "refs": [
+        "holding:10",
+        "holding:11",
+        "holding:12",
+        "holding:8",
+        "holding:9",
+        "provenance:34"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         2
+        ]
+       }
+      },
+      {
+       "key": "Kestrel Exchange KES-30418",
+       "label": "Kestrel Exchange KES-30418",
+       "account_id": 4,
+       "value": "7416.22",
+       "percent": "12.19",
+       "refs": [
+        "transaction:37",
+        "transaction:38",
+        "transaction:39",
+        "transaction:40",
+        "transaction:41",
+        "transaction:42",
+        "transaction:43",
+        "transaction:44"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      },
+      {
+       "key": "Cascade Brokerage Services CB-5520-117",
+       "label": "Cascade Brokerage Services CB-5520-117",
+       "account_id": 2,
+       "value": "6616.31",
+       "percent": "10.88",
+       "refs": [
+        "holding:1",
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "provenance:14"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "Tidewater Coin Pte (fictional) TDW-6620",
+       "label": "Tidewater Coin Pte (fictional) TDW-6620",
+       "account_id": 6,
+       "value": "5157.74",
+       "percent": "8.48",
+       "refs": [
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69",
+        "transaction:70"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         6
+        ]
+       }
+      },
+      {
+       "key": "Bluefin Markets BFN-77219",
+       "label": "Bluefin Markets BFN-77219",
+       "account_id": 1,
+       "value": "2756.15",
+       "percent": "4.53",
+       "refs": [
+        "transaction:1",
+        "transaction:10",
+        "transaction:11",
+        "transaction:2",
+        "transaction:3",
+        "transaction:4",
+        "transaction:5",
+        "transaction:6",
+        "transaction:7",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         7
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": []
+  },
+  "currency": {
+   "by": "currency",
+   "date": null,
+   "dates_used": [
+    "2026-03-31",
+    "2026-04-28",
+    "2026-05-31",
+    "2026-06-30",
+    "2026-07-30",
+    "2026-08-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "EUR",
+     "total": "-954.20",
+     "groups": [
+      {
+       "key": "EUR",
+       "label": "EUR",
+       "account_id": null,
+       "value": "-954.20",
+       "percent": "100.00",
+       "refs": [
+        "transaction:40"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "currency": "USD",
+     "total": "60821.65",
+     "groups": [
+      {
+       "key": "USD",
+       "label": "USD",
+       "account_id": null,
+       "value": "60821.65",
+       "percent": "100.00",
+       "refs": [
+        "holding:1",
+        "holding:10",
+        "holding:11",
+        "holding:12",
+        "holding:13",
+        "holding:14",
+        "holding:15",
+        "holding:16",
+        "holding:17",
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "holding:8",
+        "holding:9",
+        "provenance:14",
+        "provenance:34",
+        "provenance:66",
+        "transaction:1",
+        "transaction:10",
+        "transaction:11",
+        "transaction:2",
+        "transaction:3",
+        "transaction:37",
+        "transaction:38",
+        "transaction:39",
+        "transaction:4",
+        "transaction:40",
+        "transaction:41",
+        "transaction:42",
+        "transaction:43",
+        "transaction:44",
+        "transaction:5",
+        "transaction:6",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67",
+        "transaction:68",
+        "transaction:69",
+        "transaction:7",
+        "transaction:70",
+        "transaction:8",
+        "transaction:9"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         2,
+         3,
+         6,
+         7,
+         8
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": []
+  }
+ },
+ "exposure_as_of": {
+  "asset_class": {
+   "by": "asset_class",
+   "date": "2026-05-31",
+   "dates_used": [
+    "2026-05-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "USD",
+     "total": "25793.01",
+     "groups": [
+      {
+       "key": "equity",
+       "label": "Equity",
+       "account_id": null,
+       "value": "12913.10",
+       "percent": "50.06",
+       "refs": [
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "holding:6",
+        "holding:7"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "crypto",
+       "label": "Crypto",
+       "account_id": null,
+       "value": "5593.60",
+       "percent": "21.69",
+       "refs": [
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3
+        ]
+       }
+      },
+      {
+       "key": "etf",
+       "label": "ETFs",
+       "account_id": null,
+       "value": "4645.20",
+       "percent": "18.01",
+       "refs": [
+        "holding:1",
+        "holding:5"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "cash",
+       "label": "Cash",
+       "account_id": null,
+       "value": "2641.11",
+       "percent": "10.24",
+       "refs": [
+        "provenance:14",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": [
+    "Bluefin Markets BFN-77219 (out_of_coverage)",
+    "Kestrel Exchange KES-30418 (out_of_coverage)",
+    "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+   ]
+  },
+  "security": {
+   "by": "security",
+   "date": "2026-05-31",
+   "dates_used": [
+    "2026-05-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "USD",
+     "total": "25793.01",
+     "groups": [
+      {
+       "key": "VTRB",
+       "label": "VTRB",
+       "account_id": null,
+       "value": "5928.00",
+       "percent": "22.98",
+       "refs": [
+        "holding:7"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "BWTM",
+       "label": "BWTM",
+       "account_id": null,
+       "value": "4645.20",
+       "percent": "18.01",
+       "refs": [
+        "holding:1",
+        "holding:5"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "SLTE",
+       "label": "SLTE",
+       "account_id": null,
+       "value": "3592.50",
+       "percent": "13.93",
+       "refs": [
+        "holding:6"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "ETH",
+       "label": "ETH",
+       "account_id": null,
+       "value": "3105.00",
+       "percent": "12.04",
+       "refs": [
+        "transaction:64",
+        "transaction:65"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3
+        ]
+       }
+      },
+      {
+       "key": "cash",
+       "label": "cash",
+       "account_id": null,
+       "value": "2641.11",
+       "percent": "10.24",
+       "refs": [
+        "provenance:14",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         6
+        ]
+       }
+      },
+      {
+       "key": "BTC",
+       "label": "BTC",
+       "account_id": null,
+       "value": "2068.00",
+       "percent": "8.02",
+       "refs": [
+        "transaction:63",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "ORNX",
+       "label": "ORNX",
+       "account_id": null,
+       "value": "1394.00",
+       "percent": "5.40",
+       "refs": [
+        "holding:4"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "MPLW",
+       "label": "MPLW",
+       "account_id": null,
+       "value": "1017.60",
+       "percent": "3.95",
+       "refs": [
+        "holding:3"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "KGSL",
+       "label": "KGSL",
+       "account_id": null,
+       "value": "981.00",
+       "percent": "3.80",
+       "refs": [
+        "holding:2"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "TDC",
+       "label": "TDC",
+       "account_id": null,
+       "value": "420.60",
+       "percent": "1.63",
+       "refs": [
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": [
+    "Bluefin Markets BFN-77219 (out_of_coverage)",
+    "Kestrel Exchange KES-30418 (out_of_coverage)",
+    "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+   ]
+  },
+  "account": {
+   "by": "account",
+   "date": "2026-05-31",
+   "dates_used": [
+    "2026-05-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "USD",
+     "total": "25793.01",
+     "groups": [
+      {
+       "key": "Harbor Point Investments HP-88-310572",
+       "label": "Harbor Point Investments HP-88-310572",
+       "account_id": 3,
+       "value": "12833.10",
+       "percent": "49.75",
+       "refs": [
+        "holding:5",
+        "holding:6",
+        "holding:7"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "Cascade Brokerage Services CB-5520-117",
+       "label": "Cascade Brokerage Services CB-5520-117",
+       "account_id": 2,
+       "value": "6616.31",
+       "percent": "25.65",
+       "refs": [
+        "holding:1",
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "provenance:14"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": []
+       }
+      },
+      {
+       "key": "Tidewater Coin Pte (fictional) TDW-6620",
+       "label": "Tidewater Coin Pte (fictional) TDW-6620",
+       "account_id": 6,
+       "value": "6343.60",
+       "percent": "24.59",
+       "refs": [
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": [
+    "Bluefin Markets BFN-77219 (out_of_coverage)",
+    "Kestrel Exchange KES-30418 (out_of_coverage)",
+    "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+   ]
+  },
+  "currency": {
+   "by": "currency",
+   "date": "2026-05-31",
+   "dates_used": [
+    "2026-05-31"
+   ],
+   "by_currency": [
+    {
+     "currency": "USD",
+     "total": "25793.01",
+     "groups": [
+      {
+       "key": "USD",
+       "label": "USD",
+       "account_id": null,
+       "value": "25793.01",
+       "percent": "100.00",
+       "refs": [
+        "holding:1",
+        "holding:2",
+        "holding:3",
+        "holding:4",
+        "holding:5",
+        "holding:6",
+        "holding:7",
+        "provenance:14",
+        "transaction:61",
+        "transaction:62",
+        "transaction:63",
+        "transaction:64",
+        "transaction:65",
+        "transaction:66",
+        "transaction:67"
+       ],
+       "meta": {
+        "extraction_methods": [
+         "rule"
+        ],
+        "issue_ids": [
+         3,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "unpriced": [
+    {
+     "account": "Tidewater Coin Pte (fictional) TDW-6620",
+     "symbol": "FLRB",
+     "refs": [
+      "transaction:66"
+     ]
+    }
+   ],
+   "excluded_accounts": [
+    "Bluefin Markets BFN-77219 (out_of_coverage)",
+    "Kestrel Exchange KES-30418 (out_of_coverage)",
+    "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+   ]
+  }
+ },
+ "transactions": {
+  "count": 70,
+  "returned": 70,
+  "undated_excluded": 0,
+  "totals_by_currency": [
+   {
+    "currency": "EUR",
+    "n": 1,
+    "amount_sum": "-954.20",
+    "fee_sum": null
+   },
+   {
+    "currency": "USD",
+    "n": 69,
+    "amount_sum": "5643.51",
+    "fee_sum": null
+   }
+  ],
+  "transactions": [
+   {
+    "id": 1,
+    "ref": "transaction:1",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-01-05",
+    "date_raw": "2026-01-05T10:15:00-05:00",
+    "timestamp_utc": "2026-01-05T10:15:00Z",
+    "type": "deposit",
+    "symbol": null,
+    "description": "ACH funding",
+    "quantity": null,
+    "price": null,
+    "amount": "10000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 2,
     "extraction_method": "rule",
-    "provenance_id": 80,
     "issue_ids": []
    },
    {
-    "id": 55,
-    "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 4,
-    "symbol": "BND",
-    "security_name": "Vanguard Total Bond Market ETF",
-    "asset_class": "bond",
-    "quantity": "30",
-    "price": "72.85",
-    "market_value": "2185.50",
+    "id": 45,
+    "ref": "transaction:45",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-05",
+    "date_raw": "01/05/2026",
+    "timestamp_utc": null,
+    "type": "deposit",
+    "symbol": null,
+    "description": "ACH deposit - initial funding",
+    "quantity": null,
+    "price": null,
+    "amount": "25000.00",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 4,
     "extraction_method": "rule",
-    "provenance_id": 81,
+    "issue_ids": []
+   },
+   {
+    "id": 46,
+    "ref": "transaction:46",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-06",
+    "date_raw": "01/06/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "BWTM",
+    "description": "Bridgeway Total Market ETF",
+    "quantity": "40",
+    "price": "112.35",
+    "amount": "-4494.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 47,
+    "ref": "transaction:47",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-06",
+    "date_raw": "01/06/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "MPLW",
+    "description": "Maplewood Foods Corp",
+    "quantity": "60",
+    "price": "48.20",
+    "amount": "-2896.95",
+    "currency": "USD",
+    "fee": "4.95",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 2,
+    "ref": "transaction:2",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-01-07",
+    "date_raw": "2026-01-07T14:02:11-05:00",
+    "timestamp_utc": "2026-01-07T14:02:11Z",
+    "type": "buy",
+    "symbol": "BTC",
+    "description": "Market order",
+    "quantity": "0.05",
+    "price": "94250.00",
+    "amount": "-4783.19",
+    "currency": "USD",
+    "fee": "70.69",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 48,
+    "ref": "transaction:48",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-12",
+    "date_raw": "01/12/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "ORNX",
+    "description": "Orinex Pharmaceuticals Inc",
+    "quantity": "25",
+    "price": "131.10",
+    "amount": "-3282.45",
+    "currency": "USD",
+    "fee": "4.95",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 3,
+    "ref": "transaction:3",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-01-20",
+    "date_raw": "2026-01-20T09:45:30-05:00",
+    "timestamp_utc": "2026-01-20T09:45:30Z",
+    "type": "buy",
+    "symbol": "ETH",
+    "description": "Market order",
+    "quantity": "1.2",
+    "price": "3310.00",
+    "amount": "-4031.58",
+    "currency": "USD",
+    "fee": "59.58",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 49,
+    "ref": "transaction:49",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-20",
+    "date_raw": "Jan 20, 2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "UST27",
+    "description": "US Treasury Note 4.125% 08/31/2027 [3]",
+    "quantity": "5",
+    "price": "998.50",
+    "amount": "-4992.50",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 50,
+    "ref": "transaction:50",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-01-30",
+    "date_raw": "01/30/2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Sweep interest [1]",
+    "quantity": null,
+    "price": null,
+    "amount": "3.12",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 61,
+    "ref": "transaction:61",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-02-03",
+    "date_raw": "2026-02-03 09:12:44",
+    "timestamp_utc": "2026-02-02T20:12:44Z",
+    "type": "deposit",
+    "symbol": null,
+    "description": "Deposit USD (T-100231)",
+    "quantity": null,
+    "price": null,
+    "amount": "6000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 62,
+    "ref": "transaction:62",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-02-03",
+    "date_raw": "2026-02-03 09:30:02",
+    "timestamp_utc": "2026-02-02T20:30:02Z",
+    "type": "buy",
+    "symbol": "TDC",
+    "description": "Buy TDC (T-100245)",
+    "quantity": "500",
+    "price": "0.8500",
+    "amount": "-425.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 4,
+    "ref": "transaction:4",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-02-03",
+    "date_raw": "2026-02-02T21:30:00-05:00",
+    "timestamp_utc": "2026-02-02T21:30:00Z",
+    "type": "buy",
+    "symbol": "SOL",
+    "description": "Limit order, filled after hours",
+    "quantity": "10",
+    "price": "192.40",
+    "amount": "-1952.86",
+    "currency": "USD",
+    "fee": "28.86",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 51,
+    "ref": "transaction:51",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-02-03",
+    "date_raw": "02/03/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "SLTE",
+    "description": "Solterra Energy Inc",
+    "quantity": "100",
+    "price": "22.75",
+    "amount": "-2279.95",
+    "currency": "USD",
+    "fee": "4.95",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 63,
+    "ref": "transaction:63",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-02-11",
+    "date_raw": "2026-02-11 15:47:19",
+    "timestamp_utc": "2026-02-11T02:47:19Z",
+    "type": "buy",
+    "symbol": "BTC",
+    "description": "Buy BTC (T-100288)",
+    "quantity": "0.03",
+    "price": "91800.00",
+    "amount": "-2754.00",
+    "currency": "USD",
+    "fee": "2.10",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 52,
+    "ref": "transaction:52",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-02-13",
+    "date_raw": "02/13/2026",
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "MPLW",
+    "description": "Cash dividend $0.38/sh",
+    "quantity": null,
+    "price": null,
+    "amount": "22.80",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 5,
+    "ref": "transaction:5",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-02-14",
+    "date_raw": "2026-02-14T11:00:00-05:00",
+    "timestamp_utc": "2026-02-14T11:00:00Z",
+    "type": "withdrawal",
+    "symbol": "ETH",
+    "description": "To external wallet 0x7a3f...91c2",
+    "quantity": "-0.9",
+    "price": null,
+    "amount": "0.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 53,
+    "ref": "transaction:53",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-02-18",
+    "date_raw": "02/18/2026",
+    "timestamp_utc": null,
+    "type": "sell",
+    "symbol": "ORNX",
+    "description": "Orinex Pharmaceuticals Inc",
+    "quantity": "-10",
+    "price": "140.60",
+    "amount": "1401.05",
+    "currency": "USD",
+    "fee": "4.95",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 54,
+    "ref": "transaction:54",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-02-27",
+    "date_raw": "Feb 27, 2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Sweep interest [1]",
+    "quantity": null,
+    "price": null,
+    "amount": "2.87",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 64,
+    "ref": "transaction:64",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-03-01",
+    "date_raw": "2026-03-02 07:05:00",
+    "timestamp_utc": "2026-03-01T18:05:00Z",
+    "type": "buy",
+    "symbol": "ETH",
+    "description": "Buy ETH (T-100301)",
+    "quantity": "0.5",
+    "price": "3105.00",
+    "amount": "-1552.50",
+    "currency": "USD",
+    "fee": "1.15",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 65,
+    "ref": "transaction:65",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-03-01",
+    "date_raw": "2026-03-02 07:05:00",
+    "timestamp_utc": "2026-03-01T18:05:00Z",
+    "type": "buy",
+    "symbol": "ETH",
+    "description": "Buy ETH (T-100301)",
+    "quantity": "0.5",
+    "price": "3105.00",
+    "amount": "-1552.50",
+    "currency": "USD",
+    "fee": "1.15",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "issue_ids": [
+     3
+    ]
+   },
+   {
+    "id": 55,
+    "ref": "transaction:55",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-02",
+    "date_raw": "03/02/2026",
+    "timestamp_utc": null,
+    "type": "fee",
+    "symbol": null,
+    "description": "Account maintenance fee [2]",
+    "quantity": null,
+    "price": null,
+    "amount": "-15.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 6,
+    "ref": "transaction:6",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-03-03",
+    "date_raw": "2026-03-03T16:20:45-05:00",
+    "timestamp_utc": "2026-03-03T16:20:45Z",
+    "type": "sell",
+    "symbol": "BTC",
+    "description": "Market order",
+    "quantity": "-0.02",
+    "price": "88100.00",
+    "amount": "1735.57",
+    "currency": "USD",
+    "fee": "26.43",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 7,
+    "ref": "transaction:7",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-03-09",
+    "date_raw": "2026-03-09T10:05:00-04:00",
+    "timestamp_utc": "2026-03-09T10:05:00Z",
+    "type": "buy",
+    "symbol": "SOL",
+    "description": "Market order",
+    "quantity": "5",
+    "price": "176.80",
+    "amount": "-897.26",
+    "currency": "USD",
+    "fee": "13.26",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
     "id": 56,
-    "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 3,
-    "symbol": "MSFT",
-    "security_name": "Microsoft Corp.",
-    "asset_class": "equity",
-    "quantity": "10",
-    "price": "430.05",
-    "market_value": "4300.50",
+    "ref": "transaction:56",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-09",
+    "date_raw": "03/09/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "BWTM",
+    "description": "Bridgeway Total Market ETF",
+    "quantity": "15",
+    "price": "108.90",
+    "amount": "-1633.50",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 5,
     "extraction_method": "rule",
-    "provenance_id": 82,
     "issue_ids": []
    },
    {
     "id": 57,
-    "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 1,
-    "symbol": "VTI",
-    "security_name": "Vanguard Total Stock Market ETF",
-    "asset_class": "equity",
-    "quantity": "40",
-    "price": "298.60",
-    "market_value": "11944.00",
+    "ref": "transaction:57",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-16",
+    "date_raw": "03/16/2026",
+    "timestamp_utc": null,
+    "type": "transfer_out",
+    "symbol": null,
+    "description": "Transfer to Cascade Brokerage CB-5520-117",
+    "quantity": null,
+    "price": null,
+    "amount": "-5000.00",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": "CB-5520-117",
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 6,
     "extraction_method": "rule",
-    "provenance_id": 83,
+    "issue_ids": []
+   },
+   {
+    "id": 12,
+    "ref": "transaction:12",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-03-17",
+    "date_raw": "2026-03-17",
+    "timestamp_utc": null,
+    "type": "transfer_in",
+    "symbol": null,
+    "description": "Transfer from Northbridge NB-4471-2093",
+    "quantity": null,
+    "price": null,
+    "amount": "5000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": "NB-4471-2093",
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 13,
+    "ref": "transaction:13",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-03-18",
+    "date_raw": "2026-03-18",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "KGSL",
+    "description": "KINGSLEY STEEL LTD (KGSL)",
+    "quantity": "50",
+    "price": "31.40",
+    "amount": "-1571.00",
+    "currency": "USD",
+    "fee": "1.00",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 10,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
     "id": 58,
-    "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 5,
-    "symbol": "VXUS",
-    "security_name": "Vanguard Total International Stock ETF",
-    "asset_class": "international_equity",
-    "quantity": "50",
-    "price": "66.20",
-    "market_value": "3310.00",
+    "ref": "transaction:58",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-20",
+    "date_raw": "03/20/2026",
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "BWTM",
+    "description": "Cash dividend $0.41/sh",
+    "quantity": null,
+    "price": null,
+    "amount": "22.55",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 7,
     "extraction_method": "rule",
-    "provenance_id": 84,
+    "issue_ids": []
+   },
+   {
+    "id": 8,
+    "ref": "transaction:8",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-03-22",
+    "date_raw": "2026-03-21T22:40:10-04:00",
+    "timestamp_utc": "2026-03-21T22:40:10Z",
+    "type": "sell",
+    "symbol": "SOL",
+    "description": "Limit order",
+    "quantity": "-8",
+    "price": "181.25",
+    "amount": "1428.25",
+    "currency": "USD",
+    "fee": "21.75",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 14,
+    "ref": "transaction:14",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-03-24",
+    "date_raw": "03/24/2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "ORNX",
+    "description": "ORINEX PHARMACEUTICALS (ORNX)",
+    "quantity": "10",
+    "price": "135.20",
+    "amount": "-1353.00",
+    "currency": "USD",
+    "fee": "1.00",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 11,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
     "id": 59,
-    "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": null,
-    "symbol": "XQZT",
-    "security_name": "QUANTUM FREIGHT TR UNIT",
-    "asset_class": "unknown",
-    "quantity": "12",
-    "price": null,
-    "market_value": null,
+    "ref": "transaction:59",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-27",
+    "date_raw": "03/27/2026",
+    "timestamp_utc": null,
+    "type": "sell",
+    "symbol": "SLTE",
+    "description": "Solterra Energy Inc",
+    "quantity": "-40",
+    "price": "24.10",
+    "amount": "959.05",
     "currency": "USD",
+    "fee": "4.95",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 8,
     "extraction_method": "rule",
-    "provenance_id": 85,
+    "issue_ids": []
+   },
+   {
+    "id": 60,
+    "ref": "transaction:60",
+    "account_id": 5,
+    "institution": "Northbridge Securities LLC",
+    "account_number": "NB-4471-2093",
+    "date": "2026-03-31",
+    "date_raw": "Mar 31, 2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Sweep interest [1]",
+    "quantity": null,
+    "price": null,
+    "amount": "2.41",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 15,
+    "ref": "transaction:15",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-04-01",
+    "date_raw": "2026-04-01",
+    "timestamp_utc": null,
+    "type": "deposit",
+    "symbol": null,
+    "description": "Electronic funds transfer",
+    "quantity": null,
+    "price": null,
+    "amount": "2000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 16,
+    "ref": "transaction:16",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-04-02",
+    "date_raw": "2026-04-02",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "BWTM",
+    "description": "BRIDGEWAY TOTAL MKT ETF (BWTM)",
+    "quantity": "12",
+    "price": "109.75",
+    "amount": "-1317.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 25,
+    "ref": "transaction:25",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-04-02",
+    "date_raw": "02-Apr-2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "ORNX",
+    "description": "Orinex Pharmaceuticals Inc (ORNX)",
+    "quantity": "8",
+    "price": "133.75",
+    "amount": "-1076.50",
+    "currency": "USD",
+    "fee": "6.50",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 9,
+    "ref": "transaction:9",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-04-06",
+    "date_raw": "2026-04-06T08:30:00-04:00",
+    "timestamp_utc": "2026-04-06T08:30:00Z",
+    "type": "reward",
+    "symbol": "SOL",
+    "description": "Staking reward, epoch 412",
+    "quantity": "0.0412",
+    "price": null,
+    "amount": "0.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 66,
+    "ref": "transaction:66",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-04-08",
+    "date_raw": "2026-04-08 12:00:00",
+    "timestamp_utc": "2026-04-08T00:00:00Z",
+    "type": "reward",
+    "symbol": "FLRB",
+    "description": "Airdrop FLRB (T-100355)",
+    "quantity": "250",
+    "price": null,
+    "amount": "0.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
     "issue_ids": [
      6
     ]
    },
    {
-    "id": 60,
+    "id": 26,
+    "ref": "transaction:26",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-04-10",
+    "date_raw": "2026-04-10",
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "SLTE",
+    "description": "Solterra Energy Inc (SLTE) $0.12/sh",
+    "quantity": null,
+    "price": null,
+    "amount": "18.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 18,
+    "ref": "transaction:18",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-04-14",
+    "date_raw": "14 Apr 2026",
+    "timestamp_utc": null,
+    "type": "sell",
+    "symbol": "KGSL",
+    "description": "KINGSLEY STEEL LTD (KGSL)",
+    "quantity": "-20",
+    "price": "33.05",
+    "amount": "660.00",
+    "currency": "USD",
+    "fee": "1.00",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 15,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 10,
+    "ref": "transaction:10",
     "account_id": 1,
-    "account_name": "Individual Brokerage",
-    "as_of": "2026-06-30",
-    "security_id": 8,
-    "symbol": "USD",
-    "security_name": "Cash (USD)",
-    "asset_class": "cash",
-    "quantity": "4320.01",
-    "price": "1",
-    "market_value": "4320.01",
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-04-15",
+    "date_raw": "2026-04-15T13:12:00-04:00",
+    "timestamp_utc": "2026-04-15T13:12:00Z",
+    "type": "withdrawal",
+    "symbol": null,
+    "description": "ACH to bank",
+    "quantity": null,
+    "price": null,
+    "amount": "-2000.00",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 11,
     "extraction_method": "rule",
-    "provenance_id": 86,
     "issue_ids": []
    },
    {
-    "id": 61,
-    "account_id": 2,
-    "account_name": "Roth IRA",
-    "as_of": "2026-06-30",
-    "security_id": 4,
-    "symbol": "BND",
-    "security_name": "Vanguard Total Bond Market ETF",
-    "asset_class": "bond",
-    "quantity": "30",
-    "price": "72.85",
-    "market_value": "2185.50",
-    "currency": "USD",
-    "extraction_method": "rule",
-    "provenance_id": 87,
-    "issue_ids": []
-   },
-   {
-    "id": 62,
-    "account_id": 2,
-    "account_name": "Roth IRA",
-    "as_of": "2026-06-30",
-    "security_id": 1,
-    "symbol": "VTI",
-    "security_name": "Vanguard Total Stock Market ETF",
-    "asset_class": "equity",
-    "quantity": "15",
-    "price": "298.60",
-    "market_value": "4479.00",
-    "currency": "USD",
-    "extraction_method": "rule",
-    "provenance_id": 88,
-    "issue_ids": []
-   },
-   {
-    "id": 63,
-    "account_id": 2,
-    "account_name": "Roth IRA",
-    "as_of": "2026-06-30",
-    "security_id": 5,
-    "symbol": "VXUS",
-    "security_name": "Vanguard Total International Stock ETF",
-    "asset_class": "international_equity",
-    "quantity": "20",
-    "price": "66.20",
-    "market_value": "1324.00",
-    "currency": "USD",
-    "extraction_method": "llm",
-    "provenance_id": 89,
-    "issue_ids": []
-   },
-   {
-    "id": 64,
-    "account_id": 2,
-    "account_name": "Roth IRA",
-    "as_of": "2026-06-30",
-    "security_id": 8,
-    "symbol": "USD",
-    "security_name": "Cash (USD)",
-    "asset_class": "cash",
-    "quantity": "586.32",
-    "price": "1",
-    "market_value": "586.32",
-    "currency": "USD",
-    "extraction_method": "rule",
-    "provenance_id": 90,
-    "issue_ids": []
-   },
-   {
-    "id": 65,
+    "id": 27,
+    "ref": "transaction:27",
     "account_id": 3,
-    "account_name": "Coinpeak Spot",
-    "as_of": "2026-06-30",
-    "security_id": 6,
-    "symbol": "BTC",
-    "security_name": "Bitcoin",
-    "asset_class": "crypto",
-    "quantity": "0.04",
-    "price": "101700.00",
-    "market_value": "4068.00",
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-04-17",
+    "date_raw": "17-Apr-2026",
+    "timestamp_utc": null,
+    "type": "sell",
+    "symbol": "BWTM",
+    "description": "Bridgeway Total Market ETF (BWTM)",
+    "quantity": "-10",
+    "price": "112.80",
+    "amount": "1128.00",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 6,
     "extraction_method": "rule",
-    "provenance_id": 91,
     "issue_ids": []
    },
    {
-    "id": 66,
-    "account_id": 3,
-    "account_name": "Coinpeak Spot",
-    "as_of": "2026-06-30",
-    "security_id": 7,
+    "id": 11,
+    "ref": "transaction:11",
+    "account_id": 1,
+    "institution": "Bluefin Markets",
+    "account_number": "BFN-77219",
+    "date": "2026-04-28",
+    "date_raw": "2026-04-28T19:55:00-04:00",
+    "timestamp_utc": "2026-04-28T19:55:00Z",
+    "type": "withdrawal",
     "symbol": "ETH",
-    "security_name": "Ether",
-    "asset_class": "crypto",
-    "quantity": "-0.05",
-    "price": "2705.00",
-    "market_value": "-135.25",
+    "description": "To external wallet 0x7a3f...91c2",
+    "quantity": "-0.5",
+    "price": null,
+    "amount": "0.00",
     "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 12,
     "extraction_method": "rule",
-    "provenance_id": 92,
     "issue_ids": [
      7
     ]
+   },
+   {
+    "id": 28,
+    "ref": "transaction:28",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-04-30",
+    "date_raw": "2026-04-30",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Money market interest",
+    "quantity": null,
+    "price": null,
+    "amount": "1.15",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 20,
+    "ref": "transaction:20",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-05-04",
+    "date_raw": "2026-05-04",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "MPLW",
+    "description": "MAPLEWOOD FOODS CORP (MPLW)",
+    "quantity": "20",
+    "price": "51.15",
+    "amount": "-1024.00",
+    "currency": "USD",
+    "fee": "1.00",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 29,
+    "ref": "transaction:29",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-05-05",
+    "date_raw": "05-May-2026",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "MPLW",
+    "description": "Maplewood Foods Corp (MPLW)",
+    "quantity": "25",
+    "price": "50.40",
+    "amount": "-1266.50",
+    "currency": "USD",
+    "fee": "6.50",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 21,
+    "ref": "transaction:21",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-05-15",
+    "date_raw": "2026-05-15",
+    "timestamp_utc": null,
+    "type": "fee",
+    "symbol": null,
+    "description": "OUTGOING WIRE FEE",
+    "quantity": null,
+    "price": null,
+    "amount": "-25.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 22,
+    "ref": "transaction:22",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-05-15",
+    "date_raw": "2026-05-15",
+    "timestamp_utc": null,
+    "type": "withdrawal",
+    "symbol": null,
+    "description": "OUTGOING WIRE",
+    "quantity": null,
+    "price": null,
+    "amount": "-500.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "issue_ids": []
    },
    {
     "id": 67,
-    "account_id": 3,
-    "account_name": "Coinpeak Spot",
-    "as_of": "2026-06-30",
-    "security_id": 8,
-    "symbol": "USD",
-    "security_name": "Cash (USD)",
-    "asset_class": "cash",
-    "quantity": "3233.34",
-    "price": "1",
-    "market_value": "3233.34",
+    "ref": "transaction:67",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-05-19",
+    "date_raw": "2026-05-19 18:22:31",
+    "timestamp_utc": "2026-05-19T06:22:31Z",
+    "type": "sell",
+    "symbol": "BTC",
+    "description": "Sell BTC (T-100392)",
+    "quantity": "-0.01",
+    "price": "103400.00",
+    "amount": "1034.00",
     "currency": "USD",
+    "fee": "0.78",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 8,
     "extraction_method": "rule",
-    "provenance_id": 93,
-    "issue_ids": []
-   }
-  ],
-  "total_value": "46703.92",
-  "is_complete": false,
-  "missing_value_count": 1,
-  "currency": "USD"
- },
- "value_over_time": {
-  "currency": "USD",
-  "points": [
-   {
-    "date": "2026-01-31",
-    "value": "42502.58",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "30309.70"
-     },
-     {
-      "account_id": 2,
-      "value": "7090.00"
-     },
-     {
-      "account_id": 3,
-      "value": "5102.88"
-     }
-    ],
-    "is_complete": true,
-    "missing_account_ids": [],
-    "missing_value_count": 0,
-    "has_llm_values": false,
     "issue_ids": []
    },
    {
-    "date": "2026-02-28",
-    "value": "37662.35",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "30506.35"
-     },
-     {
-      "account_id": 2,
-      "value": "7156.00"
-     }
-    ],
-    "is_complete": false,
-    "missing_account_ids": [
-     3
-    ],
-    "missing_value_count": 0,
-    "has_llm_values": false,
+    "id": 30,
+    "ref": "transaction:30",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-05-20",
+    "date_raw": "2026-05-20",
+    "timestamp_utc": null,
+    "type": "buy",
+    "symbol": "VTRB",
+    "description": "Vantor Robotics Inc (VTRB) [b]",
+    "quantity": "30",
+    "price": "51.10",
+    "amount": "-1539.50",
+    "currency": "USD",
+    "fee": "6.50",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
-    "date": "2026-03-31",
-    "value": "43099.65",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "29881.51"
-     },
-     {
-      "account_id": 2,
-      "value": "6996.97"
-     },
-     {
-      "account_id": 3,
-      "value": "6221.17"
-     }
-    ],
-    "is_complete": true,
-    "missing_account_ids": [],
-    "missing_value_count": 0,
-    "has_llm_values": false,
+    "id": 23,
+    "ref": "transaction:23",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-05-22",
+    "date_raw": "05/22/2026",
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "BWTM",
+    "description": "BRIDGEWAY TOTAL MKT ETF DIV (BWTM)",
+    "quantity": null,
+    "price": null,
+    "amount": "4.80",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
-    "date": "2026-04-30",
-    "value": "42548.71",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "29189.51"
-     },
-     {
-      "account_id": 2,
-      "value": "6930.22"
-     },
-     {
-      "account_id": 3,
-      "value": "6428.98"
-     }
-    ],
-    "is_complete": true,
-    "missing_account_ids": [],
-    "missing_value_count": 0,
-    "has_llm_values": false,
+    "id": 24,
+    "ref": "transaction:24",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": "2026-05-29",
+    "date_raw": "2026-05-29",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "CREDIT INTEREST",
+    "quantity": null,
+    "price": null,
+    "amount": "1.97",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
     "issue_ids": []
    },
    {
-    "date": "2026-05-31",
-    "value": "45576.36",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "30328.31"
-     },
-     {
-      "account_id": 2,
-      "value": "8427.07"
-     },
-     {
-      "account_id": 3,
-      "value": "6820.98"
-     }
-    ],
-    "is_complete": true,
-    "missing_account_ids": [],
-    "missing_value_count": 0,
-    "has_llm_values": true,
+    "id": 31,
+    "ref": "transaction:31",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-05-29",
+    "date_raw": "29-May-2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Money market interest",
+    "quantity": null,
+    "price": null,
+    "amount": "0.98",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 37,
+    "ref": "transaction:37",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-06-01",
+    "date_raw": "2026-06-01T12:00:00Z",
+    "timestamp_utc": "2026-06-01T08:00:00Z",
+    "type": "deposit",
+    "symbol": null,
+    "description": "Wire in",
+    "quantity": null,
+    "price": null,
+    "amount": "8000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 38,
+    "ref": "transaction:38",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-06-01",
+    "date_raw": "2026-06-01T12:30:15Z",
+    "timestamp_utc": "2026-06-01T08:30:15Z",
+    "type": "buy",
+    "symbol": "BTC",
+    "description": "buy BTC (KX-9002)",
+    "quantity": "0.04",
+    "price": "104500.00",
+    "amount": "-4196.72",
+    "currency": "USD",
+    "fee": "16.72",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 68,
+    "ref": "transaction:68",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-06-02",
+    "date_raw": "2026-06-02 10:10:10",
+    "timestamp_utc": "2026-06-01T22:10:10Z",
+    "type": "buy",
+    "symbol": "SOL",
+    "description": "Buy SOL (T-100410)",
+    "quantity": "4",
+    "price": "161.25",
+    "amount": "-645.00",
+    "currency": "USD",
+    "fee": "0.49",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 32,
+    "ref": "transaction:32",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-06-05",
+    "date_raw": "2026-06-05",
+    "timestamp_utc": null,
+    "type": "deposit",
+    "symbol": null,
+    "description": "Check deposit",
+    "quantity": null,
+    "price": null,
+    "amount": "1500.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 33,
+    "ref": "transaction:33",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-06-12",
+    "date_raw": "12-Jun-2026",
+    "timestamp_utc": null,
+    "type": "sell",
+    "symbol": "SLTE",
+    "description": "Solterra Energy Inc (SLTE)",
+    "quantity": "-50",
+    "price": "25.30",
+    "amount": "1258.50",
+    "currency": "USD",
+    "fee": "6.50",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 39,
+    "ref": "transaction:39",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-06-15",
+    "date_raw": "2026-06-15T03:14:59Z",
+    "timestamp_utc": "2026-06-14T23:14:59Z",
+    "type": "buy",
+    "symbol": "ETH",
+    "description": "buy ETH (KX-9003)",
+    "quantity": "0.75",
+    "price": "3550.00",
+    "amount": "-2673.15",
+    "currency": "USD",
+    "fee": "10.65",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 34,
+    "ref": "transaction:34",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-06-19",
+    "date_raw": "2026-06-19",
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "BWTM",
+    "description": "Bridgeway Total Market ETF (BWTM) $0.42/sh",
+    "quantity": null,
+    "price": null,
+    "amount": "8.40",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 35,
+    "ref": "transaction:35",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-06-24",
+    "date_raw": "2026-06-24",
+    "timestamp_utc": null,
+    "type": "fee",
+    "symbol": null,
+    "description": "Quarterly advisory fee [a]",
+    "quantity": null,
+    "price": null,
+    "amount": "-37.50",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 36,
+    "ref": "transaction:36",
+    "account_id": 3,
+    "institution": "Harbor Point Investments",
+    "account_number": "HP-88-310572",
+    "date": "2026-06-30",
+    "date_raw": "30-Jun-2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "Money market interest",
+    "quantity": null,
+    "price": null,
+    "amount": "1.02",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 40,
+    "ref": "transaction:40",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-07-02",
+    "date_raw": "2026-07-02T18:45:00Z",
+    "timestamp_utc": "2026-07-02T14:45:00Z",
+    "type": "buy",
+    "symbol": "SOL",
+    "description": "EUR order book",
+    "quantity": "6",
+    "price": "158.40",
+    "amount": "-954.20",
+    "currency": "EUR",
+    "fee": "3.80",
+    "fee_currency": "EUR",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
     "issue_ids": [
-     5
+     8
     ]
    },
    {
-    "date": "2026-06-30",
-    "value": "46703.92",
-    "accounts": [
-     {
-      "account_id": 1,
-      "value": "30963.01"
-     },
-     {
-      "account_id": 2,
-      "value": "8574.82"
-     },
-     {
-      "account_id": 3,
-      "value": "7166.09"
-     }
-    ],
-    "is_complete": false,
-    "missing_account_ids": [],
-    "missing_value_count": 1,
-    "has_llm_values": true,
+    "id": 69,
+    "ref": "transaction:69",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-07-14",
+    "date_raw": "2026-07-14 20:45:00",
+    "timestamp_utc": "2026-07-14T08:45:00Z",
+    "type": "sell",
+    "symbol": "ETH",
+    "description": "Sell ETH (T-100457)",
+    "quantity": "-0.2",
+    "price": "3420.00",
+    "amount": "684.00",
+    "currency": "USD",
+    "fee": "0.52",
+    "fee_currency": "TDC",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 41,
+    "ref": "transaction:41",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-07-20",
+    "date_raw": "2026-07-20T09:00:00Z",
+    "timestamp_utc": "2026-07-20T05:00:00Z",
+    "type": "sell",
+    "symbol": "BTC",
+    "description": "sell BTC (KX-9005)",
+    "quantity": "-0.015",
+    "price": "112300.00",
+    "amount": "1677.76",
+    "currency": "USD",
+    "fee": "6.74",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 70,
+    "ref": "transaction:70",
+    "account_id": 6,
+    "institution": "Tidewater Coin Pte (fictional)",
+    "account_number": "TDW-6620",
+    "date": "2026-07-30",
+    "date_raw": "2026-07-30 08:00:00",
+    "timestamp_utc": "2026-07-29T20:00:00Z",
+    "type": "withdrawal",
+    "symbol": null,
+    "description": "Withdrawal USD (T-100470)",
+    "quantity": null,
+    "price": null,
+    "amount": "-1500.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 42,
+    "ref": "transaction:42",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-08-03",
+    "date_raw": "2026-08-03T14:20:00Z",
+    "timestamp_utc": "2026-08-03T10:20:00Z",
+    "type": "withdrawal",
+    "symbol": "ETH",
+    "description": "To self-custody",
+    "quantity": "-0.25",
+    "price": null,
+    "amount": "0.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 43,
+    "ref": "transaction:43",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-08-18",
+    "date_raw": "2026-08-18T22:10:05Z",
+    "timestamp_utc": "2026-08-18T18:10:05Z",
+    "type": "sell",
+    "symbol": "SOL",
+    "description": "sell SOL (KX-9007)",
+    "quantity": "-2",
+    "price": "171.20",
+    "amount": "341.03",
+    "currency": "USD",
+    "fee": "1.37",
+    "fee_currency": "USD",
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 44,
+    "ref": "transaction:44",
+    "account_id": 4,
+    "institution": "Kestrel Exchange",
+    "account_number": "KES-30418",
+    "date": "2026-08-31",
+    "date_raw": "2026-08-31T23:59:59Z",
+    "timestamp_utc": "2026-08-31T19:59:59Z",
+    "type": "withdrawal",
+    "symbol": null,
+    "description": "Wire out",
+    "quantity": null,
+    "price": null,
+    "amount": "-1000.00",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "issue_ids": []
+   },
+   {
+    "id": 17,
+    "ref": "transaction:17",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": null,
+    "date_raw": null,
+    "timestamp_utc": null,
+    "type": "dividend",
+    "symbol": "KGSL",
+    "description": "KINGSLEY STEEL LTD DIV * (KGSL)",
+    "quantity": null,
+    "price": null,
+    "amount": "12.50",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 14,
+    "extraction_method": "rule",
     "issue_ids": [
-     6,
-     7
+     4
+    ]
+   },
+   {
+    "id": 19,
+    "ref": "transaction:19",
+    "account_id": 2,
+    "institution": "Cascade Brokerage Services",
+    "account_number": "CB-5520-117",
+    "date": null,
+    "date_raw": "04/31/2026",
+    "timestamp_utc": null,
+    "type": "interest",
+    "symbol": null,
+    "description": "CREDIT INTEREST",
+    "quantity": null,
+    "price": null,
+    "amount": "1.84",
+    "currency": "USD",
+    "fee": null,
+    "fee_currency": null,
+    "counterparty_account_id": null,
+    "split_ratio": null,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "issue_ids": [
+     5
     ]
    }
   ]
  },
- "exposure": {
-  "asset_class": {
-   "as_of": "2026-06-30",
-   "by": "asset_class",
-   "currency": "USD",
-   "total": "46703.92",
-   "items": [
-    {
-     "key": "equity",
-     "label": "US equity",
-     "value": "25626.50",
-     "weight": "0.5487",
-     "holding_ids": [
-      54,
-      56,
-      57,
-      62
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "cash",
-     "label": "Cash",
-     "value": "8139.67",
-     "weight": "0.1743",
-     "holding_ids": [
-      60,
-      64,
-      67
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "international_equity",
-     "label": "International equity",
-     "value": "4634.00",
-     "weight": "0.0992",
-     "holding_ids": [
-      58,
-      63
-     ],
-     "has_llm_values": true,
-     "issue_ids": []
-    },
-    {
-     "key": "bond",
-     "label": "Bonds",
-     "value": "4371.00",
-     "weight": "0.0936",
-     "holding_ids": [
-      55,
-      61
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "crypto",
-     "label": "Crypto",
-     "value": "3932.75",
-     "weight": "0.0842",
-     "holding_ids": [
-      65,
-      66
-     ],
-     "has_llm_values": false,
-     "issue_ids": [
-      7
-     ]
-    }
-   ],
-   "excluded": [
-    {
-     "holding_id": 59,
-     "symbol": "XQZT",
-     "reason": "No market value on the statement (unknown price)"
-    }
-   ]
-  },
-  "security": {
-   "as_of": "2026-06-30",
-   "by": "security",
-   "currency": "USD",
-   "total": "46703.92",
-   "items": [
-    {
-     "key": "VTI",
-     "label": "Vanguard Total Stock Market ETF",
-     "value": "16423.00",
-     "weight": "0.3516",
-     "holding_ids": [
-      57,
-      62
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "USD",
-     "label": "Cash (USD)",
-     "value": "8139.67",
-     "weight": "0.1743",
-     "holding_ids": [
-      60,
-      64,
-      67
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "AAPL",
-     "label": "Apple Inc.",
-     "value": "4903.00",
-     "weight": "0.1050",
-     "holding_ids": [
-      54
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "VXUS",
-     "label": "Vanguard Total International Stock ETF",
-     "value": "4634.00",
-     "weight": "0.0992",
-     "holding_ids": [
-      58,
-      63
-     ],
-     "has_llm_values": true,
-     "issue_ids": []
-    },
-    {
-     "key": "BND",
-     "label": "Vanguard Total Bond Market ETF",
-     "value": "4371.00",
-     "weight": "0.0936",
-     "holding_ids": [
-      55,
-      61
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "MSFT",
-     "label": "Microsoft Corp.",
-     "value": "4300.50",
-     "weight": "0.0921",
-     "holding_ids": [
-      56
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "BTC",
-     "label": "Bitcoin",
-     "value": "4068.00",
-     "weight": "0.0871",
-     "holding_ids": [
-      65
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "ETH",
-     "label": "Ether",
-     "value": "-135.25",
-     "weight": "-0.0029",
-     "holding_ids": [
-      66
-     ],
-     "has_llm_values": false,
-     "issue_ids": [
-      7
-     ]
-    }
-   ],
-   "excluded": [
-    {
-     "holding_id": 59,
-     "symbol": "XQZT",
-     "reason": "No market value on the statement (unknown price)"
-    }
-   ]
-  },
-  "account": {
-   "as_of": "2026-06-30",
-   "by": "account",
-   "currency": "USD",
-   "total": "46703.92",
-   "items": [
-    {
-     "key": "1",
-     "label": "Individual Brokerage",
-     "value": "30963.01",
-     "weight": "0.6630",
-     "holding_ids": [
-      54,
-      55,
-      56,
-      57,
-      58,
-      60
-     ],
-     "has_llm_values": false,
-     "issue_ids": []
-    },
-    {
-     "key": "2",
-     "label": "Roth IRA",
-     "value": "8574.82",
-     "weight": "0.1836",
-     "holding_ids": [
-      61,
-      62,
-      63,
-      64
-     ],
-     "has_llm_values": true,
-     "issue_ids": []
-    },
-    {
-     "key": "3",
-     "label": "Coinpeak Spot",
-     "value": "7166.09",
-     "weight": "0.1534",
-     "holding_ids": [
-      65,
-      66,
-      67
-     ],
-     "has_llm_values": false,
-     "issue_ids": [
-      7
-     ]
-    }
-   ],
-   "excluded": [
-    {
-     "holding_id": 59,
-     "symbol": "XQZT",
-     "reason": "No market value on the statement (unknown price)"
-    }
-   ]
-  }
- },
- "transactions": [
-  {
-   "id": 14,
-   "account_id": 2,
-   "account_name": "Roth IRA",
-   "date": "2026-01-02",
-   "type": "transfer_in",
-   "security_id": null,
-   "symbol": null,
-   "description": "Rollover contribution received",
-   "quantity": null,
-   "price": null,
-   "amount": "7000.00",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 14,
-   "issue_ids": []
-  },
-  {
-   "id": 15,
-   "account_id": 2,
-   "account_name": "Roth IRA",
-   "date": "2026-01-03",
-   "type": "buy",
-   "security_id": 1,
-   "symbol": "VTI",
-   "description": "Vanguard Total Stock Mkt ETF",
-   "quantity": "15",
-   "price": "283.90",
-   "amount": "-4258.50",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 15,
-   "issue_ids": []
-  },
-  {
-   "id": 16,
-   "account_id": 2,
-   "account_name": "Roth IRA",
-   "date": "2026-01-03",
-   "type": "buy",
-   "security_id": 4,
-   "symbol": "BND",
-   "description": "Vanguard Total Bond Mkt ETF",
-   "quantity": "30",
-   "price": "72.05",
-   "amount": "-2161.50",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 16,
-   "issue_ids": []
-  },
-  {
-   "id": 1,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-01-05",
-   "type": "deposit",
-   "security_id": null,
-   "symbol": null,
-   "description": "ACH DEPOSIT FROM CHK ****1102",
-   "quantity": null,
-   "price": null,
-   "amount": "30000.00",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 1,
-   "issue_ids": []
-  },
-  {
-   "id": 2,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-01-06",
-   "type": "buy",
-   "security_id": 1,
-   "symbol": "VTI",
-   "description": "Bought VANGUARD TOTAL STK MKT ETF",
-   "quantity": "40",
-   "price": "285.12",
-   "amount": "-11404.80",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 2,
-   "issue_ids": []
-  },
-  {
-   "id": 3,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-01-06",
-   "type": "buy",
-   "security_id": 2,
-   "symbol": "AAPL",
-   "description": "Bought APPLE INC",
-   "quantity": "25",
-   "price": "231.40",
-   "amount": "-5785.00",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 3,
-   "issue_ids": []
-  },
-  {
-   "id": 19,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-01-15",
-   "type": "deposit",
-   "security_id": null,
-   "symbol": null,
-   "description": "Bank deposit",
-   "quantity": null,
-   "price": null,
-   "amount": "5000.00",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 19,
-   "issue_ids": []
-  },
-  {
-   "id": 20,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-01-15",
-   "type": "buy",
-   "security_id": 6,
-   "symbol": "BTC",
-   "description": "Market buy BTC-USD",
-   "quantity": "0.05",
-   "price": "96200.00",
-   "amount": "-4819.62",
-   "fee": "9.62",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 20,
-   "issue_ids": []
-  },
-  {
-   "id": 4,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-01-20",
-   "type": "buy",
-   "security_id": 3,
-   "symbol": "MSFT",
-   "description": "Bought MICROSOFT CORP",
-   "quantity": "10",
-   "price": "418.75",
-   "amount": "-4187.50",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 4,
-   "issue_ids": []
-  },
-  {
-   "id": 21,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-02-03",
-   "type": "buy",
-   "security_id": 7,
-   "symbol": "ETH",
-   "description": "Market buy ETH-USD",
-   "quantity": "0.05",
-   "price": "3150.00",
-   "amount": "-157.82",
-   "fee": "0.32",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 21,
-   "issue_ids": []
-  },
-  {
-   "id": 5,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-02-14",
-   "type": "dividend",
-   "security_id": 2,
-   "symbol": "AAPL",
-   "description": "Qualified dividend APPLE INC",
-   "quantity": null,
-   "price": null,
-   "amount": "6.25",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 5,
-   "issue_ids": []
-  },
-  {
-   "id": 6,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-02-27",
-   "type": "buy",
-   "security_id": 4,
-   "symbol": "BND",
-   "description": "Bought VANGUARD TOTAL BOND MKT ETF",
-   "quantity": "30",
-   "price": "72.18",
-   "amount": "-2170.35",
-   "fee": "4.95",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 6,
-   "issue_ids": []
-  },
-  {
-   "id": 7,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-03-10",
-   "type": "sell",
-   "security_id": 2,
-   "symbol": "AAPL",
-   "description": "Sold APPLE INC (SEC fee 0.03)",
-   "quantity": "-5",
-   "price": "244.10",
-   "amount": "1220.47",
-   "fee": "0.03",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 7,
-   "issue_ids": []
-  },
-  {
-   "id": 22,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-03-20",
-   "type": "deposit",
-   "security_id": null,
-   "symbol": null,
-   "description": "Bank deposit",
-   "quantity": null,
-   "price": null,
-   "amount": "2000.00",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 22,
-   "issue_ids": []
-  },
-  {
-   "id": 23,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-03-21",
-   "type": "buy",
-   "security_id": 7,
-   "symbol": "ETH",
-   "description": "Market buy ETH-USD",
-   "quantity": "0.6",
-   "price": "2410.00",
-   "amount": "-1448.89",
-   "fee": "2.89",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 23,
-   "issue_ids": []
-  },
-  {
-   "id": 8,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-03-27",
-   "type": "dividend",
-   "security_id": 1,
-   "symbol": "VTI",
-   "description": "Ordinary dividend VANGUARD TOTAL STK MKT ETF",
-   "quantity": null,
-   "price": null,
-   "amount": "38.44",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "llm",
-   "provenance_id": 8,
-   "issue_ids": []
-  },
-  {
-   "id": 17,
-   "account_id": 2,
-   "account_name": "Roth IRA",
-   "date": "2026-03-31",
-   "type": "dividend",
-   "security_id": 4,
-   "symbol": "BND",
-   "description": "Vanguard Total Bond Mkt ETF",
-   "quantity": null,
-   "price": null,
-   "amount": "18.72",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 17,
-   "issue_ids": []
-  },
-  {
-   "id": 9,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-04-02",
-   "type": "buy",
-   "security_id": 5,
-   "symbol": "VXUS",
-   "description": "Bought VANGUARD TOTAL INTL STK ETF",
-   "quantity": "50",
-   "price": "63.20",
-   "amount": "-3160.00",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 9,
-   "issue_ids": []
-  },
-  {
-   "id": 10,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-04-02",
-   "type": "buy",
-   "security_id": 5,
-   "symbol": "VXUS",
-   "description": "Bought VANGUARD TOTAL INTL STK ETF",
-   "quantity": "50",
-   "price": "63.20",
-   "amount": "-3160.00",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 10,
-   "issue_ids": [
-    1
-   ]
-  },
-  {
-   "id": 24,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-04-18",
-   "type": "sell",
-   "security_id": 6,
-   "symbol": "BTC",
-   "description": "Market sell BTC-USD",
-   "quantity": "-0.01",
-   "price": "84500.00",
-   "amount": "843.31",
-   "fee": "1.69",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 24,
-   "issue_ids": []
-  },
-  {
-   "id": 25,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-05-02",
-   "type": "fee",
-   "security_id": null,
-   "symbol": null,
-   "description": "Network withdrawal fee",
-   "quantity": null,
-   "price": null,
-   "amount": "-1.50",
-   "fee": "1.50",
-   "currency": "EUR",
-   "extraction_method": "rule",
-   "provenance_id": 25,
-   "issue_ids": [
-    4
-   ]
-  },
-  {
-   "id": 18,
-   "account_id": 2,
-   "account_name": "Roth IRA",
-   "date": "2026-05-08",
-   "type": "transfer_in",
-   "security_id": 5,
-   "symbol": "VXUS",
-   "description": "Transfer of assets received in kind",
-   "quantity": "20",
-   "price": null,
-   "amount": "0.00",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "llm",
-   "provenance_id": 18,
-   "issue_ids": []
-  },
-  {
-   "id": 11,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-05-15",
-   "type": "dividend",
-   "security_id": 3,
-   "symbol": "MSFT",
-   "description": "Qualified dividend MICROSOFT CORP",
-   "quantity": null,
-   "price": null,
-   "amount": "8.30",
-   "fee": null,
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 11,
-   "issue_ids": []
-  },
-  {
-   "id": 26,
-   "account_id": 3,
-   "account_name": "Coinpeak Spot",
-   "date": "2026-06-10",
-   "type": "sell",
-   "security_id": 7,
-   "symbol": "ETH",
-   "description": "Market sell ETH-USD",
-   "quantity": "-0.7",
-   "price": "2600.00",
-   "amount": "1816.36",
-   "fee": "3.64",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 26,
-   "issue_ids": []
-  },
-  {
-   "id": 12,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": "2026-06-12",
-   "type": "buy",
-   "security_id": null,
-   "symbol": "XQZT",
-   "description": "Bought QUANTUM FREIGHT TR UNIT",
-   "quantity": "12",
-   "price": "18.40",
-   "amount": "-220.80",
-   "fee": "0.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 12,
-   "issue_ids": [
-    2
-   ]
-  },
-  {
-   "id": 13,
-   "account_id": 1,
-   "account_name": "Individual Brokerage",
-   "date": null,
-   "type": "fee",
-   "security_id": null,
-   "symbol": null,
-   "description": "Account maintenance fee",
-   "quantity": null,
-   "price": null,
-   "amount": "-25.00",
-   "fee": "25.00",
-   "currency": "USD",
-   "extraction_method": "rule",
-   "provenance_id": 13,
-   "issue_ids": [
-    3
-   ]
-  }
- ],
  "issues": [
   {
-   "id": 1,
-   "check": "duplicate",
-   "severity": "warning",
-   "message": "Same date, security, quantity, price and amount as transaction #9; possible double entry on the statement.",
-   "record_kind": "transaction",
-   "record_id": 10,
-   "account_id": 1,
-   "details": {
-    "duplicate_of": "9"
-   }
-  },
-  {
-   "id": 2,
-   "check": "unknown_security",
-   "severity": "warning",
-   "message": "Symbol XQZT is not in the securities master; asset class and price are unknown.",
-   "record_kind": "transaction",
-   "record_id": 12,
-   "account_id": 1,
-   "details": {
-    "symbol": "XQZT"
-   }
-  },
-  {
-   "id": 3,
-   "check": "missing_date",
+   "id": 5,
+   "check": "invalid_date",
    "severity": "error",
-   "message": "Date column is blank ('--/--/--') on the 2026-06 statement; the row is kept without a date.",
-   "record_kind": "transaction",
-   "record_id": 13,
-   "account_id": 1,
+   "message": "Date '04/31/2026' is not a valid calendar date.",
    "details": {
-    "statement_period": "2026-06"
-   }
+    "raw": "04/31/2026"
+   },
+   "account_id": 2,
+   "institution": "Cascade Brokerage Services",
+   "account_number": "CB-5520-117",
+   "ref": "transaction:19",
+   "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+   "page": 2,
+   "line_or_row": 3
   },
   {
    "id": 4,
-   "check": "currency_mismatch",
+   "check": "missing_date",
    "severity": "error",
-   "message": "Row is denominated in EUR but the account currency is USD; it is excluded from USD totals.",
-   "record_kind": "transaction",
-   "record_id": 25,
-   "account_id": 3,
-   "details": {
-    "row_currency": "EUR",
-    "account_currency": "USD"
-   }
-  },
-  {
-   "id": 5,
-   "check": "reconciliation",
-   "severity": "error",
-   "message": "Opening cash + activity = 598.72, but the statement's closing cash is 586.32 (difference -12.40).",
-   "record_kind": "holding",
-   "record_id": 50,
+   "message": "Transaction has no date.",
+   "details": {},
    "account_id": 2,
-   "details": {
-    "period": "2026-05",
-    "expected": "598.72",
-    "reported": "586.32",
-    "difference": "-12.40"
-   }
-  },
-  {
-   "id": 6,
-   "check": "unknown_security",
-   "severity": "warning",
-   "message": "Position XQZT is not in the securities master and has no price; its value is unknown.",
-   "record_kind": "holding",
-   "record_id": 59,
-   "account_id": 1,
-   "details": {
-    "symbol": "XQZT"
-   }
+   "institution": "Cascade Brokerage Services",
+   "account_number": "CB-5520-117",
+   "ref": "transaction:17",
+   "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+   "page": 1,
+   "line_or_row": 14
   },
   {
    "id": 7,
    "check": "negative_holding",
    "severity": "error",
-   "message": "Reported position in ETH is negative (-0.05); sells exceed recorded buys.",
-   "record_kind": "holding",
-   "record_id": 66,
-   "account_id": 3,
+   "message": "Position in ETH goes negative (-0.2).",
    "details": {
-    "symbol": "ETH",
-    "quantity": "-0.05"
-   }
+    "position": "-0.2",
+    "symbol": "ETH"
+   },
+   "account_id": 1,
+   "institution": "Bluefin Markets",
+   "account_number": "BFN-77219",
+   "ref": "transaction:11",
+   "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+   "page": null,
+   "line_or_row": 12
+  },
+  {
+   "id": 2,
+   "check": "reconciliation",
+   "severity": "error",
+   "message": "Closing balance 3453.63 USD does not reconcile: opening 3412.58 + transactions -3.95 = 3408.63 (difference 45.00).",
+   "details": {
+    "computed_closing": "3408.63",
+    "expected_difference": "45.00",
+    "stated_closing": "3453.63"
+   },
+   "account_id": 3,
+   "institution": "Harbor Point Investments",
+   "account_number": "HP-88-310572",
+   "ref": "provenance:34",
+   "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+   "page": 1,
+   "line_or_row": 6
+  },
+  {
+   "id": 8,
+   "check": "currency_mismatch",
+   "severity": "warning",
+   "message": "Row currency EUR differs from account currency USD.",
+   "details": {
+    "base_currency": "USD",
+    "currency": "EUR"
+   },
+   "account_id": 4,
+   "institution": "Kestrel Exchange",
+   "account_number": "KES-30418",
+   "ref": "transaction:40",
+   "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+   "page": null,
+   "line_or_row": 5
+  },
+  {
+   "id": 3,
+   "check": "duplicate",
+   "severity": "warning",
+   "message": "Transaction duplicates an earlier row (fixtures/statements/tidewater_TDW-6620.csv line 5).",
+   "details": {
+    "duplicate_of_transaction_id": "64"
+   },
+   "account_id": 6,
+   "institution": "Tidewater Coin Pte (fictional)",
+   "account_number": "TDW-6620",
+   "ref": "transaction:65",
+   "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+   "page": null,
+   "line_or_row": 6
+  },
+  {
+   "id": 1,
+   "check": "llm_unavailable",
+   "severity": "warning",
+   "message": "Section on page 3 needs LLM extraction (prose section 'corporate_actions') but ANTHROPIC_API_KEY is not set and no cached result exists; its records were not extracted.",
+   "details": {
+    "kind": "transactions",
+    "line_or_row": 6,
+    "model": "claude-sonnet-5-5",
+    "page": 3,
+    "raw_text": "On 15-May-2026 Vantor Robotics Inc (VTRB) completed a three-for-one forward stock split.\nYour position of 40 shares held on the record date was adjusted to 120 shares, and the\n80 additional shares were credited to your account at no cost. No cash was paid or\nreceived, and your cost basis per share was divided by three.",
+    "reason": "prose section 'corporate_actions'",
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf"
+   },
+   "account_id": 3,
+   "institution": "Harbor Point Investments",
+   "account_number": "HP-88-310572",
+   "ref": null,
+   "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+   "page": 3,
+   "line_or_row": 6
+  },
+  {
+   "id": 6,
+   "check": "unknown_security",
+   "severity": "warning",
+   "message": "Symbol FLRB is not in the securities master.",
+   "details": {
+    "symbol": "FLRB"
+   },
+   "account_id": 6,
+   "institution": "Tidewater Coin Pte (fictional)",
+   "account_number": "TDW-6620",
+   "ref": "transaction:66",
+   "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+   "page": null,
+   "line_or_row": 7
   }
  ],
  "provenance": {
-  "transaction/14": {
-   "kind": "transaction",
+  "holding:1": {
+   "ref": "holding:1",
+   "kind": "holding",
+   "id": 1,
+   "provenance": {
+    "id": 28,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "BWTM BRIDGEWAY TOTAL MKT ETF 12 111.05 1,332.60"
+   }
+  },
+  "holding:10": {
+   "ref": "holding:10",
+   "kind": "holding",
+   "id": 10,
+   "provenance": {
+    "id": 52,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 14,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 8 141.05 1,128.40"
+   }
+  },
+  "holding:11": {
+   "ref": "holding:11",
+   "kind": "holding",
+   "id": 11,
+   "provenance": {
+    "id": 53,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 15,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "SLTE Solterra Energy Inc Equity 100 25.10 2,510.00"
+   }
+  },
+  "holding:12": {
+   "ref": "holding:12",
+   "kind": "holding",
+   "id": 12,
+   "provenance": {
+    "id": 54,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 16,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "VTRB Vantor Robotics Inc Equity 150 52.35 7,852.50"
+   }
+  },
+  "holding:13": {
+   "ref": "holding:13",
+   "kind": "holding",
+   "id": 13,
+   "provenance": {
+    "id": 83,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "BWTM Bridgeway Total Market ETF ETF 55 110.42 6,073.10"
+   }
+  },
+  "holding:14": {
+   "ref": "holding:14",
+   "kind": "holding",
+   "id": 14,
+   "provenance": {
+    "id": 84,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 14,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "MPLW Maplewood Foods Corp Equity 60 50.06 3,003.60"
+   }
+  },
+  "holding:15": {
+   "ref": "holding:15",
+   "kind": "holding",
+   "id": 15,
+   "provenance": {
+    "id": 85,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 15,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 15 137.85 2,067.75"
+   }
+  },
+  "holding:16": {
+   "ref": "holding:16",
+   "kind": "holding",
+   "id": 16,
+   "provenance": {
+    "id": 86,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 16,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "SLTE Solterra Energy Inc Equity 60 23.90 1,434.00"
+   }
+  },
+  "holding:17": {
+   "ref": "holding:17",
+   "kind": "holding",
+   "id": 17,
+   "provenance": {
+    "id": 87,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 17,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "UST27 US Treasury Note 4.125% 08/31/2027 Bond 5 997.25 4,986.25"
+   }
+  },
+  "holding:2": {
+   "ref": "holding:2",
+   "kind": "holding",
+   "id": 2,
+   "provenance": {
+    "id": 29,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KGSL KINGSLEY STEEL LTD 30 32.70 981.00"
+   }
+  },
+  "holding:3": {
+   "ref": "holding:3",
+   "kind": "holding",
+   "id": 3,
+   "provenance": {
+    "id": 30,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "MPLW MAPLEWOOD FOODS CORP 20 50.88 1,017.60"
+   }
+  },
+  "holding:4": {
+   "ref": "holding:4",
+   "kind": "holding",
+   "id": 4,
+   "provenance": {
+    "id": 31,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 14,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "ORNX ORINEX PHARMACEUTICALS 10 139.40 1,394.00"
+   }
+  },
+  "holding:5": {
+   "ref": "holding:5",
+   "kind": "holding",
+   "id": 5,
+   "provenance": {
+    "id": 47,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 1,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "BWTM Bridgeway Total Market ETF ETF 30 110.42 3,312.60"
+   }
+  },
+  "holding:6": {
+   "ref": "holding:6",
+   "kind": "holding",
+   "id": 6,
+   "provenance": {
+    "id": 48,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 1,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "SLTE Solterra Energy Inc Equity 150 23.95 3,592.50"
+   }
+  },
+  "holding:7": {
+   "ref": "holding:7",
+   "kind": "holding",
+   "id": 7,
+   "provenance": {
+    "id": 49,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 1,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "VTRB Vantor Robotics Inc Equity 40 148.20 5,928.00"
+   }
+  },
+  "holding:8": {
+   "ref": "holding:8",
+   "kind": "holding",
+   "id": 8,
+   "provenance": {
+    "id": 50,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "BWTM Bridgeway Total Market ETF ETF 20 113.20 2,264.00"
+   }
+  },
+  "holding:9": {
+   "ref": "holding:9",
+   "kind": "holding",
+   "id": 9,
+   "provenance": {
+    "id": 51,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "MPLW Maplewood Foods Corp Equity 25 51.30 1,282.50"
+   }
+  },
+  "provenance:14": {
+   "ref": "provenance:14",
+   "kind": "provenance",
    "id": 14,
    "provenance": {
     "id": 14,
-    "source_file": "harbor_roth_ira_2026-01.pdf",
-    "page": 3,
-    "line_or_row": 9,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 5,
     "extraction_method": "rule",
-    "raw_text": "2026-01-02 | CONTRIBUTION | - | Rollover contribution received |  |  | $7,000.00"
+    "llm_model": null,
+    "raw_text": "Closing Cash 1,891.11"
    }
   },
-  "transaction/15": {
-   "kind": "transaction",
-   "id": 15,
+  "provenance:34": {
+   "ref": "provenance:34",
+   "kind": "provenance",
+   "id": 34,
    "provenance": {
-    "id": 15,
-    "source_file": "harbor_roth_ira_2026-01.pdf",
-    "page": 3,
-    "line_or_row": 10,
+    "id": 34,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 1,
+    "line_or_row": 6,
     "extraction_method": "rule",
-    "raw_text": "2026-01-03 | PURCHASE | VTI | Vanguard Total Stock Mkt ETF | 15.000 | $283.90 | -$4,258.50"
+    "llm_model": null,
+    "raw_text": "Cash balance 30-Jun-2026 3,453.63"
    }
   },
-  "transaction/16": {
-   "kind": "transaction",
-   "id": 16,
+  "provenance:66": {
+   "ref": "provenance:66",
+   "kind": "provenance",
+   "id": 66,
    "provenance": {
-    "id": 16,
-    "source_file": "harbor_roth_ira_2026-01.pdf",
-    "page": 3,
-    "line_or_row": 11,
+    "id": 66,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 1,
+    "line_or_row": 8,
     "extraction_method": "rule",
-    "raw_text": "2026-01-03 | PURCHASE | BND | Vanguard Total Bond Mkt ETF | 30.000 | $72.05 | -$2,161.50"
+    "llm_model": null,
+    "raw_text": "Ending cash balance $2,819.50"
    }
   },
-  "transaction/1": {
+  "transaction:1": {
+   "ref": "transaction:1",
    "kind": "transaction",
    "id": 1,
    "provenance": {
     "id": 1,
-    "source_file": "northwind_individual_2026-01.pdf",
-    "page": 2,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "01/05/26  ACH DEPOSIT FROM CHK ****1102                                           30,000.00"
-   }
-  },
-  "transaction/2": {
-   "kind": "transaction",
-   "id": 2,
-   "provenance": {
-    "id": 2,
-    "source_file": "northwind_individual_2026-01.pdf",
-    "page": 2,
-    "line_or_row": 10,
-    "extraction_method": "rule",
-    "raw_text": "01/06/26  Bought VANGUARD TOTAL STK MKT ETF        VTI      40.0000   285.1200  (11,404.80)"
-   }
-  },
-  "transaction/3": {
-   "kind": "transaction",
-   "id": 3,
-   "provenance": {
-    "id": 3,
-    "source_file": "northwind_individual_2026-01.pdf",
-    "page": 2,
-    "line_or_row": 11,
-    "extraction_method": "rule",
-    "raw_text": "01/06/26  Bought APPLE INC                         AAPL     25.0000   231.4000   (5,785.00)"
-   }
-  },
-  "transaction/19": {
-   "kind": "transaction",
-   "id": 19,
-   "provenance": {
-    "id": 19,
-    "source_file": "coinpeak_trades_2026H1.csv",
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
     "page": null,
     "line_or_row": 2,
     "extraction_method": "rule",
-    "raw_text": "2026-01-15T11:14:26Z,DEPOSIT,USD,,,5000.00,0,USD"
+    "llm_model": null,
+    "raw_text": "2026-01-05T10:15:00-05:00,DEPOSIT,USD,,,\"10,000.00\",ACH funding"
    }
   },
-  "transaction/20": {
-   "kind": "transaction",
-   "id": 20,
-   "provenance": {
-    "id": 20,
-    "source_file": "coinpeak_trades_2026H1.csv",
-    "page": null,
-    "line_or_row": 3,
-    "extraction_method": "rule",
-    "raw_text": "2026-01-15T12:21:39Z,BUY,BTC-USD,0.05,96200.00,4810.00,9.62,USD"
-   }
-  },
-  "transaction/4": {
-   "kind": "transaction",
-   "id": 4,
-   "provenance": {
-    "id": 4,
-    "source_file": "northwind_individual_2026-01.pdf",
-    "page": 2,
-    "line_or_row": 12,
-    "extraction_method": "rule",
-    "raw_text": "01/20/26  Bought MICROSOFT CORP                    MSFT     10.0000   418.7500   (4,187.50)"
-   }
-  },
-  "transaction/21": {
-   "kind": "transaction",
-   "id": 21,
-   "provenance": {
-    "id": 21,
-    "source_file": "coinpeak_trades_2026H1.csv",
-    "page": null,
-    "line_or_row": 4,
-    "extraction_method": "rule",
-    "raw_text": "2026-02-03T13:28:52Z,BUY,ETH-USD,0.05,3150.00,157.50,0.32,USD"
-   }
-  },
-  "transaction/5": {
-   "kind": "transaction",
-   "id": 5,
-   "provenance": {
-    "id": 5,
-    "source_file": "northwind_individual_2026-02.pdf",
-    "page": 2,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "02/14/26  Qualified dividend APPLE INC             AAPL                                6.25"
-   }
-  },
-  "transaction/6": {
-   "kind": "transaction",
-   "id": 6,
-   "provenance": {
-    "id": 6,
-    "source_file": "northwind_individual_2026-02.pdf",
-    "page": 2,
-    "line_or_row": 10,
-    "extraction_method": "rule",
-    "raw_text": "02/27/26  Bought VANGUARD TOTAL BOND MKT ETF       BND      30.0000    72.1800   (2,170.35)"
-   }
-  },
-  "transaction/7": {
-   "kind": "transaction",
-   "id": 7,
-   "provenance": {
-    "id": 7,
-    "source_file": "northwind_individual_2026-03.pdf",
-    "page": 2,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "03/10/26  Sold APPLE INC (SEC fee 0.03)            AAPL      5.0000   244.1000     1,220.47"
-   }
-  },
-  "transaction/22": {
-   "kind": "transaction",
-   "id": 22,
-   "provenance": {
-    "id": 22,
-    "source_file": "coinpeak_trades_2026H1.csv",
-    "page": null,
-    "line_or_row": 5,
-    "extraction_method": "rule",
-    "raw_text": "2026-03-20T14:35:05Z,DEPOSIT,USD,,,2000.00,0,USD"
-   }
-  },
-  "transaction/23": {
-   "kind": "transaction",
-   "id": 23,
-   "provenance": {
-    "id": 23,
-    "source_file": "coinpeak_trades_2026H1.csv",
-    "page": null,
-    "line_or_row": 6,
-    "extraction_method": "rule",
-    "raw_text": "2026-03-21T15:42:18Z,BUY,ETH-USD,0.6,2410.00,1446.00,2.89,USD"
-   }
-  },
-  "transaction/8": {
-   "kind": "transaction",
-   "id": 8,
-   "provenance": {
-    "id": 8,
-    "source_file": "northwind_individual_2026-03.pdf",
-    "page": 2,
-    "line_or_row": 10,
-    "extraction_method": "llm",
-    "raw_text": "VANGUARD TOTAL STK MKT ETF  Div  Pay date 03/27  Rec 03/24  .9611/sh x 40\nOrdinary div . . . . . . . . . . . . . . . . . . . 38.44 (1)"
-   }
-  },
-  "transaction/17": {
-   "kind": "transaction",
-   "id": 17,
-   "provenance": {
-    "id": 17,
-    "source_file": "harbor_roth_ira_2026-03.pdf",
-    "page": 3,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "2026-03-31 | DIVIDEND | BND | Vanguard Total Bond Mkt ETF |  |  | $18.72"
-   }
-  },
-  "transaction/9": {
-   "kind": "transaction",
-   "id": 9,
-   "provenance": {
-    "id": 9,
-    "source_file": "northwind_individual_2026-04.pdf",
-    "page": 2,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "04/02/26  Bought VANGUARD TOTAL INTL STK ETF       VXUS     50.0000    63.2000   (3,160.00)"
-   }
-  },
-  "transaction/10": {
+  "transaction:10": {
+   "ref": "transaction:10",
    "kind": "transaction",
    "id": 10,
    "provenance": {
     "id": 10,
-    "source_file": "northwind_individual_2026-04.pdf",
-    "page": 2,
-    "line_or_row": 10,
-    "extraction_method": "rule",
-    "raw_text": "04/02/26  Bought VANGUARD TOTAL INTL STK ETF       VXUS     50.0000    63.2000   (3,160.00)"
-   }
-  },
-  "transaction/24": {
-   "kind": "transaction",
-   "id": 24,
-   "provenance": {
-    "id": 24,
-    "source_file": "coinpeak_trades_2026H1.csv",
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
     "page": null,
-    "line_or_row": 7,
+    "line_or_row": 11,
     "extraction_method": "rule",
-    "raw_text": "2026-04-18T16:49:31Z,SELL,BTC-USD,0.01,84500.00,845.00,1.69,USD"
+    "llm_model": null,
+    "raw_text": "2026-04-15T13:12:00-04:00,WITHDRAW,USD,,,\"-2,000.00\",ACH to bank"
    }
   },
-  "transaction/25": {
-   "kind": "transaction",
-   "id": 25,
-   "provenance": {
-    "id": 25,
-    "source_file": "coinpeak_trades_2026H1.csv",
-    "page": null,
-    "line_or_row": 8,
-    "extraction_method": "rule",
-    "raw_text": "2026-05-02T17:56:44Z,FEE,EUR,,,1.50,1.50,EUR"
-   }
-  },
-  "transaction/18": {
-   "kind": "transaction",
-   "id": 18,
-   "provenance": {
-    "id": 18,
-    "source_file": "harbor_roth_ira_2026-05.pdf",
-    "page": 3,
-    "line_or_row": 9,
-    "extraction_method": "llm",
-    "raw_text": "Transfer of assets received from prior custodian (ACAT #88-201744)\n  20 shs VXUS  Vanguard Total Intl Stk ETF   cost basis not provided*"
-   }
-  },
-  "transaction/11": {
+  "transaction:11": {
+   "ref": "transaction:11",
    "kind": "transaction",
    "id": 11,
    "provenance": {
     "id": 11,
-    "source_file": "northwind_individual_2026-05.pdf",
-    "page": 2,
-    "line_or_row": 9,
-    "extraction_method": "rule",
-    "raw_text": "05/15/26  Qualified dividend MICROSOFT CORP        MSFT                                8.30"
-   }
-  },
-  "transaction/26": {
-   "kind": "transaction",
-   "id": 26,
-   "provenance": {
-    "id": 26,
-    "source_file": "coinpeak_trades_2026H1.csv",
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
     "page": null,
-    "line_or_row": 9,
+    "line_or_row": 12,
     "extraction_method": "rule",
-    "raw_text": "2026-06-10T09:03:57Z,SELL,ETH-USD,0.7,2600.00,1820.00,3.64,USD"
+    "llm_model": null,
+    "raw_text": "2026-04-28T19:55:00-04:00,WITHDRAW,ETH,0.5,,0.00,To external wallet 0x7a3f...91c2"
    }
   },
-  "transaction/12": {
+  "transaction:12": {
+   "ref": "transaction:12",
    "kind": "transaction",
    "id": 12,
    "provenance": {
-    "id": 12,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 2,
+    "id": 15,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
     "line_or_row": 9,
     "extraction_method": "rule",
-    "raw_text": "06/12/26  Bought QUANTUM FREIGHT TR UNIT           XQZT     12.0000    18.4000     (220.80)"
+    "llm_model": null,
+    "raw_text": "2026-03-17 XFER IN Transfer from Northbridge NB-4471-2093 5,000.00"
    }
   },
-  "transaction/13": {
+  "transaction:13": {
+   "ref": "transaction:13",
    "kind": "transaction",
    "id": 13,
    "provenance": {
-    "id": 13,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 2,
+    "id": 16,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
     "line_or_row": 10,
     "extraction_method": "rule",
-    "raw_text": "--/--/--   Account maintenance fee                              (25.00)"
+    "llm_model": null,
+    "raw_text": "2026-03-18 BUY KINGSLEY STEEL LTD (KGSL) 50 31.40 1.00 (1,571.00)"
    }
   },
-  "holding/54": {
-   "kind": "holding",
-   "id": 54,
+  "transaction:14": {
+   "ref": "transaction:14",
+   "kind": "transaction",
+   "id": 14,
    "provenance": {
-    "id": 80,
-    "source_file": "northwind_individual_2026-06.pdf",
+    "id": 17,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/24/2026 BUY ORINEX PHARMACEUTICALS (ORNX) 10 135.20 1.00 (1,353.00)"
+   }
+  },
+  "transaction:15": {
+   "ref": "transaction:15",
+   "kind": "transaction",
+   "id": 15,
+   "provenance": {
+    "id": 18,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-04-01 EFT Electronic funds transfer 2,000.00"
+   }
+  },
+  "transaction:16": {
+   "ref": "transaction:16",
+   "kind": "transaction",
+   "id": 16,
+   "provenance": {
+    "id": 19,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 1,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-04-02 BUY BRIDGEWAY TOTAL MKT ETF (BWTM) 12 109.75 (1,317.00)"
+   }
+  },
+  "transaction:17": {
+   "ref": "transaction:17",
+   "kind": "transaction",
+   "id": 17,
+   "provenance": {
+    "id": 20,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
     "page": 1,
     "line_or_row": 14,
     "extraction_method": "rule",
-    "raw_text": "AAPL  Apple Inc.                                          20      245.15      4,903.00"
+    "llm_model": null,
+    "raw_text": "DIV KINGSLEY STEEL LTD DIV * (KGSL) 12.50"
    }
   },
-  "holding/55": {
-   "kind": "holding",
-   "id": 55,
+  "transaction:18": {
+   "ref": "transaction:18",
+   "kind": "transaction",
+   "id": 18,
    "provenance": {
-    "id": 81,
-    "source_file": "northwind_individual_2026-06.pdf",
+    "id": 21,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
     "page": 1,
     "line_or_row": 15,
     "extraction_method": "rule",
-    "raw_text": "BND   Vanguard Total Bond Market ETF                      30       72.85      2,185.50"
+    "llm_model": null,
+    "raw_text": "14 Apr 2026 SELL KINGSLEY STEEL LTD (KGSL) 20 33.05 1.00 660.00"
    }
   },
-  "holding/56": {
-   "kind": "holding",
-   "id": 56,
+  "transaction:19": {
+   "ref": "transaction:19",
+   "kind": "transaction",
+   "id": 19,
    "provenance": {
-    "id": 82,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 16,
+    "id": 22,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 3,
     "extraction_method": "rule",
-    "raw_text": "MSFT  Microsoft Corp.                                     10      430.05      4,300.50"
+    "llm_model": null,
+    "raw_text": "04/31/2026 INT CREDIT INTEREST 1.84"
    }
   },
-  "holding/57": {
-   "kind": "holding",
-   "id": 57,
+  "transaction:2": {
+   "ref": "transaction:2",
+   "kind": "transaction",
+   "id": 2,
    "provenance": {
-    "id": 83,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 17,
-    "extraction_method": "rule",
-    "raw_text": "VTI   Vanguard Total Stock Market ETF                     40      298.60     11,944.00"
-   }
-  },
-  "holding/58": {
-   "kind": "holding",
-   "id": 58,
-   "provenance": {
-    "id": 84,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 18,
-    "extraction_method": "rule",
-    "raw_text": "VXUS  Vanguard Total International Stock ETF              50       66.20      3,310.00"
-   }
-  },
-  "holding/59": {
-   "kind": "holding",
-   "id": 59,
-   "provenance": {
-    "id": 85,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 19,
-    "extraction_method": "rule",
-    "raw_text": "XQZT  QUANTUM FREIGHT TR UNIT                             12         N/A           N/A"
-   }
-  },
-  "holding/60": {
-   "kind": "holding",
-   "id": 60,
-   "provenance": {
-    "id": 86,
-    "source_file": "northwind_individual_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 20,
-    "extraction_method": "rule",
-    "raw_text": "USD   Cash (USD)                                     4320.01        1.00      4,320.01"
-   }
-  },
-  "holding/61": {
-   "kind": "holding",
-   "id": 61,
-   "provenance": {
-    "id": 87,
-    "source_file": "harbor_roth_ira_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 14,
-    "extraction_method": "rule",
-    "raw_text": "BND   Vanguard Total Bond Market ETF                      30       72.85      2,185.50"
-   }
-  },
-  "holding/62": {
-   "kind": "holding",
-   "id": 62,
-   "provenance": {
-    "id": 88,
-    "source_file": "harbor_roth_ira_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 15,
-    "extraction_method": "rule",
-    "raw_text": "VTI   Vanguard Total Stock Market ETF                     15      298.60      4,479.00"
-   }
-  },
-  "holding/63": {
-   "kind": "holding",
-   "id": 63,
-   "provenance": {
-    "id": 89,
-    "source_file": "harbor_roth_ira_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 16,
-    "extraction_method": "llm",
-    "raw_text": "VXUS  Vanguard Total International Stock ETF              20       66.20      1,324.00"
-   }
-  },
-  "holding/64": {
-   "kind": "holding",
-   "id": 64,
-   "provenance": {
-    "id": 90,
-    "source_file": "harbor_roth_ira_2026-06.pdf",
-    "page": 1,
-    "line_or_row": 17,
-    "extraction_method": "rule",
-    "raw_text": "USD   Cash (USD)                                      586.32        1.00        586.32"
-   }
-  },
-  "holding/65": {
-   "kind": "holding",
-   "id": 65,
-   "provenance": {
-    "id": 91,
-    "source_file": "coinpeak_balances_2026-06.csv",
-    "page": null,
-    "line_or_row": 2,
-    "extraction_method": "rule",
-    "raw_text": "2026-06-30,BTC,0.04,101700.00,4068.00"
-   }
-  },
-  "holding/66": {
-   "kind": "holding",
-   "id": 66,
-   "provenance": {
-    "id": 92,
-    "source_file": "coinpeak_balances_2026-06.csv",
+    "id": 2,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
     "page": null,
     "line_or_row": 3,
     "extraction_method": "rule",
-    "raw_text": "2026-06-30,ETH,-0.05,2705.00,-135.25"
+    "llm_model": null,
+    "raw_text": "2026-01-07T14:02:11-05:00,BUY,BTC,0.05,\"94,250.00\",\"-4,783.19\",Market order"
    }
   },
-  "holding/67": {
-   "kind": "holding",
-   "id": 67,
+  "transaction:20": {
+   "ref": "transaction:20",
+   "kind": "transaction",
+   "id": 20,
    "provenance": {
-    "id": 93,
-    "source_file": "coinpeak_balances_2026-06.csv",
+    "id": 23,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-05-04 BUY MAPLEWOOD FOODS CORP (MPLW) 20 51.15 1.00 (1,024.00)"
+   }
+  },
+  "transaction:21": {
+   "ref": "transaction:21",
+   "kind": "transaction",
+   "id": 21,
+   "provenance": {
+    "id": 24,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-05-15 FEE OUTGOING WIRE FEE (25.00)"
+   }
+  },
+  "transaction:22": {
+   "ref": "transaction:22",
+   "kind": "transaction",
+   "id": 22,
+   "provenance": {
+    "id": 25,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-05-15 WIRE OUT OUTGOING WIRE (500.00)"
+   }
+  },
+  "transaction:23": {
+   "ref": "transaction:23",
+   "kind": "transaction",
+   "id": 23,
+   "provenance": {
+    "id": 26,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "05/22/2026 DIV BRIDGEWAY TOTAL MKT ETF DIV (BWTM) 4.80"
+   }
+  },
+  "transaction:24": {
+   "ref": "transaction:24",
+   "kind": "transaction",
+   "id": 24,
+   "provenance": {
+    "id": 27,
+    "source_file": "fixtures/statements/cascade_2026_mar_may.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-05-29 INT CREDIT INTEREST 1.97"
+   }
+  },
+  "transaction:25": {
+   "ref": "transaction:25",
+   "kind": "transaction",
+   "id": 25,
+   "provenance": {
+    "id": 35,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "02-Apr-2026 BUY Orinex Pharmaceuticals Inc (ORNX) 8 133.75 6.50 1,076.50-"
+   }
+  },
+  "transaction:26": {
+   "ref": "transaction:26",
+   "kind": "transaction",
+   "id": 26,
+   "provenance": {
+    "id": 36,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-04-10 DIV Solterra Energy Inc (SLTE) $0.12/sh 18.00"
+   }
+  },
+  "transaction:27": {
+   "ref": "transaction:27",
+   "kind": "transaction",
+   "id": 27,
+   "provenance": {
+    "id": 37,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "17-Apr-2026 SELL Bridgeway Total Market ETF (BWTM) 10 112.80 1,128.00"
+   }
+  },
+  "transaction:28": {
+   "ref": "transaction:28",
+   "kind": "transaction",
+   "id": 28,
+   "provenance": {
+    "id": 38,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-04-30 INT Money market interest 1.15"
+   }
+  },
+  "transaction:29": {
+   "ref": "transaction:29",
+   "kind": "transaction",
+   "id": 29,
+   "provenance": {
+    "id": 39,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "05-May-2026 BUY Maplewood Foods Corp (MPLW) 25 50.40 6.50 1,266.50-"
+   }
+  },
+  "transaction:3": {
+   "ref": "transaction:3",
+   "kind": "transaction",
+   "id": 3,
+   "provenance": {
+    "id": 3,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
     "page": null,
     "line_or_row": 4,
     "extraction_method": "rule",
-    "raw_text": "2026-06-30,USD,3233.34,1,3233.34"
+    "llm_model": null,
+    "raw_text": "2026-01-20T09:45:30-05:00,BUY,ETH,1.2,\"3,310.00\",\"-4,031.58\",Market order"
    }
   },
-  "holding/50": {
-   "kind": "holding",
+  "transaction:30": {
+   "ref": "transaction:30",
+   "kind": "transaction",
+   "id": 30,
+   "provenance": {
+    "id": 40,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-05-20 BUY Vantor Robotics Inc (VTRB) [b] 30 51.10 6.50 1,539.50-"
+   }
+  },
+  "transaction:31": {
+   "ref": "transaction:31",
+   "kind": "transaction",
+   "id": 31,
+   "provenance": {
+    "id": 41,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "29-May-2026 INT Money market interest 0.98"
+   }
+  },
+  "transaction:32": {
+   "ref": "transaction:32",
+   "kind": "transaction",
+   "id": 32,
+   "provenance": {
+    "id": 42,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-06-05 DEP Check deposit 1,500.00"
+   }
+  },
+  "transaction:33": {
+   "ref": "transaction:33",
+   "kind": "transaction",
+   "id": 33,
+   "provenance": {
+    "id": 43,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "12-Jun-2026 SELL Solterra Energy Inc (SLTE) 50 25.30 6.50 1,258.50"
+   }
+  },
+  "transaction:34": {
+   "ref": "transaction:34",
+   "kind": "transaction",
+   "id": 34,
+   "provenance": {
+    "id": 44,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-06-19 DIV Bridgeway Total Market ETF (BWTM) $0.42/sh 8.40"
+   }
+  },
+  "transaction:35": {
+   "ref": "transaction:35",
+   "kind": "transaction",
+   "id": 35,
+   "provenance": {
+    "id": 45,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-06-24 FEE Quarterly advisory fee [a] 37.50-"
+   }
+  },
+  "transaction:36": {
+   "ref": "transaction:36",
+   "kind": "transaction",
+   "id": 36,
+   "provenance": {
+    "id": 46,
+    "source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
+    "page": 3,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "30-Jun-2026 INT Money market interest 1.02"
+   }
+  },
+  "transaction:37": {
+   "ref": "transaction:37",
+   "kind": "transaction",
+   "id": 37,
+   "provenance": {
+    "id": 56,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9001,KES-30418,2026-06-01T12:00:00Z,deposit,USD,8000.00,,USD,8000.00,0.00,8000.00,Wire in"
+   }
+  },
+  "transaction:38": {
+   "ref": "transaction:38",
+   "kind": "transaction",
+   "id": 38,
+   "provenance": {
+    "id": 57,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9002,KES-30418,2026-06-01T12:30:15Z,buy,BTC,0.04,104500.00,USD,4180.00,16.72,-4196.72,"
+   }
+  },
+  "transaction:39": {
+   "ref": "transaction:39",
+   "kind": "transaction",
+   "id": 39,
+   "provenance": {
+    "id": 58,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9003,KES-30418,2026-06-15T03:14:59Z,buy,ETH,0.75,3550.00,USD,2662.50,10.65,-2673.15,"
+   }
+  },
+  "transaction:4": {
+   "ref": "transaction:4",
+   "kind": "transaction",
+   "id": 4,
+   "provenance": {
+    "id": 4,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-02-02T21:30:00-05:00,BUY,SOL,10,192.40,\"-1,952.86\",\"Limit order, filled after hours\""
+   }
+  },
+  "transaction:40": {
+   "ref": "transaction:40",
+   "kind": "transaction",
+   "id": 40,
+   "provenance": {
+    "id": 59,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9004,KES-30418,2026-07-02T18:45:00Z,buy,SOL,6,158.40,EUR,950.40,3.80,-954.20,EUR order book"
+   }
+  },
+  "transaction:41": {
+   "ref": "transaction:41",
+   "kind": "transaction",
+   "id": 41,
+   "provenance": {
+    "id": 60,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9005,KES-30418,2026-07-20T09:00:00Z,sell,BTC,0.015,112300.00,USD,1684.50,6.74,1677.76,"
+   }
+  },
+  "transaction:42": {
+   "ref": "transaction:42",
+   "kind": "transaction",
+   "id": 42,
+   "provenance": {
+    "id": 61,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9006,KES-30418,2026-08-03T14:20:00Z,withdrawal,ETH,0.25,,USD,0.00,0.00,0.00,To self-custody"
+   }
+  },
+  "transaction:43": {
+   "ref": "transaction:43",
+   "kind": "transaction",
+   "id": 43,
+   "provenance": {
+    "id": 62,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9007,KES-30418,2026-08-18T22:10:05Z,sell,SOL,2,171.20,USD,342.40,1.37,341.03,"
+   }
+  },
+  "transaction:44": {
+   "ref": "transaction:44",
+   "kind": "transaction",
+   "id": 44,
+   "provenance": {
+    "id": 63,
+    "source_file": "fixtures/statements/kestrel_KES-30418.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "KX-9008,KES-30418,2026-08-31T23:59:59Z,withdrawal,USD,1000.00,,USD,1000.00,0.00,-1000.00,Wire out"
+   }
+  },
+  "transaction:45": {
+   "ref": "transaction:45",
+   "kind": "transaction",
+   "id": 45,
+   "provenance": {
+    "id": 67,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "01/05/2026 Deposit ACH deposit - initial funding 25,000.00"
+   }
+  },
+  "transaction:46": {
+   "ref": "transaction:46",
+   "kind": "transaction",
+   "id": 46,
+   "provenance": {
+    "id": 68,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "01/06/2026 Bought Bridgeway Total Market ETF BWTM 40 112.35 -4,494.00"
+   }
+  },
+  "transaction:47": {
+   "ref": "transaction:47",
+   "kind": "transaction",
+   "id": 47,
+   "provenance": {
+    "id": 69,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "01/06/2026 Bought Maplewood Foods Corp MPLW 60 48.20 4.95 -2,896.95"
+   }
+  },
+  "transaction:48": {
+   "ref": "transaction:48",
+   "kind": "transaction",
+   "id": 48,
+   "provenance": {
+    "id": 70,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "01/12/2026 Bought Orinex Pharmaceuticals Inc ORNX 25 131.10 4.95 -3,282.45"
+   }
+  },
+  "transaction:49": {
+   "ref": "transaction:49",
+   "kind": "transaction",
+   "id": 49,
+   "provenance": {
+    "id": 71,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "Jan 20, 2026 Bought US Treasury Note 4.125% 08/31/2027 [3] UST27 5 998.50 -4,992.50"
+   }
+  },
+  "transaction:5": {
+   "ref": "transaction:5",
+   "kind": "transaction",
+   "id": 5,
+   "provenance": {
+    "id": 5,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-02-14T11:00:00-05:00,WITHDRAW,ETH,0.9,,0.00,To external wallet 0x7a3f...91c2"
+   }
+  },
+  "transaction:50": {
+   "ref": "transaction:50",
+   "kind": "transaction",
    "id": 50,
    "provenance": {
-    "id": 76,
-    "source_file": "harbor_roth_ira_2026-05.pdf",
-    "page": 1,
-    "line_or_row": 17,
+    "id": 72,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 9,
     "extraction_method": "rule",
-    "raw_text": "USD   Cash (USD)                                      586.32        1.00        586.32"
+    "llm_model": null,
+    "raw_text": "01/30/2026 Interest Sweep interest [1] 3.12"
+   }
+  },
+  "transaction:51": {
+   "ref": "transaction:51",
+   "kind": "transaction",
+   "id": 51,
+   "provenance": {
+    "id": 73,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "02/03/2026 Bought Solterra Energy Inc SLTE 100 22.75 4.95 -2,279.95"
+   }
+  },
+  "transaction:52": {
+   "ref": "transaction:52",
+   "kind": "transaction",
+   "id": 52,
+   "provenance": {
+    "id": 74,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "02/13/2026 Dividend Cash dividend $0.38/sh MPLW 22.80"
+   }
+  },
+  "transaction:53": {
+   "ref": "transaction:53",
+   "kind": "transaction",
+   "id": 53,
+   "provenance": {
+    "id": 75,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 12,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "02/18/2026 Sold Orinex Pharmaceuticals Inc ORNX -10 140.60 4.95 1,401.05"
+   }
+  },
+  "transaction:54": {
+   "ref": "transaction:54",
+   "kind": "transaction",
+   "id": 54,
+   "provenance": {
+    "id": 76,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 2,
+    "line_or_row": 13,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "Feb 27, 2026 Interest Sweep interest [1] 2.87"
+   }
+  },
+  "transaction:55": {
+   "ref": "transaction:55",
+   "kind": "transaction",
+   "id": 55,
+   "provenance": {
+    "id": 77,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/02/2026 Fee Account maintenance fee [2] -15.00"
+   }
+  },
+  "transaction:56": {
+   "ref": "transaction:56",
+   "kind": "transaction",
+   "id": 56,
+   "provenance": {
+    "id": 78,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/09/2026 Bought Bridgeway Total Market ETF BWTM 15 108.90 -1,633.50"
+   }
+  },
+  "transaction:57": {
+   "ref": "transaction:57",
+   "kind": "transaction",
+   "id": 57,
+   "provenance": {
+    "id": 79,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/16/2026 Transfer Out Transfer to Cascade Brokerage CB-5520-117 -5,000.00"
+   }
+  },
+  "transaction:58": {
+   "ref": "transaction:58",
+   "kind": "transaction",
+   "id": 58,
+   "provenance": {
+    "id": 80,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/20/2026 Dividend Cash dividend $0.41/sh BWTM 22.55"
+   }
+  },
+  "transaction:59": {
+   "ref": "transaction:59",
+   "kind": "transaction",
+   "id": 59,
+   "provenance": {
+    "id": 81,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "03/27/2026 Sold Solterra Energy Inc SLTE -40 24.10 4.95 959.05"
+   }
+  },
+  "transaction:6": {
+   "ref": "transaction:6",
+   "kind": "transaction",
+   "id": 6,
+   "provenance": {
+    "id": 6,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-03-03T16:20:45-05:00,SELL,BTC,0.02,\"88,100.00\",\"1,735.57\",Market order"
+   }
+  },
+  "transaction:60": {
+   "ref": "transaction:60",
+   "kind": "transaction",
+   "id": 60,
+   "provenance": {
+    "id": 82,
+    "source_file": "fixtures/statements/northbridge_2026Q1.pdf",
+    "page": 3,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "Mar 31, 2026 Interest Sweep interest [1] 2.41"
+   }
+  },
+  "transaction:61": {
+   "ref": "transaction:61",
+   "kind": "transaction",
+   "id": 61,
+   "provenance": {
+    "id": 88,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 2,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100231,2026-02-03 09:12:44,Deposit,USD,6000.00,,6000.00,,"
+   }
+  },
+  "transaction:62": {
+   "ref": "transaction:62",
+   "kind": "transaction",
+   "id": 62,
+   "provenance": {
+    "id": 89,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 3,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100245,2026-02-03 09:30:02,Buy,TDC,500,0.8500,425.00,,"
+   }
+  },
+  "transaction:63": {
+   "ref": "transaction:63",
+   "kind": "transaction",
+   "id": 63,
+   "provenance": {
+    "id": 90,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 4,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100288,2026-02-11 15:47:19,Buy,BTC,0.03,91800.00,2754.00,2.10,TDC"
+   }
+  },
+  "transaction:64": {
+   "ref": "transaction:64",
+   "kind": "transaction",
+   "id": 64,
+   "provenance": {
+    "id": 91,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 5,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100301,2026-03-02 07:05:00,Buy,ETH,0.5,3105.00,1552.50,1.15,TDC"
+   }
+  },
+  "transaction:65": {
+   "ref": "transaction:65",
+   "kind": "transaction",
+   "id": 65,
+   "provenance": {
+    "id": 92,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 6,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100301,2026-03-02 07:05:00,Buy,ETH,0.5,3105.00,1552.50,1.15,TDC"
+   }
+  },
+  "transaction:66": {
+   "ref": "transaction:66",
+   "kind": "transaction",
+   "id": 66,
+   "provenance": {
+    "id": 93,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 7,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100355,2026-04-08 12:00:00,Airdrop,FLRB,250,,0.00,,"
+   }
+  },
+  "transaction:67": {
+   "ref": "transaction:67",
+   "kind": "transaction",
+   "id": 67,
+   "provenance": {
+    "id": 94,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100392,2026-05-19 18:22:31,Sell,BTC,0.01,103400.00,1034.00,0.78,TDC"
+   }
+  },
+  "transaction:68": {
+   "ref": "transaction:68",
+   "kind": "transaction",
+   "id": 68,
+   "provenance": {
+    "id": 95,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100410,2026-06-02 10:10:10,Buy,SOL,4,161.25,645.00,0.49,TDC"
+   }
+  },
+  "transaction:69": {
+   "ref": "transaction:69",
+   "kind": "transaction",
+   "id": 69,
+   "provenance": {
+    "id": 96,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100457,2026-07-14 20:45:00,Sell,ETH,0.2,3420.00,684.00,0.52,TDC"
+   }
+  },
+  "transaction:7": {
+   "ref": "transaction:7",
+   "kind": "transaction",
+   "id": 7,
+   "provenance": {
+    "id": 7,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 8,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-03-09T10:05:00-04:00,BUY,SOL,5,176.80,-897.26,Market order"
+   }
+  },
+  "transaction:70": {
+   "ref": "transaction:70",
+   "kind": "transaction",
+   "id": 70,
+   "provenance": {
+    "id": 97,
+    "source_file": "fixtures/statements/tidewater_TDW-6620.csv",
+    "page": null,
+    "line_or_row": 11,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "T-100470,2026-07-30 08:00:00,Withdrawal,USD,1500.00,,1500.00,,"
+   }
+  },
+  "transaction:8": {
+   "ref": "transaction:8",
+   "kind": "transaction",
+   "id": 8,
+   "provenance": {
+    "id": 8,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 9,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-03-21T22:40:10-04:00,SELL,SOL,8,181.25,\"1,428.25\",Limit order"
+   }
+  },
+  "transaction:9": {
+   "ref": "transaction:9",
+   "kind": "transaction",
+   "id": 9,
+   "provenance": {
+    "id": 9,
+    "source_file": "fixtures/statements/bluefin_BFN-77219.csv",
+    "page": null,
+    "line_or_row": 10,
+    "extraction_method": "rule",
+    "llm_model": null,
+    "raw_text": "2026-04-06T08:30:00-04:00,STAKING REWARD,SOL,0.0412,,0.00,\"Staking reward, epoch 412\""
    }
   }
- }
+ },
+ "as_of": "2026-05-31"
 }

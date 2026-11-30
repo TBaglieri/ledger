@@ -13,18 +13,35 @@ export function LlmBadge() {
   )
 }
 
-export function SeverityIcon({ severity }: { severity: 'error' | 'warning' }) {
+export function SeverityIcon({ severity }: { severity: string }) {
   // Shape differs as well as colour: a filled diamond for errors, an open triangle for warnings.
   return severity === 'error' ? (
     <svg className="sev-icon sev-error" viewBox="0 0 12 12" aria-hidden="true">
       <path d="M6 0.8 11.2 6 6 11.2 0.8 6Z" fill="currentColor" />
       <path d="M6 3.4v3.2M6 8.2v.4" stroke="var(--sheet)" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
+  ) : severity === 'info' ? (
+    <svg className="sev-icon sev-info" viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M6 5.4v3.2M6 3.4v.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
   ) : (
     <svg className="sev-icon sev-warning" viewBox="0 0 12 12" aria-hidden="true">
       <path d="M6 1.2 11 10.4H1Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
       <path d="M6 4.6v2.6M6 8.6v.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
+  )
+}
+
+export function DerivedBadge({ title }: { title?: string }) {
+  return (
+    <span
+      className="derived-badge"
+      data-testid="derived-badge"
+      title={title ?? 'Computed from the transaction rows, not stated in the file'}
+    >
+      derived
+    </span>
   )
 }
 
