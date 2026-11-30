@@ -163,7 +163,7 @@
       "steps": [
         "Run `uv run pytest tests/ingest -q -k csv`; for every CSV fixture, parsed transactions match fixtures/truth exactly on every field (including timestamp_utc, fee, location and raw_text)."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-04",
