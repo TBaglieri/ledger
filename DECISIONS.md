@@ -118,3 +118,19 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 **Context:** The parsers are written against the six dev fixtures, so near-100% accuracy on them shows little. That would be an easy interview question to fail ("isn't that just overfitting?").
 **Decision:** fixtures builds a **held-out set** (`fixtures/holdout/`): new statements in the same institution layouts, with realistic variations (wrapped descriptions, subtotal rows, footnote markers on numbers, different page breaks). The accuracy report shows dev and held-out results separately and keeps the **first-run held-out numbers** permanently, even after fixes. The held-out files aren't loaded into the dev database, so eval answers and the dashboard stay tied to the dev fixtures.
 **Not chosen:** Reporting only dev-set accuracy; randomly generated fixture variants (hard to verify by hand, per D-21).
+
+## D-25 · Unmatched PDF lines become unparsed sections, never dropped (ingest)
+**Decision:** Each PDF layout lists its boilerplate explicitly (page headers/footers, column headers, footnotes, totals). Every other line must match a row rule; anything that doesn't is grouped into an `UnparsedSection` (consecutive lines, same page and section). Only those sections go to the LLM fallback. LLM records get their page, line and raw_text from the PDF lines (the model returns a line offset into the section), never from model output.
+**Not chosen:** Silently skipping unrecognised lines (loses data invisibly), or sending whole pages to the LLM (leaks rule-parsed data to the model and blurs which values are `llm`).
+
+## D-26 · Missing LLM extraction is an issue, not a fabricated cache (ingest)
+**Context:** There's no API key (D-02), so Harbor Point's prose split (hp-t013, the only `extraction_hint: llm` record) can't be extracted.
+**Decision:** The loader stores an `llm_unavailable` issue covering that section (location in `details`), and the I-06 count test requires that every truth record is either stored or covered by such an issue. With a key or a cached result, counts must match exactly. Nobody hand-writes `.cache/llm/` entries, because that would label human-written values as `llm`.
+**Not chosen:** Hand-writing a cache entry so counts match (fabricated provenance); a rule for the prose paragraph (would defeat the point of the llm section).
+
+## D-27 · Validation scope choices (ingest)
+- `currency_mismatch` checks transaction rows only. The contract defines it on a row's amount/price currency, and every expected issue is a transaction. Holdings in a foreign currency would be an FX question, not a data error.
+- `negative_holding` starts from the earliest snapshot in a statement (if it predates the period end) or from zero, and flags each symbol once per statement, on the first row where it goes negative (BUG-013/014).
+- `duplicate` compares within an account across files in file order (source file, page, line), so overlapping statements of one account are caught too.
+- Validation replaces only its own issue rows on each run. Ingest issues (`llm_unavailable`, `llm_invalid_output`) stay, and no data table is ever written (tested).
+**Not chosen:** Flagging holdings currency mismatches (no truth basis); re-flagging every dip below zero (truth flags the first).

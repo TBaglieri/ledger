@@ -145,3 +145,31 @@ def test_currency_mismatch_pass_and_fail() -> None:
     bad = txn(2, currency="EUR")
     got = check_currency_mismatch([ok, bad])
     assert [(i.check, i.transaction_id) for i in got] == [("currency_mismatch", 2)]
+
+
+def test_negative_holdings_uses_only_opening_snapshot() -> None:
+    """BUG-013: a mid-statement snapshot must not be added to the opening position."""
+    st = replace(STMT, period_end=date(2026, 3, 31))
+    h1 = HoldingRow(1, 1, 1, 101, ("f.pdf", 1, 1), date(2026, 1, 1), "ACME", D("10"), "USD", "USD")
+    h2 = replace(h1, id=2, provenance_id=102, as_of=date(2026, 1, 31))
+    sell = txn(1, type="sell", quantity=D("-15"))
+    got = check_negative_holdings([sell], [h1, h2], [st])
+    assert [(i.check, i.transaction_id) for i in got] == [("negative_holding", 1)]
+
+
+def test_negative_holdings_flagged_only_first_time() -> None:
+    """BUG-014: 10 -> -5 -> 15 -> -5 is flagged once, on the row where it first goes negative."""
+    rows = [
+        txn(1, quantity=D("10")),
+        txn(2, type="sell", quantity=D("-15")),
+        txn(3, quantity=D("20")),
+        txn(4, type="sell", quantity=D("-20")),
+    ]
+    got = check_negative_holdings(rows, [], [STMT])
+    assert [i.transaction_id for i in got] == [2]
+
+
+def test_currency_mismatch_ignores_holdings() -> None:
+    """Contract: currency_mismatch is about a transaction row's amount/price currency."""
+    h = HoldingRow(5, 1, 1, 55, ("f.pdf", 2, 1), date(2026, 1, 31), "ACME", D("1"), "EUR", "USD")
+    assert check_currency_mismatch([txn(1)], [h]) == []

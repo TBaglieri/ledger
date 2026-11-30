@@ -214,19 +214,26 @@ def check_unknown_securities(
 def check_negative_holdings(
     txns: Sequence[TxnRow], holdings: Sequence[HoldingRow], statements: Iterable[StatementRow]
 ) -> list[Issue]:
-    """Per statement: start from the opening snapshot (holdings dated before period_end) or
-    zero, apply quantities and other-asset fees in file order, flag the row where a position
-    first drops below zero (again flagged if it recovers and goes negative later)."""
+    """Per statement: start from the opening snapshot (the earliest snapshot, if dated before
+    period_end) or zero, apply quantities and other-asset fees in file order, and flag the row
+    where a position first drops below zero (once per symbol per statement)."""
     periods = {s.id: s for s in statements}
     out = []
     stmt_ids = sorted({t.statement_id for t in txns}, key=lambda x: (x is None, x or 0))
     for sid in stmt_ids:
         st = periods.get(sid) if sid is not None else None
         pos: dict[str, Decimal] = defaultdict(Decimal)
+        flagged: set[str] = set()
         if st is not None and st.period_end is not None:
-            for h in holdings:
-                if h.statement_id == sid and h.symbol and h.as_of < st.period_end:
-                    pos[h.symbol] += h.quantity
+            snaps = [h for h in holdings if h.statement_id == sid and h.symbol]
+            opening_date = min((h.as_of for h in snaps), default=None)
+            # Only the earliest snapshot, and only if it predates the period end, is the
+            # opening position (a closing or mid-period snapshot is not added).
+            if opening_date is not None and opening_date < st.period_end:
+                for h in snaps:
+                    if h.as_of == opening_date:
+                        assert h.symbol is not None
+                        pos[h.symbol] += h.quantity
         for t in sorted((t for t in txns if t.statement_id == sid), key=lambda t: t.order):
             changes: list[tuple[str, Decimal]] = []
             if t.symbol and t.quantity is not None:
@@ -236,7 +243,8 @@ def check_negative_holdings(
             for sym, delta in changes:
                 before = pos[sym]
                 pos[sym] = before + delta
-                if before >= 0 and pos[sym] < 0:
+                if before >= 0 and pos[sym] < 0 and sym not in flagged:
+                    flagged.add(sym)
                     out.append(
                         _txn_issue(
                             "negative_holding",
@@ -252,7 +260,9 @@ def check_negative_holdings(
 def check_currency_mismatch(
     txns: Iterable[TxnRow], holdings: Iterable[HoldingRow] = ()
 ) -> list[Issue]:
-    """Row currency differs from the account base currency (other-asset fees are fine)."""
+    """A transaction's currency (of amount/price) differs from the account base currency.
+    Fees paid in another asset are not a mismatch. Holdings are out of scope by contract
+    (fixtures/truth/SCHEMA.md); the parameter is accepted for interface symmetry."""
     out = []
     for t in txns:
         if t.currency != t.base_currency:
@@ -264,22 +274,6 @@ def check_currency_mismatch(
                     "warning",
                     currency=t.currency,
                     base_currency=t.base_currency,
-                )
-            )
-    for h in holdings:
-        if h.currency != h.base_currency:
-            out.append(
-                Issue(
-                    "currency_mismatch",
-                    "warning",
-                    f"Holding currency {h.currency} differs from account currency "
-                    f"{h.base_currency}.",
-                    h.account_id,
-                    h.statement_id,
-                    None,
-                    h.id,
-                    h.provenance_id,
-                    {"currency": h.currency, "base_currency": h.base_currency},
                 )
             )
     return out
