@@ -6,27 +6,6 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
-### BUG-006 · web · medium · API enums are narrower than the truth contract and DB schema
-- Commit: bb2f5f4 (`api/models.py`)
-- Steps: `uv run python -c "from pydantic import TypeAdapter; from api import models as m; TypeAdapter(m.AssetClass).validate_python('etf')"` (likewise `TransactionType` with `'reward'`, `Severity` with `'info'`)
-- Expected: accepted. `fixtures/truth/schema.json` allows `asset_class` in equity/etf/bond/crypto/cash/null and txn type `reward`; the DB allows severity `info` (migration 0001).
-- Actual: all three rejected. Once W-05 serves real rows, any ETF holding, crypto reward or info-level issue fails response validation → HTTP 500. `ASSET_CLASS_LABELS[h.asset_class]` in `api/service.py` would also KeyError on `etf`/None.
-- Status: open
-
-### BUG-007 · web · medium · totals sum market values across currencies and label them USD
-- Commit: bb2f5f4 (`api/service.py`: `holdings_as_of`, `value_over_time`, `exposure`)
-- Steps: read the code: `sum(h.market_value ...)` ignores `h.currency`, and responses always say `currency="USD"`. The mock has only USD holdings, so tests can't catch it.
-- Expected: convert explicitly, or exclude and report non-base-currency values (as missing values already are).
-- Actual: an EUR/SGD value would be added as if it were USD. Fixtures include a currency-mismatch case.
-- Status: open
-
-### BUG-008 · web · medium · portfolio value assumes cash is a holding row; truth puts cash in closing_balance
-- Commit: bb2f5f4 (`api/service.py`; `api/mock_repository.py` models cash as `symbol="USD", asset_class="cash"` holdings)
-- Steps: compare with `fixtures/truth/SCHEMA.md`: "Cash is reported through `closing_balance`, not as a holding line, so account value = sum(holdings.market_value at as_of) + closing_balance.amount"; CSV files have no holdings at all.
-- Expected: totals include statement cash balances; CSV-only accounts get a value or an explicit "not computable" flag.
-- Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
-- Status: open
-
 ### BUG-018 · web · low · the API does some portfolio arithmetic itself instead of in ledger.analytics (D-16)
 - Commit: e90a90b (`api/service.py` `_portfolio_totals`; `api/backend.py` RecordedBackend transaction `totals_by_currency`)
 - Steps: `grep -n "sum(" api/service.py api/backend.py`
@@ -34,7 +13,35 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: the cross-account per-currency portfolio total is summed in the API layer (the MCP server has no matching figure to cross-check). The recorded backend re-sums transaction amounts per currency and treats a missing amount as 0 (`t["amount"] or Decimal(0)`), which in the recorded/offline path quietly turns a missing value into zero. Neither path is wrong today on fixtures, but they can drift. Suggest moving the portfolio total into analytics and returning null/flag for missing amounts.
 - Status: open
 
+### BUG-019 · web · medium · default /api/exposure covers only the account with the latest coverage end (1 of 6)
+- Commit: e90a90b (`api/service.py` `default_exposure_date` = max(coverage_end))
+- Steps: load fixtures into a throwaway DB, `LEDGER_API_BACKEND=postgres`, `GET /api/exposure?by=asset_class` with no date.
+- Expected: the dashboard's default exposure describes the same portfolio as the default holdings view ("latest" mode: each account at its own latest date, D-31; analytics accepts on=None).
+- Actual: the date defaults to 2026-08-31, when only Kestrel KES-30418 is in coverage (D-28), so exposure shows USD 7416.22 (crypto 71.02%, cash 28.98%) plus EUR -954.20. Meanwhile `/api/holdings` (latest) shows all six accounts (USD total 60821.65). The breakdown silently leaves out 5 of 6 accounts; `excluded_accounts` lists them, but the panel's headline answer is about one account.
+- Status: open
+
 ## Fixed
+
+### BUG-008 · web · medium · portfolio value assumes cash is a holding row; truth puts cash in closing_balance
+- Commit: bb2f5f4 (`api/service.py`; `api/mock_repository.py` models cash as `symbol="USD", asset_class="cash"` holdings)
+- Steps: compare with `fixtures/truth/SCHEMA.md`: "Cash is reported through `closing_balance`, not as a holding line, so account value = sum(holdings.market_value at as_of) + closing_balance.amount"; CSV files have no holdings at all.
+- Expected: totals include statement cash balances; CSV-only accounts get a value or an explicit "not computable" flag.
+- Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
+- Status: **fixed in e90a90b (verified: cash is a stated/derived balance, no cash holding rows; value series 21/21 points equal the QA oracle to the cent)**
+
+### BUG-007 · web · medium · totals sum market values across currencies and label them USD
+- Commit: bb2f5f4 (`api/service.py`: `holdings_as_of`, `value_over_time`, `exposure`)
+- Steps: read the code: `sum(h.market_value ...)` ignores `h.currency`, and responses always say `currency="USD"`. The mock has only USD holdings, so tests can't catch it.
+- Expected: convert explicitly, or exclude and report non-base-currency values (as missing values already are).
+- Actual: an EUR/SGD value would be added as if it were USD. Fixtures include a currency-mismatch case.
+- Status: **fixed in e90a90b (verified: totals per currency; Kestrel EUR -954.20 kept apart from USD)**
+
+### BUG-006 · web · medium · API enums are narrower than the truth contract and DB schema
+- Commit: bb2f5f4 (`api/models.py`)
+- Steps: `uv run python -c "from pydantic import TypeAdapter; from api import models as m; TypeAdapter(m.AssetClass).validate_python('etf')"` (likewise `TransactionType` with `'reward'`, `Severity` with `'info'`)
+- Expected: accepted. `fixtures/truth/schema.json` allows `asset_class` in equity/etf/bond/crypto/cash/null and txn type `reward`; the DB allows severity `info` (migration 0001).
+- Actual: all three rejected. Once W-05 serves real rows, any ETF holding, crypto reward or info-level issue fails response validation → HTTP 500. `ASSET_CLASS_LABELS[h.asset_class]` in `api/service.py` would also KeyError on `etf`/None.
+- Status: **fixed in e90a90b (verified on a loaded Postgres DB: types incl. reward pass through, no enum 500s)**
 
 ### BUG-015 · lead · low · two decisions numbered D-25
 - Commit: 837c856 (ingest "D-25 · Unmatched PDF lines become unparsed sections") and 57498fb (analyst "D-25 · No values outside an account's coverage")
@@ -158,6 +165,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | 7ce496b..e90a90b (D-28 renumber, AN-02..04/AN-07 flips, API over analytics) | ruff clean; tests/api 34 passed + 1 strict xfail (file-level issue without source_file, tracked). BUG-006/007/008 addressed in code (per-currency totals, cash not a holding, enums pass through); re-verify on Postgres pending. BUG-018 filed. Default LEDGER_API_BACKEND=recorded flagged to web for W-05. AN-02..04/AN-07 verification blocked: Docker/Postgres down after disk-full. |
 | 2026-11-30 | b52220f, c3c2519 (AN-02..AN-04, AN-07), re-run on committed HEAD 69fdc8b in a clean worktree | tests/mcp -k accounts/holdings 13, read_only 1, transactions/performance/exposure 18, issues/trace 11; tests/analytics 36 passed; full suite 458 passed + 1 xfail; ruff clean → all four confirmed. **Independent:** ledger.analytics.value_series on a loaded throwaway DB vs the QA oracle: 18/18 shared points equal to the cent with matching completeness (unpriced FLRB); extra points only on each CSV account's first day (oracle updated to include them, 86660b9). |
 | 2026-11-30 | 83d2f34..4378dfe (D-31 tools, held-out parser fixes, I-10, AN-05) | **I-10 confirmed:** first-run held-out report cdebdf3 (11:03:31, code 0b9668e) predates the first held-out-driven parser change 96b3ac3 (11:05:54); no ledger/ or fixtures/holdout change between 0b9668e and cdebdf3; the "First run (frozen)" block (rule P 98.2% / R 73.3%) is byte-identical at HEAD; `--holdout` rerun in a clean worktree reproduces "after fixes" rule 75/75 and dev rule 93/93 (fixes did not regress dev); tests/ingest + tests/fixtures 250 passed. Only rewrite on rerun is the "Current" header's commit hash. **AN-05 confirmed:** `-k oracle` 71 passed; answers are scored with evals.scoring against questions.yaml (built from truth), not against the tools themselves. |
+| 2026-11-30 | e90a90b on the real DB; 2a4790c/0073d70 (AN-06) | API with LEDGER_API_BACKEND=postgres on a loaded throwaway DB: health=postgres, 70 txns, the 7 expected issues + llm_unavailable, value-over-time 21/21 points match the QA oracle → BUG-006/007/008 fixed. BUG-019 filed (default exposure date). **AN-06 confirmed:** `-k runner` 56 passed (correct, wrong number, tolerance edge, correct unknown, hallucinated unknown each tested); `python -m evals.run` with no key exits 0 and writes "not run" + instructions; rerun leaves reports/ unchanged. |
 
 ## Phase audits
 
