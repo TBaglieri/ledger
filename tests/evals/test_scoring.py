@@ -110,6 +110,7 @@ def test_runner_correct_unknown_via_flag() -> None:
         "This cannot be determined from the available data.",
         "The data does not include that date.",
         "Not available: the value is flagged as missing.",
+        "You never bought NVDA, so there is no purchase price.",
     ],
 )
 def test_runner_correct_unknown_via_text(text: str) -> None:

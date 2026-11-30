@@ -65,6 +65,7 @@ _UNKNOWN_PATTERNS = [
     r"\b(?:does|do) not (?:include|contain|cover|have)\b",
     r"\binsufficient (?:data|information)\b",
     r"\bunable to (?:determine|answer)\b",
+    r"\bnever (?:held|bought|owned|purchased|traded)\b",
 ]
 _UNKNOWN_RE = re.compile("|".join(_UNKNOWN_PATTERNS), re.IGNORECASE)
 

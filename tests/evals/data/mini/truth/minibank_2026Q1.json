@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/statements/minibank_2026Q1.pdf",
+  "file_type": "pdf",
+  "institution": "Mini Bank",
+  "account": {
+    "account_id": "MB-1",
+    "name": "Mini Brokerage",
+    "base_currency": "USD",
+    "account_type": "brokerage"
+  },
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-03-31"
+  },
+  "opening_balance": {
+    "amount": "1000.00",
+    "currency": "USD",
+    "as_of": "2026-01-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 5
+    },
+    "raw_text": "bal 1000.00",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "4716.50",
+    "currency": "USD",
+    "as_of": "2026-03-31",
+    "location": {
+      "page": 1,
+      "line_or_row": 40
+    },
+    "raw_text": "bal 4716.50",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "transactions": [
+    {
+      "id": "mb-t001",
+      "date": "2026-01-02",
+      "date_raw": "2026-01-02",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "deposit",
+      "quantity": null,
+      "price": null,
+      "amount": "5000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 11
+      },
+      "raw_text": "row 1",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-t002",
+      "date": "2026-01-05",
+      "date_raw": "2026-01-05",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "ACME",
+      "description": "buy ACME",
+      "quantity": "10",
+      "price": "100.00",
+      "amount": "-1001.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 12
+      },
+      "raw_text": "row 2",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-t003",
+      "date": "2026-01-20",
+      "date_raw": "2026-01-20",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "ACME",
+      "description": "dividend ACME",
+      "quantity": null,
+      "price": null,
+      "amount": "12.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 13
+      },
+      "raw_text": "row 3",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-t004",
+      "date": "2026-02-01",
+      "date_raw": "2026-02-01",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "fee",
+      "quantity": null,
+      "price": null,
+      "amount": "-5.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 14
+      },
+      "raw_text": "row 4",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-t005",
+      "date": "2026-02-10",
+      "date_raw": "2026-02-10",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "split",
+      "symbol": "ACME",
+      "description": "split ACME",
+      "quantity": "20",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 15
+      },
+      "raw_text": "row 5",
+      "extraction_hint": "rule",
+      "split_ratio": "3:1"
+    },
+    {
+      "id": "mb-t006",
+      "date": "2026-02-15",
+      "date_raw": "2026-02-15",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "transfer_out",
+      "symbol": null,
+      "description": "transfer_out",
+      "quantity": null,
+      "price": null,
+      "amount": "-200.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 16
+      },
+      "raw_text": "row 6",
+      "extraction_hint": "rule",
+      "counterparty_account_id": "CR-1"
+    },
+    {
+      "id": "mb-t007",
+      "date": "2026-03-01",
+      "date_raw": "2026-03-01",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "QQQZ",
+      "description": "buy QQQZ",
+      "quantity": "2",
+      "price": "50.00",
+      "amount": "-100.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 17
+      },
+      "raw_text": "row 7",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-t008",
+      "date": "2026-03-05",
+      "date_raw": "2026-03-05",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "ACME",
+      "description": "dividend ACME",
+      "quantity": null,
+      "price": null,
+      "amount": "7.25",
+      "currency": "CAD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 18
+      },
+      "raw_text": "row 8",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "mb-h001",
+      "as_of": "2026-01-31",
+      "symbol": "ACME",
+      "description": "ACME",
+      "quantity": "10",
+      "price": "105.00",
+      "market_value": "1050.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 31
+      },
+      "raw_text": "holding 1",
+      "extraction_hint": "rule",
+      "cost_basis": "1001.00"
+    },
+    {
+      "id": "mb-h002",
+      "as_of": "2026-03-31",
+      "symbol": "ACME",
+      "description": "ACME",
+      "quantity": "30",
+      "price": "40.00",
+      "market_value": "1200.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 32
+      },
+      "raw_text": "holding 2",
+      "extraction_hint": "rule",
+      "cost_basis": "1001.00"
+    },
+    {
+      "id": "mb-h003",
+      "as_of": "2026-03-31",
+      "symbol": "QQQZ",
+      "description": "QQQZ",
+      "quantity": "2",
+      "price": "55.00",
+      "market_value": "110.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 33
+      },
+      "raw_text": "holding 3",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [
+    {
+      "check": "reconciliation",
+      "record_id": "closing_balance",
+      "location": {
+        "page": 1,
+        "line_or_row": 40
+      },
+      "detail": "off by 10.00",
+      "expected_difference": "10.00"
+    },
+    {
+      "check": "unknown_security",
+      "record_id": "mb-t007",
+      "location": {
+        "page": 1,
+        "line_or_row": 17
+      },
+      "detail": "QQQZ"
+    },
+    {
+      "check": "currency_mismatch",
+      "record_id": "mb-t008",
+      "location": {
+        "page": 1,
+        "line_or_row": 18
+      },
+      "detail": "CAD"
+    }
+  ]
+}

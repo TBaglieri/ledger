@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/statements/minicoin_CR-1.csv",
+  "file_type": "csv",
+  "institution": "MiniCoin",
+  "account": {
+    "account_id": "CR-1",
+    "name": "MiniCoin Wallet",
+    "base_currency": "USD",
+    "account_type": "crypto"
+  },
+  "period": {
+    "start": "2026-02-15",
+    "end": "2026-04-01"
+  },
+  "opening_balance": null,
+  "closing_balance": null,
+  "timezone": "UTC",
+  "timezone_convention": "utc_z",
+  "fee_format": "other_asset",
+  "transactions": [
+    {
+      "id": "cr-t001",
+      "date": "2026-02-15",
+      "date_raw": "2026-02-15",
+      "timestamp_utc": "2026-02-15T12:00:00Z",
+      "timestamp_raw": "2026-02-15T12:00:00Z",
+      "type": "transfer_in",
+      "symbol": null,
+      "description": "transfer_in",
+      "quantity": null,
+      "price": null,
+      "amount": "200.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 2
+      },
+      "raw_text": "row 1",
+      "extraction_hint": "rule",
+      "counterparty_account_id": "MB-1"
+    },
+    {
+      "id": "cr-t002",
+      "date": "2026-02-20",
+      "date_raw": "2026-02-20",
+      "timestamp_utc": "2026-02-20T12:00:00Z",
+      "timestamp_raw": "2026-02-20T12:00:00Z",
+      "type": "buy",
+      "symbol": "BTC",
+      "description": "buy BTC",
+      "quantity": "0.002",
+      "price": "50000.00",
+      "amount": "-100.00",
+      "currency": "USD",
+      "fee": "0.00001",
+      "fee_currency": "BTC",
+      "location": {
+        "page": null,
+        "line_or_row": 3
+      },
+      "raw_text": "row 2",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cr-t003",
+      "date": "2026-03-02",
+      "date_raw": "2026-03-02",
+      "timestamp_utc": "2026-03-02T12:00:00Z",
+      "timestamp_raw": "2026-03-02T12:00:00Z",
+      "type": "buy",
+      "symbol": "ETH",
+      "description": "buy ETH",
+      "quantity": "0.03",
+      "price": "3000.00",
+      "amount": "-90.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 4
+      },
+      "raw_text": "row 3",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cr-t004",
+      "date": "2026-03-02",
+      "date_raw": "2026-03-02",
+      "timestamp_utc": "2026-03-02T12:00:00Z",
+      "timestamp_raw": "2026-03-02T12:00:00Z",
+      "type": "buy",
+      "symbol": "ETH",
+      "description": "buy ETH",
+      "quantity": "0.03",
+      "price": "3000.00",
+      "amount": "-90.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "raw_text": "row 4",
+      "extraction_hint": "rule",
+      "duplicate_of": "cr-t003"
+    },
+    {
+      "id": "cr-t005",
+      "date": null,
+      "date_raw": null,
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "BTC",
+      "description": "sell BTC",
+      "quantity": "-0.0005",
+      "price": "60000.00",
+      "amount": "30.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 6
+      },
+      "raw_text": "row 5",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cr-t006",
+      "date": "2026-04-01",
+      "date_raw": "2026-04-01",
+      "timestamp_utc": "2026-04-01T12:00:00Z",
+      "timestamp_raw": "2026-04-01T12:00:00Z",
+      "type": "reward",
+      "symbol": "ETH",
+      "description": "reward ETH",
+      "quantity": "0.001",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 7
+      },
+      "raw_text": "row 6",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [],
+  "expected_issues": [
+    {
+      "check": "duplicate",
+      "record_id": "cr-t004",
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "detail": "dup of cr-t003"
+    },
+    {
+      "check": "missing_date",
+      "record_id": "cr-t005",
+      "location": {
+        "page": null,
+        "line_or_row": 6
+      },
+      "detail": "empty date"
+    }
+  ]
+}

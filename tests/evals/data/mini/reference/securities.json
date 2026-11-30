@@ -1,0 +1,26 @@
+[
+  {
+    "symbol": "ACME",
+    "name": "Acme Corp",
+    "asset_class": "equity",
+    "currency": "USD"
+  },
+  {
+    "symbol": "BTC",
+    "name": "Bitcoin",
+    "asset_class": "crypto",
+    "currency": "USD"
+  },
+  {
+    "symbol": "ETH",
+    "name": "Ether",
+    "asset_class": "crypto",
+    "currency": "USD"
+  },
+  {
+    "symbol": "VTI",
+    "name": "Vanguard Total",
+    "asset_class": "etf",
+    "currency": "USD"
+  }
+]
