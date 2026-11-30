@@ -52,3 +52,9 @@ def test_schema_ids_unique_and_issue_refs_resolve(truths):
         for tx in t["transactions"]:
             if tx.get("duplicate_of"):
                 assert tx["duplicate_of"] in ids
+
+
+def test_schema_truth_files_exist_so_validation_is_not_vacuous():
+    names = {p.name for p in truth_paths()}
+    assert len(names) >= 6, names
+    assert (TRUTH_DIR.parent / "reference" / "securities.json").is_file()
