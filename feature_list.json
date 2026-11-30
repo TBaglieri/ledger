@@ -249,7 +249,7 @@
         "Run the loader on fixtures/ and query validation_issues; every expected_issue in fixtures/truth is present with the right check and location, and there are no unexpected issues (or each extra one is explained in DECISIONS.md).",
         "Confirm by test that running validation does not change any row in transactions or holdings_snapshots."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-08",
