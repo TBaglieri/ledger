@@ -34,7 +34,7 @@
         "Run `uv run pytest tests/fixtures -q -k schema`; a test validates every fixtures/truth/*.json against schema.json and passes.",
         "Check claude-progress.md for an entry saying ingest and analyst were notified."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-02",
@@ -51,7 +51,7 @@
         "Run `git status --porcelain fixtures/`; there are no changes after the second run.",
         "Run `uv run pytest tests/fixtures -q -k determinism`; it passes."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-03",
@@ -67,7 +67,7 @@
         "Run `ls fixtures/statements/*.pdf`; there are at least 3 PDFs.",
         "Run `uv run pytest tests/fixtures -q -k pdf`; tests confirm each PDF has 2+ pages, at least one table spans a page break, footnotes exist, at least 2 date formats are used, and at least one truth record has extraction_hint='llm'."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-04",
@@ -83,7 +83,7 @@
         "Run `ls fixtures/statements/*.csv`; there are at least 3 CSVs.",
         "Run `uv run pytest tests/fixtures -q -k csv`; tests confirm the column sets differ, at least 2 timezone conventions and 3 fee formats are used, and every truth record carries timestamp_utc."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-05",
@@ -100,7 +100,7 @@
         "Open fixtures/README.md; it lists every deliberate problem with file and page/row.",
         "Run `uv run pytest tests/fixtures -q -k issues`; tests confirm a span of 6+ months and that expected_issues include at least: duplicate, missing_date, reconciliation, unknown_security, currency_mismatch, and that a split and a transfer exist in the truth."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-06",
@@ -116,7 +116,7 @@
         "Run `uv run pytest tests/fixtures -q -k provenance`; every raw_text is found at its location.",
         "Run `uv run pytest tests/fixtures -q -k arithmetic`; all balances are consistent except the documented deliberate failure, which is off by exactly the documented amount."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-01",
