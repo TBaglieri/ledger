@@ -41,3 +41,9 @@ Format:
 - Files: fixtures/truth/SCHEMA.md, fixtures/truth/schema.json, tests/fixtures/conftest.py, tests/fixtures/test_schema.py
 - Tests: uv run pytest tests/fixtures -q -k schema → 3 passed, 1 skipped (no truth files yet)
 - Problems / notes: passes flips once generated truth files validate (F-02).
+
+## 2026-11-30 · web · W-01 · done
+- What: FastAPI app (`api/main.py`, `create_app(repo)`), `Repository` protocol (`api/repository.py`), in-memory `MockRepository` with synthetic data shaped like the planned schema, and Decimal services for holdings totals, value over time and exposure (`api/service.py`). Endpoints: /api/health, /api/accounts, /api/securities, /api/holdings?date=&account_id=, /api/transactions (account_id/start/end/type/symbol/flagged/method), /api/portfolio/value-over-time, /api/exposure?by=&date=, /api/validation-issues?severity=, /api/provenance/{transaction|holding}/{id}.
+- Files: api/__init__.py, api/models.py, api/repository.py, api/mock_repository.py, api/service.py, api/main.py, tests/api/test_api.py
+- Tests: uv run pytest tests/api -q → 34 passed; uvicorn + curl /api/health → {"status":"ok","source":"mock"}
+- Problems / notes: Missing market values are null and excluded from sums with `is_complete: false` / `excluded[]`, never 0. Mock includes LLM rows, duplicate, missing date, unknown security, reconciliation gap, negative holding, currency mismatch, missing snapshot.
