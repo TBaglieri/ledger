@@ -42,7 +42,9 @@
       "category": "fixtures",
       "owner": "fixtures",
       "priority": 2,
-      "depends_on": ["F-01"],
+      "depends_on": [
+        "F-01"
+      ],
       "description": "Deterministic generator. fixtures/generate.py (reportlab for PDFs, csv module for CSVs) builds every fixture from a fixed seed and writes its truth JSON. Re-running it produces identical output (fix reportlab's creation date and document ID).",
       "steps": [
         "Run `uv run python fixtures/generate.py` twice in a row.",
@@ -57,7 +59,9 @@
       "category": "fixtures",
       "owner": "fixtures",
       "priority": 3,
-      "depends_on": ["F-02"],
+      "depends_on": [
+        "F-02"
+      ],
       "description": "At least 3 brokerage-style PDFs from 3 fictional institutions: each multi-page, at least one table that continues across a page break (with a repeated or missing header), footnotes, and inconsistent date formats (e.g. 03/14/2026, 14-Mar-2026, 2026-03-14). They include holdings snapshots, cash activity and trades. At least one PDF contains a section deliberately hard for plain table parsing (e.g. a prose 'corporate actions' paragraph or an irregular layout) marked extraction_hint='llm' in the truth.",
       "steps": [
         "Run `ls fixtures/statements/*.pdf`; there are at least 3 PDFs.",
@@ -71,7 +75,9 @@
       "category": "fixtures",
       "owner": "fixtures",
       "priority": 4,
-      "depends_on": ["F-02"],
+      "depends_on": [
+        "F-02"
+      ],
       "description": "At least 3 CSV exports from 3 fictional crypto/brokerage exchanges with different column names, different timezones (e.g. UTC, America/New_York with offsets, naive local time documented in the header or README), and different fee formats (separate fee column, fee embedded in amount, fee in a different asset).",
       "steps": [
         "Run `ls fixtures/statements/*.csv`; there are at least 3 CSVs.",
@@ -85,7 +91,10 @@
       "category": "fixtures",
       "owner": "fixtures",
       "priority": 5,
-      "depends_on": ["F-03", "F-04"],
+      "depends_on": [
+        "F-03",
+        "F-04"
+      ],
       "description": "Deliberate problems and coverage: data spans at least 6 months across the fixtures; includes at least one duplicate transaction, one missing date, one balance that doesn't reconcile, one stock split, one transfer between two of the fictional accounts, one unknown security, and one currency mismatch. Each is listed in the truth expected_issues[] (check name, file, location) and in fixtures/README.md.",
       "steps": [
         "Open fixtures/README.md; it lists every deliberate problem with file and page/row.",
@@ -99,7 +108,9 @@
       "category": "fixtures",
       "owner": "fixtures",
       "priority": 6,
-      "depends_on": ["F-05"],
+      "depends_on": [
+        "F-05"
+      ],
       "description": "Independent truth check. A test that, without using any ledger/ingest code, confirms every truth record's raw_text actually appears at its stated location (PDF: on that page of pdfplumber's extract_text(); CSV: on that physical line) and that every stated opening/closing balance and holding market value is arithmetically consistent with its transactions (except the deliberate reconciliation failure, which must be off by exactly its documented amount).",
       "steps": [
         "Run `uv run pytest tests/fixtures -q -k provenance`; every raw_text is found at its location.",
@@ -129,7 +140,9 @@
       "category": "parsers",
       "owner": "ingest",
       "priority": 2,
-      "depends_on": ["F-01"],
+      "depends_on": [
+        "F-01"
+      ],
       "description": "Parser interface. ledger/ingest: abstract BaseStatementParser (can_parse(path) -> bool, parse(path) -> ParsedStatement), typed dataclasses for ParsedStatement / ParsedTransaction / ParsedHolding / Provenance, and a registry that picks the right concrete parser for a file and errors clearly on unknown formats.",
       "steps": [
         "Run `uv run pytest tests/ingest -q -k interface`; tests cover the registry choosing parsers, an unknown file raising a clear error, and every parsed record carrying non-empty provenance."
@@ -142,7 +155,10 @@
       "category": "parsers",
       "owner": "ingest",
       "priority": 3,
-      "depends_on": ["I-02", "F-04"],
+      "depends_on": [
+        "I-02",
+        "F-04"
+      ],
       "description": "CSV parsers, one per exchange format, using pandas. Normalize timestamps to UTC, normalize the three fee formats, keep the original row text as raw_text and the physical line number as line_or_row.",
       "steps": [
         "Run `uv run pytest tests/ingest -q -k csv`; for every CSV fixture, parsed transactions match fixtures/truth exactly on every field (including timestamp_utc, fee, location and raw_text)."
@@ -155,7 +171,10 @@
       "category": "parsers",
       "owner": "ingest",
       "priority": 4,
-      "depends_on": ["I-02", "F-03"],
+      "depends_on": [
+        "I-02",
+        "F-03"
+      ],
       "description": "Rule-based PDF parsers (pdfplumber), one per institution layout: tables spanning pages, footnote markers stripped from values but kept in raw_text, all date formats in the fixtures, opening/closing balances, holdings snapshots. Sections plain parsing can't handle are reported as unparsed sections (not guessed).",
       "steps": [
         "Run `uv run pytest tests/ingest -q -k pdf`; every truth record with extraction_hint='rule' is parsed with exactly matching values, page, line_or_row and raw_text.",
@@ -169,7 +188,9 @@
       "category": "parsers",
       "owner": "ingest",
       "priority": 5,
-      "depends_on": ["I-04"],
+      "depends_on": [
+        "I-04"
+      ],
       "description": "LLM fallback for unparsed PDF sections only: Anthropic API with structured JSON output validated against a schema, results cached on disk in .cache/llm/ keyed by a hash of (model, prompt, section text), every value labeled extraction_method='llm'. Without ANTHROPIC_API_KEY it uses the cache if present, otherwise records a validation issue 'llm_unavailable' for that section (never guesses). Model comes from LEDGER_LLM_MODEL (default in DECISIONS.md).",
       "steps": [
         "Run `uv run pytest tests/ingest -q -k llm`; tests with a fake Anthropic client confirm: only unparsed sections are sent, output is schema-validated, a second call hits the cache with no API call, and values are labeled llm.",
@@ -183,7 +204,11 @@
       "category": "loader",
       "owner": "ingest",
       "priority": 6,
-      "depends_on": ["I-01", "I-03", "I-04"],
+      "depends_on": [
+        "I-01",
+        "I-03",
+        "I-04"
+      ],
       "description": "Loader CLI `uv run python -m ledger.ingest load <dir>`: parses every file and stores accounts, securities, transactions and holdings with one provenance row each. Idempotent: loading the same files twice gives identical row counts. Prints a summary (files, rows by method, issues).",
       "steps": [
         "Run ./init.sh (which calls the loader); it exits 0.",
@@ -198,7 +223,9 @@
       "category": "validation",
       "owner": "ingest",
       "priority": 7,
-      "depends_on": ["I-06"],
+      "depends_on": [
+        "I-06"
+      ],
       "description": "Validation engine (ledger/validate) with checks: reconciliation (opening + transactions = closing), duplicates, missing/invalid dates, unknown securities, negative holdings, currency mismatches. Each issue is stored in validation_issues with check name, severity, message, and a link to the affected rows/provenance. Data is never modified to make a check pass.",
       "steps": [
         "Run `uv run pytest tests/validate -q`; each check has unit tests for a passing case and a failing case.",
@@ -213,7 +240,10 @@
       "category": "reporting",
       "owner": "ingest",
       "priority": 8,
-      "depends_on": ["I-06", "F-06"],
+      "depends_on": [
+        "I-06",
+        "F-06"
+      ],
       "description": "Extraction accuracy report: `uv run python -m ledger.ingest.accuracy` compares parsed output with fixtures/truth and writes reports/extraction_accuracy.md with precision and recall per field and per extraction method (rule vs llm), plus a list of every mismatch with location.",
       "steps": [
         "Run `uv run python -m ledger.ingest.accuracy`; reports/extraction_accuracy.md is written.",
@@ -227,7 +257,9 @@
       "category": "schema",
       "owner": "ingest",
       "priority": 9,
-      "depends_on": ["I-07"],
+      "depends_on": [
+        "I-07"
+      ],
       "description": "Schema stable announcement: ledger/db/SCHEMA.md documents every table/column and the provenance model, including example SQL for 'holdings on a date' and 'trace a value to its source'. Message analyst and web that the schema is stable.",
       "steps": [
         "Open ledger/db/SCHEMA.md; it covers every table in the latest migration.",
@@ -242,7 +274,9 @@
       "category": "evals",
       "owner": "analyst",
       "priority": 1,
-      "depends_on": ["F-05"],
+      "depends_on": [
+        "F-05"
+      ],
       "early_start": true,
       "description": "Eval question set: evals/questions.yaml with 40+ questions, each with id, category (lookup | aggregation | multi_step | flagged_data | unknown), question text, expected answer (exact value + unit, or the literal answer 'unknown'), tolerance, and a short derivation citing the truth files. Expected answers are computed by evals/build_expected.py from fixtures/truth only (never from the database or parser output).",
       "steps": [
@@ -252,12 +286,33 @@
       "passes": false
     },
     {
+      "id": "AN-07",
+      "phase": "B",
+      "category": "analytics",
+      "owner": "analyst",
+      "priority": 2,
+      "depends_on": [
+        "F-05",
+        "I-06"
+      ],
+      "early_start": true,
+      "description": "Shared analytics module ledger/analytics/ (D-16): holdings_on(date), derived positions for transaction-only accounts, valuation (D-15), portfolio value series, exposure(by), performance(period) (D-17), all grouped by currency (D-14) and returning the source ids needed to trace each number. Used by both the MCP server and the API.",
+      "steps": [
+        "Run `uv run pytest tests/analytics -q`; tests against a throwaway database loaded with fixtures compare holdings, derived positions, account values, exposure and performance to values computed independently from fixtures/truth.",
+        "Confirm by test that no function returns a total mixing two currencies, and that an unpriced derived position has value null (not 0).",
+        "Confirm by grep that ledger/mcp/ and api/ import ledger.analytics for these numbers rather than re-implementing them."
+      ],
+      "passes": false
+    },
+    {
       "id": "AN-02",
       "phase": "B",
       "category": "mcp",
       "owner": "analyst",
       "priority": 2,
-      "depends_on": ["I-09"],
+      "depends_on": [
+        "I-09"
+      ],
       "description": "MCP server (official Python MCP SDK, stdio) in ledger/mcp/, run with `uv run python -m ledger.mcp`. Read-only database access (read-only transactions). First tools: list_accounts, get_holdings(date).",
       "steps": [
         "Run `uv run pytest tests/mcp -q -k 'accounts or holdings'`; tests call the tools through an in-process MCP client against a throwaway database loaded with fixtures and compare results to fixtures/truth.",
@@ -271,7 +326,9 @@
       "category": "mcp",
       "owner": "analyst",
       "priority": 3,
-      "depends_on": ["AN-02"],
+      "depends_on": [
+        "AN-02"
+      ],
       "description": "MCP tools get_transactions(filters: account, symbol, type, date range), get_performance(period), get_exposure(by: asset_class | security | account | currency). All math in SQL or Python with Decimal. Each numeric result includes the ids needed to trace it.",
       "steps": [
         "Run `uv run pytest tests/mcp -q -k 'transactions or performance or exposure'`; results match values computed independently from fixtures/truth."
@@ -284,7 +341,9 @@
       "category": "mcp",
       "owner": "analyst",
       "priority": 4,
-      "depends_on": ["AN-02"],
+      "depends_on": [
+        "AN-02"
+      ],
       "description": "MCP tools get_validation_issues and trace_value(id): trace_value returns source_file, page, line_or_row, extraction_method and raw_text for a transaction or holding id.",
       "steps": [
         "Run `uv run pytest tests/mcp -q -k 'issues or trace'`; validation issues match the truth expected_issues and trace_value returns exactly the truth location and raw_text for sampled records."
@@ -297,7 +356,11 @@
       "category": "evals",
       "owner": "analyst",
       "priority": 5,
-      "depends_on": ["AN-01", "AN-03", "AN-04"],
+      "depends_on": [
+        "AN-01",
+        "AN-03",
+        "AN-04"
+      ],
       "description": "Tool-path oracle: for every eval question, a scripted (non-LLM) sequence of MCP tool calls produces the expected answer. Proves the tools can answer every question correctly, so eval failures are model failures, not tool bugs.",
       "steps": [
         "Run `uv run pytest tests/evals -q -k oracle`; every question's scripted tool path yields its expected answer (unknown questions: the tools return no data or a flagged issue)."
@@ -310,7 +373,9 @@
       "category": "evals",
       "owner": "analyst",
       "priority": 6,
-      "depends_on": ["AN-05"],
+      "depends_on": [
+        "AN-05"
+      ],
       "description": "Eval runner `uv run python -m evals.run`: asks Claude each question with the MCP tools available, requires a structured final answer, scores automatically (numeric tolerance, normalized strings, 'unknown' detection), and writes reports/eval_results.md with an accuracy table by category and a written analysis of failure categories. Without ANTHROPIC_API_KEY it exits cleanly and writes a report saying it was not run, with exact instructions.",
       "steps": [
         "Run `uv run pytest tests/evals -q -k runner`; tests with a fake model cover a correct answer, a wrong number, a tolerance edge case, a correct 'unknown', and a hallucinated answer to an unknown question.",
@@ -355,7 +420,10 @@
       "category": "web",
       "owner": "web",
       "priority": 3,
-      "depends_on": ["W-01", "W-02"],
+      "depends_on": [
+        "W-01",
+        "W-02"
+      ],
       "description": "Dashboard views: portfolio value over time chart, holdings table, and exposure breakdown. LLM-extracted and flagged values are visibly marked. Stable data-testid attributes on every number and panel.",
       "steps": [
         "Run `cd web && npm test`; component tests cover the chart, holdings and exposure views rendering API data.",
@@ -369,7 +437,9 @@
       "category": "web",
       "owner": "web",
       "priority": 4,
-      "depends_on": ["W-03"],
+      "depends_on": [
+        "W-03"
+      ],
       "description": "Transactions table with filters; clicking any number opens a source panel showing file, page, line/row, extraction method and raw text (from /api/provenance). Validation issues panel listing every issue with links to the affected rows.",
       "steps": [
         "Run `cd web && npm test`; tests cover opening the source panel and the issues panel.",
@@ -383,7 +453,11 @@
       "category": "api",
       "owner": "web",
       "priority": 5,
-      "depends_on": ["W-01", "I-09"],
+      "depends_on": [
+        "W-01",
+        "I-09",
+        "AN-07"
+      ],
       "description": "Switch the API to the real Postgres repository (DATABASE_URL), keeping the mock only for unit tests. API tests run against a throwaway database loaded with fixtures (ledger/db/testing.py) and the numbers match fixtures/truth.",
       "steps": [
         "Run `uv run pytest tests/api -q`; tests against the loaded throwaway DB compare holdings, transactions and provenance to fixtures/truth.",
@@ -397,7 +471,9 @@
       "category": "e2e",
       "owner": "qa",
       "priority": 1,
-      "depends_on": ["W-02"],
+      "depends_on": [
+        "W-02"
+      ],
       "early_start": true,
       "description": "Playwright end-to-end harness in tests/e2e (pytest-playwright, marked e2e): starts the API and the built web app on free ports, opens the dashboard in Chromium, and fails on console errors.",
       "steps": [
@@ -411,7 +487,11 @@
       "category": "e2e",
       "owner": "qa",
       "priority": 2,
-      "depends_on": ["Q-01", "W-04", "W-05"],
+      "depends_on": [
+        "Q-01",
+        "W-04",
+        "W-05"
+      ],
       "description": "E2E traceability: click transaction amounts and holding values in the browser and check the source panel shows exactly the truth source_file, page, line_or_row and raw_text for sampled records from every fixture file, including an LLM-labeled one.",
       "steps": [
         "Run `uv run pytest -m e2e -q -k trace`; it passes."
@@ -424,7 +504,11 @@
       "category": "e2e",
       "owner": "qa",
       "priority": 3,
-      "depends_on": ["Q-01", "W-04", "W-05"],
+      "depends_on": [
+        "Q-01",
+        "W-04",
+        "W-05"
+      ],
       "description": "E2E numbers: totals and holdings shown in the dashboard equal values computed from fixtures/truth, and the validation issues panel shows every expected issue.",
       "steps": [
         "Run `uv run pytest -m e2e -q -k 'totals or issues'`; it passes."
@@ -451,7 +535,10 @@
       "category": "docs",
       "owner": "lead",
       "priority": 2,
-      "depends_on": ["I-08", "AN-06"],
+      "depends_on": [
+        "I-08",
+        "AN-06"
+      ],
       "description": "README.md: one-paragraph pitch, Mermaid architecture diagram, setup in under 5 commands, latest extraction accuracy and eval numbers.",
       "steps": [
         "Follow the README setup commands on a clean checkout; they work in under 5 commands.",

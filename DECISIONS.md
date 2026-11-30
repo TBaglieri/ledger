@@ -54,7 +54,7 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 | `tests/test_smoke.py` | lead |
 | `tests/fixtures/` | fixtures |
 | `tests/db/`, `tests/ingest/`, `tests/validate/` | ingest |
-| `tests/mcp/`, `tests/evals/` | analyst |
+| `tests/mcp/`, `tests/evals/`, `tests/analytics/` (and `ledger/analytics/`, see D-16) | analyst |
 | `tests/api/` | web |
 | `tests/e2e/` | qa |
 | `web/src/**/*.test.tsx` | web |
@@ -65,3 +65,25 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 
 ## D-13 · Root files owned by the lead (lead)
 `pyproject.toml`/`uv.lock` (anyone may `uv add` a dependency, but must commit `pyproject.toml` and `uv.lock` right away in their own commit), `init.sh`, `.github/`, `CLAUDE.md`, `README.md`, `feature_list.json` (items/steps; owners flip their own `passes`), `DECISIONS.md` (append-only, anyone), `claude-progress.md` (append-only, anyone), `reports/blocked.md` (append-only, anyone), `ledger/__init__.py`.
+
+## D-14 · Never add amounts across currencies (lead)
+**Context:** QA's BUG-007 found the mock API summing values across currencies. The fixtures have no FX rates.
+**Decision:** Every total (portfolio value, exposure, performance, cash) is **grouped by currency**. With no FX rate source in the data, there's no single combined total. The dashboard and MCP tools show one figure per currency, and a question asking for a combined total in one currency has the correct answer "unknown (no FX rates)".
+**Not chosen:** Hard-coded or fetched FX rates. Hard-coded rates would be made-up data. Fetched rates would add an external service and make the numbers untraceable to the source files.
+
+## D-15 · How accounts are valued (lead)
+**Context:** PDF statements give holdings and a cash closing balance. The CSV exchange exports give neither, only transactions.
+**Decision:**
+- **Statement accounts (PDF):** value at a statement's `as_of` = sum(`holdings.market_value`) + `closing_balance.amount`, exactly as stated, per currency (the truth contract in fixtures/truth/SCHEMA.md). Each point is traceable to the holding and balance lines.
+- **Transaction-only accounts (CSV):** positions are **derived** as the cumulative sum of signed `quantity` per symbol up to the date. A fee paid in another asset reduces that asset. Cash per currency is the cumulative sum of `amount`. Each position is valued at the **last trade price for that symbol in that account on or before the date** (`valuation_method = "last_trade_price"`), traced to that trade row. With no such price, the value is **null ("unpriced")**, never 0. Derived values are labeled `derived` in the API, the MCP results and the UI.
+- **Series points:** statement accounts at each statement `as_of`; transaction-only accounts at each month-end within their data range.
+- A derived negative position is not clamped. It surfaces as a `negative_holding` issue (if the validator raises one), never silently fixed.
+**Not chosen:** Excluding CSV accounts from portfolio value (hides half the data); external price feeds (untraceable, needs network/service).
+
+## D-16 · One shared analytics module (lead)
+**Decision:** Portfolio math (holdings on a date, derived positions, valuation, value series, exposure, performance) lives in **`ledger/analytics/`, owned by analyst**. Both the MCP server and the FastAPI layer (W-05) call it, so the dashboard and the AI can never disagree on a number. It reads Postgres through SQL and does the arithmetic in SQL or with Python `Decimal`.
+**Not chosen:** The MCP server and the API each computing their own numbers, which would make it easy for the two to drift apart, and QA would chase mismatches all night.
+
+## D-17 · Performance definition (lead)
+**Decision:** `get_performance(period)`, per account and per currency: `start_value`, `end_value`, `net_external_flows` (deposits − withdrawals ± transfers in that currency), `gain = end − start − flows`, `simple_return = gain / start_value` (null if start_value is null or 0). It uses the valuation points from D-15 nearest on or before each period boundary, and reports which dates it used.
+**Not chosen:** Time-weighted or Modified Dietz returns. They're more precise but harder to verify by hand against ground truth, and there's too little data for the difference to matter.
