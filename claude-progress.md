@@ -47,3 +47,9 @@ Format:
 - Files: api/__init__.py, api/models.py, api/repository.py, api/mock_repository.py, api/service.py, api/main.py, tests/api/test_api.py
 - Tests: uv run pytest tests/api -q → 34 passed; uvicorn + curl /api/health → {"status":"ok","source":"mock"}
 - Problems / notes: Missing market values are null and excluded from sums with `is_complete: false` / `excluded[]`, never 0. Mock includes LLM rows, duplicate, missing date, unknown security, reconciliation gap, negative holding, currency mismatch, missing snapshot.
+
+## 2026-11-30 · qa · Q-04 / Q-03 prep · partial
+- What: Review passes over 911ff87..f443e80. Re-ran steps for I-01, I-02, W-01, I-05 → all confirmed (none set back). Filed BUG-001..014 (see reports/bugs.md); BUG-004 fixed in 03ab29b. Built independent D-14/D-15/D-19/D-20 truth oracle for Q-03 (tests/e2e/truth_oracle.py) with hand-computed tests on analyst's mini truth; e2e auto-marker now only applies to browser/server tests so the oracle tests run in CI.
+- Files: reports/bugs.md, tests/e2e/conftest.py, tests/e2e/truth_oracle.py, tests/e2e/test_truth_oracle.py
+- Tests: committed HEAD f443e80 → ruff clean, 150 passed / 3 skipped; CI green.
+- Problems / notes: Q-01 blocked on W-02 (web/package.json not committed). F-01 treated as not passing until truth JSONs exist (agreed with lead).
