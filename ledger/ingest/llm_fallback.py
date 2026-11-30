@@ -35,7 +35,7 @@ from ledger.ingest.models import (
 )
 
 DEFAULT_MODEL = "claude-sonnet-5-5"  # D-10
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"  # v2: split_ratio, counterparty_account_id
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE_DIR = REPO_ROOT / ".cache" / "llm"
 
@@ -61,6 +61,8 @@ _TXN_FIELDS: dict[str, Any] = {
     "currency": {"type": "string"},
     "fee": _NULLABLE_STR,
     "fee_currency": _NULLABLE_STR,
+    "counterparty_account_id": _NULLABLE_STR,
+    "split_ratio": _NULLABLE_STR,
 }
 _HOLDING_FIELDS: dict[str, Any] = {
     "line_offset": {"type": "integer"},
@@ -172,7 +174,9 @@ def build_prompt(section: UnparsedSection) -> str:
         "lines it spans). Transaction types: " + ", ".join(sorted(TXN_TYPES)) + ". "
         "Sign conventions: amount is the signed net cash effect on the account (buys negative; "
         "sells, dividends, interest and deposits positive); quantity is the signed change in "
-        "the position (null for pure cash rows). date_raw is the date text exactly as written. "
+        "the position (null for pure cash rows; for a split, the shares added). For splits give "
+        "split_ratio as 'new:old' (e.g. '3:1') and amount 0.00. For transfers between accounts "
+        "give counterparty_account_id as printed. date_raw is the date text exactly as written. "
         "If the year is not written, take it from the context."
     )
 
@@ -204,6 +208,14 @@ def _str(value: Any, name: str, *, nullable: bool) -> str | None:
         return None
     if not isinstance(value, str):
         raise InvalidOutputError(f"{name}: expected string, got {value!r}")
+    return value
+
+
+def _split_ratio(value: Any, name: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+:[0-9]+", value):
+        raise InvalidOutputError(f"{name}: expected 'new:old' like '3:1', got {value!r}")
     return value
 
 
@@ -369,6 +381,10 @@ class LLMFallback:
                     fee=_decimal(r["fee"], f"{n}.fee", nullable=True),
                     fee_currency=_str(r["fee_currency"], f"{n}.fee_currency", nullable=True),
                     provenance=self._location(section, r, n, served_by),
+                    counterparty_account_id=_str(
+                        r["counterparty_account_id"], f"{n}.counterparty_account_id", nullable=True
+                    ),
+                    split_ratio=_split_ratio(r["split_ratio"], f"{n}.split_ratio"),
                 )
             )
         for i, r in enumerate(data["holdings"]):

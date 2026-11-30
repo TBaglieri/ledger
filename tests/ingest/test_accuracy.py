@@ -105,3 +105,13 @@ def test_accuracy_decimal_equality_ignores_trailing_zeros() -> None:
     cells = compare_statement(TRUTH, STMT)
     price = [c for c in cells if c.field == "price" and c.location == (1, 5)]
     assert all(c.correct for c in price)
+
+
+def test_accuracy_report_lists_each_kind_of_mismatch() -> None:
+    from ledger.ingest.accuracy import render_report
+
+    md = render_report(compare_statement(TRUTH, STMT), files=[SRC])
+    assert "1 missed records, 1 spurious records, 1 wrong values" in md
+    assert "| t-t003 | transaction | llm |" in md  # missed llm record
+    assert "| t-t002 | amount | rule | rule | `-10.00` | `-11` |" in md
+    assert "## Per method" in md and "## Per field" in md

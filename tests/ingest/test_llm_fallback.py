@@ -41,6 +41,8 @@ GOOD = {
             "currency": "USD",
             "fee": None,
             "fee_currency": None,
+            "counterparty_account_id": None,
+            "split_ratio": None,
         },
         {
             "line_offset": 2,
@@ -56,6 +58,8 @@ GOOD = {
             "currency": "USD",
             "fee": None,
             "fee_currency": None,
+            "counterparty_account_id": None,
+            "split_ratio": None,
         },
     ],
     "holdings": [],
@@ -186,3 +190,21 @@ def test_llm_statement_without_unparsed_sections_makes_no_call(tmp_path: Path) -
     )
     apply_llm_fallback(stmt, _fb(tmp_path, client))
     assert client.calls == []
+
+
+def test_llm_schema_carries_split_ratio_and_counterparty(tmp_path: Path) -> None:
+    split = {
+        **GOOD["transactions"][0],
+        "type": "split",
+        "symbol": "ACME",
+        "quantity": "80",
+        "amount": "0.00",
+        "split_ratio": "3:1",
+        "counterparty_account_id": None,
+    }
+    res = _fb(tmp_path, FakeClient({"transactions": [split], "holdings": []})).extract(SECTION)
+    assert not res.issues
+    assert res.transactions[0].split_ratio == "3:1"
+    bad = {**split, "split_ratio": "three-for-one"}
+    res = _fb(tmp_path / "b", FakeClient({"transactions": [bad], "holdings": []})).extract(SECTION)
+    assert [i.check_name for i in res.issues] == ["llm_invalid_output"]

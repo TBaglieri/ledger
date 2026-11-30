@@ -346,19 +346,60 @@ def render_report(cells: list[Cell], *, files: Sequence[str], notes: Sequence[st
             f"{sum(1 for r in rs if r[0].parsed_method)} | "
             f"{sum(all(c.correct for c in r) for r in rs)} |"
         )
-    bad = [c for c in cells if not c.correct]
-    lines += ["", f"## Mismatches ({len(bad)})", ""]
-    if not bad:
+
+    def where(c: Cell) -> str:
+        return f"`{Path(c.source_file).name}` | {c.location[0] or ''} | {c.location[1]}"
+
+    order = sorted(
+        recs.items(), key=lambda kv: (kv[0][0], kv[1][0].location[0] or 0, kv[1][0].location[1])
+    )
+    missed = [r for _, r in order if r[0].parsed_method is None]
+    spurious = [r for _, r in order if r[0].truth_hint is None]
+    wrong = [
+        c for _, r in order if r[0].parsed_method and r[0].truth_hint for c in r if not c.correct
+    ]
+    lines += [
+        "",
+        f"## Mismatches ({len(missed)} missed records, {len(spurious)} spurious records, "
+        f"{len(wrong)} wrong values)",
+        "",
+    ]
+    if not (missed or spurious or wrong):
         lines.append("None: every value matches the truth.")
-    else:
+    if missed:
         lines += [
+            "### Missed records (in truth, not extracted)",
+            "",
+            "| File | Page | Line | Record | Kind | Hint | Truth raw_text |",
+            "|---|---:|---:|---|---|---|---|",
+        ]
+        for r in missed:
+            raw = next((c.expected for c in r if c.field == "raw_text"), None)
+            lines.append(
+                f"| {where(r[0])} | {r[0].record} | {r[0].kind} | {r[0].truth_hint} | {_fmt(raw)} |"
+            )
+        lines.append("")
+    if spurious:
+        lines += [
+            "### Spurious records (extracted, not in truth)",
+            "",
+            "| File | Page | Line | Kind | Method | raw_text |",
+            "|---|---:|---:|---|---|---|",
+        ]
+        for r in spurious:
+            raw = next((c.got for c in r if c.field == "raw_text"), None)
+            lines.append(f"| {where(r[0])} | {r[0].kind} | {r[0].parsed_method} | {_fmt(raw)} |")
+        lines.append("")
+    if wrong:
+        lines += [
+            "### Wrong values",
+            "",
             "| File | Page | Line | Record | Field | Hint | Method | Expected | Got |",
             "|---|---:|---:|---|---|---|---|---|---|",
         ]
-        for c in sorted(bad, key=lambda c: (c.source_file, c.location[0] or 0, c.location[1])):
+        for c in wrong:
             lines.append(
-                f"| `{Path(c.source_file).name}` | {c.location[0] or ''} | {c.location[1]} | "
-                f"{c.record} | {c.field} | {c.truth_hint or '-'} | {c.parsed_method or '-'} | "
+                f"| {where(c)} | {c.record} | {c.field} | {c.truth_hint} | {c.parsed_method} | "
                 f"{_fmt(c.expected)} | {_fmt(c.got)} |"
             )
     return "\n".join(lines) + "\n"
@@ -382,6 +423,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             "ANTHROPIC_API_KEY is not set: sections needing the LLM fallback were only "
             "extracted if cached in `.cache/llm/`; the rest count as recall misses (D-02)."
         )
+    notes.append(
+        "Fields are compared exactly. For prose (llm) records the truth `description` is a "
+        "human summary, so an LLM description rarely matches it word for word; judge llm "
+        "records on the numeric and date fields."
+    )
     for tf in truth_files:
         truth = json.loads(tf.read_text())
         src = truth["source_file"]
