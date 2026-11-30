@@ -129,6 +129,20 @@ class UnparsedSection:
         return "\n".join(self.lines)
 
 
+@dataclass(frozen=True)
+class ParsedIssue:
+    """A problem found while parsing (e.g. llm_unavailable). Stored in validation_issues."""
+
+    check_name: str
+    severity: Literal["error", "warning", "info"]
+    message: str
+    source_file: str
+    page: int | None
+    line_or_row: int | None
+    raw_text: str | None = None
+    details: dict[str, str] = field(default_factory=dict)
+
+
 @dataclass
 class ParsedStatement:
     source_file: str
@@ -144,6 +158,7 @@ class ParsedStatement:
     transactions: list[ParsedTransaction] = field(default_factory=list)
     holdings: list[ParsedHolding] = field(default_factory=list)
     unparsed_sections: list[UnparsedSection] = field(default_factory=list)
+    issues: list[ParsedIssue] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
     def records(self) -> list[ParsedTransaction | ParsedHolding | ParsedBalance]:
