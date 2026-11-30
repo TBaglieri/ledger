@@ -23,7 +23,7 @@ flowchart LR
 
 ## Setup
 
-Needs Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 20+, and either Docker or a local Postgres 17 (`init.sh` uses Docker Compose when it's running, otherwise a project-local cluster in `.pgdata/`).
+Needs Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.12+, and either Docker or a local Postgres 17 (`init.sh` uses Docker Compose when it's running, otherwise a project-local cluster in `.pgdata/`).
 
 ```bash
 git clone https://github.com/TBaglieri/ledger.git && cd ledger
