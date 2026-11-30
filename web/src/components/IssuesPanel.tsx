@@ -77,9 +77,14 @@ export function IssuesPanel({ issues, onJump }: Props) {
                   {refLabel(i.ref)}
                   <span className="issue-acct">Show source</span>
                 </button>
-              ) : (
-                <span className="issue-link static" data-testid={`issue-nolink-${i.id}`} title="This issue is about a section of the file, not one row">
+              ) : typeof i.details.raw_text === 'string' && i.source_file ? (
+                <button type="button" className="issue-link" data-testid={`issue-link-${i.id}`} onClick={() => onJump(i)}>
                   Whole section
+                  <span className="issue-acct">Show text</span>
+                </button>
+              ) : (
+                <span className="issue-link static" data-testid={`issue-nolink-${i.id}`} title="No location was recorded for this issue">
+                  No location
                 </span>
               )}
             </li>

@@ -59,7 +59,29 @@ export default function App() {
   const ctx = useMemo(() => ({ open, focus }), [open, focus])
 
   const jump = (issue: ValidationIssue) => {
-    if (!issue.ref) return
+    if (!issue.ref) {
+      // File-level issue (e.g. llm_unavailable, D-30): show the section text it is about.
+      const d = issue.details
+      if (typeof d.raw_text !== 'string' || !issue.source_file) return
+      setSource({
+        refs: [],
+        inline: [
+          {
+            ref: `issue:${issue.id}`,
+            source_file: issue.source_file,
+            page: issue.page ?? (typeof d.page === 'number' ? d.page : null),
+            line_or_row: issue.line_or_row ?? (typeof d.line_or_row === 'number' ? d.line_or_row : null),
+            raw_text: d.raw_text,
+            method: issue.check === 'llm_unavailable' ? 'not_extracted' : 'rule',
+          },
+        ],
+        fieldLabel: null,
+        subject: `section flagged by issue #${issue.id}`,
+        value: null,
+        format: 'text',
+      })
+      return
+    }
     if (issue.ref.startsWith('transaction:')) setTxFilters({})
     setFocus(issue.ref)
     setSource({ refs: [issue.ref], fieldLabel: null, subject: `${issue.ref.replace(':', ' #')}`, value: null, format: 'text' })

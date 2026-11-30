@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { api } from '../api/client'
-import type { Provenance, ProvenanceResponse, ValidationIssue } from '../api/types'
+import type { ProvenanceResponse, ValidationIssue } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
 import { display, rawTextCandidates } from '../lib/format'
 import type { SourceTarget } from '../source'
@@ -73,13 +73,21 @@ function RawText({ raw, firstLine, target }: { raw: string; firstLine: number; t
   )
 }
 
-function Method({ p }: { p: Provenance }) {
+function Method({ method, model }: { method: string; model?: string | null | undefined }) {
+  if (method === 'not_extracted') {
+    return (
+      <div className="method method-llm" data-testid="source-method" data-method="not_extracted">
+        <strong>Not extracted.</strong> This section needs the LLM fallback, which isn’t available, so no
+        records were read from it
+      </div>
+    )
+  }
   return (
-    <div className={`method method-${p.extraction_method}`} data-testid="source-method" data-method={p.extraction_method}>
-      {p.extraction_method === 'llm' ? (
+    <div className={`method method-${method}`} data-testid="source-method" data-method={method}>
+      {method === 'llm' ? (
         <>
           <strong>LLM</strong> read this line (the rule-based parser couldn’t)
-          {p.llm_model ? <span className="model"> using {p.llm_model}</span> : null}
+          {model ? <span className="model"> using {model}</span> : null}
         </>
       ) : (
         <>
@@ -90,31 +98,54 @@ function Method({ p }: { p: Provenance }) {
   )
 }
 
-function Excerpt({ item, target }: { item: ProvenanceResponse; target: SourceTarget }) {
+interface ExcerptData {
+  ref: string
+  source_file: string
+  page: number | null
+  line_or_row: number | null
+  raw_text: string
+  method: string
+  model?: string | null
+}
+
+function fromApi(item: ProvenanceResponse): ExcerptData {
   const p = item.provenance
-  const isCsv = p.page === null
+  return {
+    ref: item.ref,
+    source_file: p.source_file,
+    page: p.page,
+    line_or_row: p.line_or_row,
+    raw_text: p.raw_text,
+    method: p.extraction_method,
+    model: p.llm_model,
+  }
+}
+
+function Excerpt({ item, target }: { item: ExcerptData; target: SourceTarget }) {
+  const isCsv = item.source_file.endsWith('.csv')
   return (
     <figure className="excerpt" data-testid="source-item" data-ref={item.ref}>
+      <Method method={item.method} model={item.model} />
       <dl className="loc">
         <div>
           <dt>File</dt>
-          <dd data-testid="source-file">{p.source_file}</dd>
+          <dd data-testid="source-file">{item.source_file}</dd>
         </div>
         <div>
           <dt>Page</dt>
-          <dd data-testid="source-page" data-page={p.page ?? ''}>
-            {p.page ?? 'No pages (CSV file)'}
+          <dd data-testid="source-page" data-page={item.page ?? ''}>
+            {item.page ?? (isCsv ? 'No pages (CSV file)' : 'Not recorded')}
           </dd>
         </div>
         <div>
           <dt>{isCsv ? 'Line in file' : 'Line on page'}</dt>
-          <dd data-testid="source-line">{p.line_or_row}</dd>
+          <dd data-testid="source-line">{item.line_or_row ?? 'Not recorded'}</dd>
         </div>
       </dl>
-      <RawText raw={p.raw_text} firstLine={p.line_or_row} target={target} />
+      <RawText raw={item.raw_text} firstLine={item.line_or_row ?? 1} target={target} />
       <figcaption>
         <span className="ref">{item.ref}</span>
-        {isCsv ? 'Exact line from the CSV export. Line 1 is the header.' : 'Exact text pdfplumber extracted from this line of the page.'}
+        {isCsv ? 'Exact line from the CSV export. Line 1 is the header.' : 'Exact text pdfplumber extracted from the page.'}
       </figcaption>
     </figure>
   )
@@ -124,9 +155,13 @@ export function SourcePanel({ target, issues, onClose }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const refs = target.refs.slice(0, MAX_SOURCES)
   const key = refs.join(' ')
-  const res = useAsync(key, () => api.provenance(refs))
-  const current = res.loading ? undefined : res.data
-  const recordIssues = issues.filter((i) => i.ref !== null && target.refs.includes(i.ref))
+  const res = useAsync(key, () => (refs.length ? api.provenance(refs) : Promise.resolve([])))
+  const fetched = res.loading ? undefined : res.data
+  const current: ExcerptData[] | undefined = fetched && [...(target.inline ?? []), ...fetched.map(fromApi)]
+  const inlineIds = new Set((target.inline ?? []).map((x) => x.ref))
+  const recordIssues = issues.filter(
+    (i) => (i.ref !== null && target.refs.includes(i.ref)) || inlineIds.has(`issue:${i.id}`),
+  )
 
   useEffect(() => {
     headingRef.current?.focus()
@@ -140,8 +175,7 @@ export function SourcePanel({ target, issues, onClose }: Props) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const first = current?.[0]
-  const llm = current?.some((c) => c.provenance.extraction_method === 'llm') ?? false
+  const llm = current?.some((c) => c.method === 'llm') ?? false
 
   return (
     <aside className="source-panel" data-testid="source-panel" aria-labelledby="source-heading">
@@ -179,7 +213,6 @@ export function SourcePanel({ target, issues, onClose }: Props) {
         </p>
       )}
 
-      {first && <Method p={first.provenance} />}
       {llm && (
         <p className="llm-warning" data-testid="source-llm-warning">
           A language model extracted {current && current.length > 1 ? 'at least one of these lines' : 'this value'}.

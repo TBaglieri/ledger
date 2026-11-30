@@ -212,10 +212,32 @@ describe('Validation issues panel', () => {
     expect(within(panel).getByTestId(`issue-badge-${issue.id}`)).toBeInTheDocument()
   })
 
-  it('a file-level issue shows where it is, without a row link', async () => {
+  it('a file-level issue (llm_unavailable) opens the section text it is about (D-30)', async () => {
     render(<App />)
     const issue = data.issues.find((i) => i.ref === null)!
-    expect(await screen.findByTestId(`issue-nolink-${issue.id}`)).toBeInTheDocument()
-    expect(screen.getByTestId(`issue-location-${issue.id}`)).toHaveTextContent(issue.source_file!.split('/').at(-1)!)
+    expect(await screen.findByTestId(`issue-location-${issue.id}`)).toHaveTextContent(issue.source_file!.split('/').at(-1)!)
+    await userEvent.click(screen.getByTestId(`issue-link-${issue.id}`))
+    const panel = await screen.findByTestId('source-panel')
+    const item = await within(panel).findByTestId('source-item')
+    expect(item).toHaveAttribute('data-ref', `issue:${issue.id}`)
+    expect(within(item).getByTestId('source-file')).toHaveTextContent(issue.source_file!)
+    expect(within(item).getByTestId('source-page')).toHaveAttribute('data-page', String(issue.page))
+    expect(within(item).getByTestId('source-method')).toHaveAttribute('data-method', 'not_extracted')
+    expect(within(item).getByTestId('source-raw-text').textContent).toBe(issue.details.raw_text)
+    expect(within(panel).getByTestId(`issue-badge-${issue.id}`)).toBeInTheDocument()
+  })
+
+  it('every source item carries its own method', async () => {
+    render(<App />)
+    const a = data.holdings_latest.accounts.find((x) => x.kind === 'transaction_only')!
+    const p = a.positions.find((x) => x.refs.length > 1)!
+    await userEvent.click(await screen.findByTestId(`pos-${a.account_id}-${p.symbol}-quantity`))
+    const panel = await screen.findByTestId('source-panel')
+    const items = await within(panel).findAllByTestId('source-item')
+    await waitFor(() => expect(within(panel).getAllByTestId('source-item')).toHaveLength(p.refs.length))
+    for (const it of within(panel).getAllByTestId('source-item')) {
+      expect(within(it).getByTestId('source-method')).toHaveAttribute('data-method', 'rule')
+    }
+    expect(items.length).toBeGreaterThan(0)
   })
 })
