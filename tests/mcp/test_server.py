@@ -77,6 +77,10 @@ def test_accounts_match_truth(server) -> None:
         assert a["institution"] == f["institution"]
         assert a["base_currency"] == f["account"]["base_currency"]
         assert a["kind"] == ("statement" if f["file_type"] == "pdf" else "transaction_only")
+        if f["opening_balance"]:
+            [st] = a["statements"]
+            assert D(st["opening_balance"]) == D(f["opening_balance"]["amount"])
+            assert D(st["closing_balance"]) == D(f["closing_balance"]["amount"])
         rule_rows = sum(1 for x in f["transactions"] if x["extraction_hint"] == "rule")
         # LLM-only rows are absent without an API key (D-02); every rule row is present.
         assert rule_rows <= a["transaction_count"] <= len(f["transactions"])
@@ -176,13 +180,15 @@ def test_performance_matches_truth(server, f: dict[str, Any]) -> None:
     assert D(row["start_value"]) == op[0] and D(row["end_value"]) == cp[0]
     assert D(row["net_external_flows"]) == flows
     assert D(row["gain"]) == cp[0] - op[0] - flows
+    want_sec = bx.mv_sum(cp[1]) - bx.mv_sum(op[1])
+    assert D(row["securities_change"]) == want_sec
 
 
 def _truth_value_on(f: dict[str, Any], on: date) -> dict[str, Decimal]:
     """Independent per-currency exposure total for one account from truth: positions from
     the latest snapshot on or before `on` plus cash only if stated on that snapshot's date
     (D-15, D-20); derived positions at last trade price plus derived cash for exchange
-    accounts; nothing outside coverage (D-25)."""
+    accounts; nothing outside coverage (D-28)."""
     if not (f["period"]["start"] <= on.isoformat() <= f["period"]["end"]):
         return {}
     out: dict[str, Decimal] = {}
@@ -234,7 +240,7 @@ def test_exposure_bad_dimension_is_a_tool_error(server) -> None:
 def test_issues_include_every_expected_truth_issue(server) -> None:
     got = {
         (i["check_name"], i["source_file"], i["line_or_row"])
-        for i in call(server, "get_validation_issues")
+        for i in call(server, "get_validation_issues")["issues"]
     }
     for f in TRUTH:
         for i in f["expected_issues"]:
@@ -243,8 +249,10 @@ def test_issues_include_every_expected_truth_issue(server) -> None:
 
 
 def test_issues_filter_by_check(server) -> None:
-    rows = call(server, "get_validation_issues", check="duplicate")
-    assert rows and all(r["check_name"] == "duplicate" for r in rows)
+    r = call(server, "get_validation_issues", check="duplicate")
+    want = sum(1 for f in TRUTH for i in f["expected_issues"] if i["check"] == "duplicate")
+    assert r["count"] == want == r["counts_by_check"]["duplicate"]
+    assert all(i["check_name"] == "duplicate" for i in r["issues"])
 
 
 @pytest.mark.parametrize("f", TRUTH, ids=ids)
@@ -315,3 +323,18 @@ def test_accounts_over_stdio_subprocess(loaded_db_url: str) -> None:  # noqa: F8
         "trace_value",
     }
     assert {a["account_number"] for a in json.loads(text)} == {acct_no(f) for f in TRUTH}
+
+
+def test_issues_llm_unavailable_keeps_file_page_and_text(server) -> None:
+    """Without an API key the Harbor Point split section is an llm_unavailable issue; it must
+    still say which file, page and text it is about (no provenance row exists for it)."""
+    llm = [
+        f["source_file"] for f in TRUTH for x in f["transactions"] if x["extraction_hint"] == "llm"
+    ]
+    rows = call(server, "get_validation_issues", check="llm_unavailable")["issues"]
+    if not llm:
+        assert rows == []
+        return
+    for r in rows:
+        assert r["source_file"] in llm
+        assert r["page"] is not None and r["raw_text"]

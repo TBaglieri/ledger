@@ -92,9 +92,14 @@ def create_server(url: str | None = None) -> MCPServer:
     def list_accounts() -> str:
         """List every account: institution, account number, base currency, kind
         ('statement' = valued from PDF statements, 'transaction_only' = derived from an
-        exchange export), the date range the data covers, and transaction counts."""
+        exchange export), the date range the data covers, transaction counts, and each
+        statement's period with its stated opening and closing cash balances."""
         with connect() as conn:
-            return _dump(an.accounts(conn))
+            accts = an.accounts(conn)
+            stmts = an.statements(conn)
+            for a in accts:
+                a["statements"] = [s for s in stmts if s["account_id"] == a["account_id"]]
+            return _dump(accts)
 
     @server.tool()
     def get_holdings(date: str, account: str | None = None) -> str:
@@ -157,7 +162,9 @@ def create_server(url: str | None = None) -> MCPServer:
         """Performance per account and currency between two dates: start_value, end_value
         (at the valuation points on or before each date, reported as start_date/end_date),
         net_external_flows (deposits, withdrawals and transfers), gain = end - start - flows,
-        and simple_return = gain / start_value as a ratio. Null when a value is unknown."""
+        simple_return = gain / start_value as a ratio, and the securities-only values
+        start_securities_value, end_securities_value and securities_change (excluding
+        cash). Null when a value is unknown."""
         start, end = _date(start_date, "start_date"), _date(end_date, "end_date")
         if end < start:
             raise ToolError("end_date must not be before start_date")
@@ -180,12 +187,17 @@ def create_server(url: str | None = None) -> MCPServer:
     def get_validation_issues(check: str | None = None, account: str | None = None) -> str:
         """Data-quality issues found in the statements (never silently fixed): e.g.
         reconciliation, duplicate, missing_date, invalid_date, unknown_security,
-        negative_holding, currency_mismatch, llm_unavailable. Each has a message, the
-        affected row's ref and its source location."""
+        negative_holding, currency_mismatch, llm_unavailable. Returns count, counts_by_check
+        and the issues; each has a message, details, the affected row's ref and its source
+        location. llm_unavailable issues include the raw text of the section not extracted."""
         with connect() as conn:
-            return _dump(
-                an.validation_issues(conn, check=check, account_id=resolve_account(conn, account))
+            rows = an.validation_issues(
+                conn, check=check, account_id=resolve_account(conn, account)
             )
+            counts: dict[str, int] = {}
+            for r in rows:
+                counts[r["check_name"]] = counts.get(r["check_name"], 0) + 1
+            return _dump({"count": len(rows), "counts_by_check": counts, "issues": rows})
 
     @server.tool()
     def trace_value(ref: str) -> str:

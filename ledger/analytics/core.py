@@ -84,6 +84,30 @@ def accounts(conn: psycopg.Connection, account_id: int | None = None) -> list[Ro
     return rows
 
 
+def statements(conn: psycopg.Connection, account_id: int | None = None) -> list[Row]:
+    """Each statement: period, stated opening/closing cash with as_of dates and refs."""
+    rows = _q(
+        conn,
+        """
+        select s.id as statement_id, s.account_id, a.institution, a.account_number,
+               s.period_start, s.period_end, s.currency,
+               s.opening_balance, s.opening_as_of, s.opening_provenance_id,
+               s.closing_balance, s.closing_as_of, s.closing_provenance_id, sf.path as source_file
+        from statements s
+        join accounts a on a.id = s.account_id
+        join source_files sf on sf.id = s.source_file_id
+        where %(acct)s::bigint is null or s.account_id = %(acct)s::bigint
+        order by a.institution, a.account_number, s.period_start
+        """,
+        {"acct": account_id},
+    )
+    for r in rows:
+        for side in ("opening", "closing"):
+            pid = r.pop(f"{side}_provenance_id")
+            r[f"{side}_ref"] = f"provenance:{pid}" if pid else None
+    return rows
+
+
 def _in_coverage(acct: Row, on: date) -> bool:
     s, e = acct["coverage_start"], acct["coverage_end"]
     return s is not None and e is not None and s <= on <= e
@@ -241,8 +265,14 @@ def _statement_positions(conn: psycopg.Connection, account_id: int, on: date) ->
     return {"snapshot_as_of": snap, "positions": positions, "cash": cash}
 
 
-def holdings_on(conn: psycopg.Connection, on: date, account_id: int | None = None) -> list[Row]:
-    """Positions and cash per account as of `on` (D-15, D-20, D-25)."""
+def holdings_on(
+    conn: psycopg.Connection, on: date | None = None, account_id: int | None = None
+) -> list[Row]:
+    """Positions and cash per account as of `on` (D-15, D-20, D-28).
+
+    With on=None each account is shown at its own latest date (its coverage_end); the
+    effective date is in each row's `date`.
+    """
     out = []
     for a in accounts(conn, account_id):
         row: Row = {
@@ -258,15 +288,16 @@ def holdings_on(conn: psycopg.Connection, on: date, account_id: int | None = Non
                 "coverage_end",
             )
         }
-        row["date"] = on
-        if not _in_coverage(a, on):
+        eff = on if on is not None else a["coverage_end"]
+        row["date"] = eff
+        if eff is None or not _in_coverage(a, eff):
             row.update(status="out_of_coverage", positions=[], cash=[])
             out.append(row)
             continue
         if a["kind"] == "statement":
-            row.update(_statement_positions(conn, a["account_id"], on))
+            row.update(_statement_positions(conn, a["account_id"], eff))
         else:
-            row.update(derived_positions(conn, a["account_id"], on))
+            row.update(derived_positions(conn, a["account_id"], eff))
         row["status"] = "ok" if row["positions"] or row["cash"] else "no_data_yet"
         out.append(row)
     return out
@@ -286,8 +317,12 @@ def _currency_totals(h: Row) -> list[Row]:
         cash[c["currency"]] = cash.get(c["currency"], ZERO) + c["amount"]
         refs[c["currency"]] += c["refs"]
     out = []
+    # Cash is known when stated (statement accounts) or derived (exchange accounts); a
+    # currency with no cash line then has zero cash. With no stated cash at all, cash and
+    # totals are unknown (D-20).
+    cash_known = bool(h["cash"]) or h.get("kind") == "transaction_only"
     for cur in sorted(set(sec) | set(cash)):
-        cash_v = cash.get(cur)
+        cash_v = cash.get(cur, ZERO if cash_known else None)
         out.append(
             {
                 "currency": cur,
@@ -300,26 +335,75 @@ def _currency_totals(h: Row) -> list[Row]:
     return out
 
 
-def account_values(conn: psycopg.Connection, on: date, account_id: int | None = None) -> list[Row]:
-    """Account value per currency on `on`. `complete` is False if any position is unpriced."""
+def account_values(
+    conn: psycopg.Connection, on: date | None = None, account_id: int | None = None
+) -> list[Row]:
+    """Account value per currency on `on` (None: each account at its own latest date).
+    `complete` is False if any position is unpriced or a currency's total is unknown."""
     out = []
     for h in holdings_on(conn, on, account_id):
         unpriced = [p["symbol"] for p in h["positions"] if p["value"] is None]
+        totals = _currency_totals(h) if h["status"] == "ok" else []
         out.append(
             {
                 "account_id": h["account_id"],
                 "institution": h["institution"],
                 "account_number": h["account_number"],
                 "kind": h["kind"],
-                "date": on,
+                "date": h["date"],
                 "status": h["status"],
                 "snapshot_as_of": h.get("snapshot_as_of"),
-                "by_currency": _currency_totals(h) if h["status"] == "ok" else [],
+                "by_currency": totals,
                 "unpriced": unpriced,
-                "complete": h["status"] == "ok" and not unpriced,
+                "complete": h["status"] == "ok"
+                and not unpriced
+                and all(c["total"] is not None for c in totals),
             }
         )
     return out
+
+
+def portfolio_totals(conn: psycopg.Connection, on: date | None = None) -> Row:
+    """Per-currency sum of account totals (D-14), on `on` or, with None, each account at its
+    own latest date. Accounts without a known total in a currency are listed, not summed."""
+    vals = account_values(conn, on)
+    sums: dict[str, Decimal] = defaultdict(lambda: ZERO)
+    included: dict[str, list[int]] = defaultdict(list)
+    incomplete = []
+    dates = []
+    for v in vals:
+        if v["status"] != "ok":
+            continue
+        dates.append(v["date"])
+        if not v["complete"]:
+            incomplete.append(
+                {
+                    "account_id": v["account_id"],
+                    "account": f"{v['institution']} {v['account_number']}",
+                    "unpriced": v["unpriced"],
+                    "unknown_total_currencies": [
+                        c["currency"] for c in v["by_currency"] if c["total"] is None
+                    ],
+                }
+            )
+        for c in v["by_currency"]:
+            if c["total"] is not None:
+                sums[c["currency"]] += c["total"]
+                included[c["currency"]].append(v["account_id"])
+    return {
+        "date": on,
+        "min_date": min(dates) if dates else None,
+        "max_date": max(dates) if dates else None,
+        "by_currency": [
+            {"currency": c, "total": sums[c], "account_ids": included[c]} for c in sorted(sums)
+        ],
+        "incomplete_accounts": incomplete,
+        "excluded_accounts": [
+            {"account_id": v["account_id"], "status": v["status"]}
+            for v in vals
+            if v["status"] != "ok"
+        ],
+    }
 
 
 # ---------- series and performance ----------
@@ -453,6 +537,8 @@ def performance(
         for cur in sorted(set(start_tot) | set(end_tot) | {f["currency"] for f in flows}):
             sv = start_tot.get(cur, {}).get("total") if sd else None
             ev = end_tot.get(cur, {}).get("total")
+            ssv = start_tot.get(cur, {}).get("securities_value") if sd else None
+            esv = end_tot.get(cur, {}).get("securities_value")
             cflows = [f for f in flows if f["currency"] == cur]
             fl = sum((f["amount"] for f in cflows), ZERO)
             ok = sv is not None and ev is not None and not ({sd, ed} & incomplete)
@@ -462,6 +548,11 @@ def performance(
                     "currency": cur,
                     "start_value": sv,
                     "end_value": ev,
+                    "start_securities_value": ssv,
+                    "end_securities_value": esv,
+                    "securities_change": esv - ssv
+                    if ssv is not None and esv is not None and not ({sd, ed} & incomplete)
+                    else None,
                     "net_external_flows": fl,
                     "gain": gain,
                     "simple_return": (gain / sv).quantize(RATIO)
@@ -480,19 +571,22 @@ def performance(
 # ---------- exposure ----------
 
 
-def exposure(conn: psycopg.Connection, by: str, on: date) -> Row:
-    """Breakdown of priced positions and cash on `on`, grouped by `by`, per currency (D-14)."""
+def exposure(conn: psycopg.Connection, by: str, on: date | None = None) -> Row:
+    """Breakdown of priced positions and cash on `on` (None: each account at its own latest
+    date), grouped by `by`, per currency (D-14). `dates_used` lists the effective dates."""
     if by not in EXPOSURE_DIMENSIONS:
         raise ValueError(f"by must be one of {EXPOSURE_DIMENSIONS}, got {by!r}")
     groups: dict[str, dict[str, Row]] = defaultdict(dict)
     unpriced: list[Row] = []
     excluded: list[str] = []
     snaps: list[Row] = []
+    dates_used: set[date] = set()
     for h in holdings_on(conn, on):
         acct = f"{h['institution']} {h['account_number']}"
         if h["status"] != "ok":
             excluded.append(f"{acct} ({h['status']})")
             continue
+        dates_used.add(h["date"])
         if h["kind"] == "statement":
             # Disclose which snapshot each statement account's figures come from; cash is
             # included only when stated on that snapshot date (D-20).
@@ -514,6 +608,8 @@ def exposure(conn: psycopg.Connection, by: str, on: date) -> Row:
                 continue
             key = {"asset_class": cls, "security": sym, "account": acct, "currency": cur}[by]
             g = groups[cur].setdefault(key, {"key": key, "value": ZERO, "refs": []})
+            if by == "account":
+                g["account_id"] = h["account_id"]
             g["value"] += value
             g["refs"] += src["refs"] + ([src["price_ref"]] if src.get("price_ref") else [])
     by_currency = []
@@ -526,6 +622,7 @@ def exposure(conn: psycopg.Connection, by: str, on: date) -> Row:
     return {
         "by": by,
         "date": on,
+        "dates_used": sorted(dates_used),
         "by_currency": by_currency,
         "unpriced": unpriced,
         "excluded_accounts": excluded,
@@ -649,10 +746,14 @@ def validation_issues(
         select v.id, v.check_name, v.severity, v.message, v.details,
                a.institution, a.account_number, v.account_id,
                v.transaction_id, v.holding_id, v.provenance_id,
-               p.source_file, p.page, p.line_or_row, p.raw_text
+               coalesce(p.source_file, sf.path) as source_file,
+               coalesce(p.page, (v.details->>'page')::int) as page,
+               coalesce(p.line_or_row, (v.details->>'line_or_row')::int) as line_or_row,
+               coalesce(p.raw_text, v.details->>'raw_text') as raw_text
         from validation_issues v
         left join accounts a on a.id = v.account_id
         left join provenance p on p.id = v.provenance_id
+        left join source_files sf on sf.id = v.source_file_id
         where (%(check)s::text is null or v.check_name = %(check)s::text)
           and (%(acct)s::bigint is null or v.account_id = %(acct)s::bigint)
         order by v.check_name, a.institution, p.line_or_row, v.id

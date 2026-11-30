@@ -206,3 +206,40 @@ def test_jsonable_uses_decimal_strings(mini_conn: psycopg.Connection) -> None:
     usd = next(c for c in mb["by_currency"] if c["currency"] == "USD")
     assert usd["total"] == "6026.50"
     assert mb["date"] == "2026-03-31"
+
+
+def test_latest_mode_values_each_account_at_its_own_last_date(
+    mini_conn: psycopg.Connection,
+) -> None:
+    vals = {v["account_number"]: v for v in an.account_values(mini_conn)}
+    assert vals["MB-1"]["date"] == date(2026, 3, 31)
+    assert vals["CR-1"]["date"] == date(2026, 4, 1)
+    # Stated USD cash on the snapshot date -> CAD cash is zero, not unknown.
+    assert by_cur(vals["MB-1"]["by_currency"])["CAD"]["total"] == D("100.00")
+    assert vals["MB-1"]["complete"]
+
+
+def test_portfolio_totals_latest_mode(mini_conn: psycopg.Connection) -> None:
+    # USD: MB-1 6026.50 + CR-1 (99.50 BTC + 183.00 ETH - 80.00 cash) = 6229.00.
+    t = an.portfolio_totals(mini_conn)
+    assert {c["currency"]: c["total"] for c in t["by_currency"]} == {
+        "USD": D("6229.00"),
+        "EUR": D("50.00"),
+        "CAD": D("100.00"),
+    }
+    assert (t["min_date"], t["max_date"]) == (date(2026, 3, 31), date(2026, 4, 1))
+    assert [i["unpriced"] for i in t["incomplete_accounts"]] == [["ADA"]]
+
+
+def test_exposure_latest_mode_and_account_ids(mini_conn: psycopg.Connection) -> None:
+    e = an.exposure(mini_conn, "account")
+    assert e["dates_used"] == [date(2026, 3, 31), date(2026, 4, 1)]
+    usd = by_cur(e["by_currency"])["USD"]
+    ids_ = {g["key"]: g["account_id"] for g in usd["groups"]}
+    assert ids_["Mini Bank MB-1"] == acct_id(mini_conn, "MB-1")
+
+
+def test_issue_without_provenance_keeps_file_location(mini_conn: psycopg.Connection) -> None:
+    # truth_db stores issues by source_file_id only (like ingest's llm_unavailable).
+    for i in an.validation_issues(mini_conn):
+        assert i["source_file"] is not None, i
