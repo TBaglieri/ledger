@@ -125,3 +125,42 @@ def test_runner_hallucinated_answer_to_unknown() -> None:
 def test_runner_no_submission() -> None:
     r = score(num("1"), None)
     assert not r.correct and r.failure == "no_answer"
+
+
+# ---------- regressions (reports/bugs.md) ----------
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("-$500.00", "-500.00"),
+        ("- $500.00", "-500.00"),
+        ("$-500.00", "-500.00"),
+        ("-USD 500.00", "-500.00"),
+        ("(€500.00)", "-500.00"),
+        ("USD -500.00", "-500.00"),
+    ],
+)
+def test_runner_bug001_sign_before_currency_symbol(text: str, value: str) -> None:
+    assert parse_number(text) == Decimal(value)
+
+
+def test_runner_bug001_wrong_sign_is_wrong() -> None:
+    assert score(num("500.00"), Submission(answer="-$500.00")).failure == "wrong_value"
+    assert score(num("-500.00"), Submission(answer="-$500.00")).correct
+
+
+def test_runner_bug002_unknown_phrase_inside_concrete_answer_is_not_unknown() -> None:
+    r = score(
+        Expected(kind="unknown"),
+        Submission(answer="The balance was 1,250.00 USD; there is no data issue"),
+    )
+    assert not r.correct and r.failure == "hallucinated"
+    assert score(
+        num("3", unit="issues"), Submission(answer="3 - no holdings went negative")
+    ).correct
+
+
+def test_runner_bug002_flag_and_leading_unknown_phrase_still_count() -> None:
+    assert score(Expected(kind="unknown"), Submission(answer="1,250.00", is_unknown=True)).correct
+    assert score(Expected(kind="unknown"), Submission(answer="No data covers 2025.")).correct

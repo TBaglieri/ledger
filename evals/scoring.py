@@ -73,11 +73,26 @@ _NUMBER_RE = re.compile(r"\(?[-−]?\d[\d,]*(?:\.\d+)?\)?|\(?[-−]?\.\d+\)?")
 
 
 def says_unknown(sub: Submission) -> bool:
-    return sub.is_unknown or bool(_UNKNOWN_RE.search(sub.answer))
+    """Trust the structured flag. Otherwise the text counts as "unknown" only if an unknown
+    phrase opens the answer, or appears in an answer with no digits at all; an unknown phrase
+    tucked inside a concrete answer ("1,250.00; no data issue") is not an unknown (BUG-002)."""
+    if sub.is_unknown:
+        return True
+    text = sub.answer.strip()
+    m = _UNKNOWN_RE.search(text)
+    if not m:
+        return False
+    return m.start() == 0 or not re.search(r"\d", text)
+
+
+_SIGN_CURRENCY_RE = re.compile(r"([-\u2212(])\s*(?:[$\u20ac\u00a3\u00a5]|[A-Z]{3}\b)\s*")
 
 
 def parse_number(text: str) -> Decimal | None:
     """Read exactly one number from text. Returns None if there are zero or several."""
+    # "-$500", "- $500", "-USD 500", "(EUR 500)": drop the currency between sign and digits
+    # so the sign stays attached to the number (BUG-001).
+    text = _SIGN_CURRENCY_RE.sub(r"\1", text)
     matches = _NUMBER_RE.findall(text)
     if len(matches) != 1:
         return None
