@@ -1,0 +1,37 @@
+"""The common parser interface. One concrete subclass per source format."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import ClassVar
+
+from ledger.ingest.models import ParsedStatement
+
+
+class BaseStatementParser(ABC):
+    """A parser recognises one statement layout and turns it into a ParsedStatement.
+
+    Subclasses must be pure: no network or database access. Anything they cannot interpret
+    with rules goes into ParsedStatement.unparsed_sections instead of being guessed.
+    """
+
+    name: ClassVar[str] = "base"
+    file_type: ClassVar[str] = ""
+
+    @abstractmethod
+    def can_parse(self, path: Path) -> bool:
+        """Cheap sniff (extension + header/first page). Must not raise on foreign files."""
+
+    @abstractmethod
+    def parse(self, path: Path) -> ParsedStatement:
+        """Parse the whole file."""
+
+    @staticmethod
+    def display_path(path: Path) -> str:
+        """Repo-relative path ('fixtures/statements/x.pdf') when possible, else as given."""
+        p = Path(path)
+        parts = p.resolve().parts
+        if "fixtures" in parts:
+            return "/".join(parts[parts.index("fixtures") :])
+        return str(path)
