@@ -352,7 +352,7 @@
         "Run `uv run pytest tests/mcp -q -k 'accounts or holdings'`; tests call the tools through an in-process MCP client against a throwaway database loaded with fixtures and compare results to fixtures/truth.",
         "Run a test that attempts a write through the server's DB connection; it fails."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-03",
@@ -367,7 +367,7 @@
       "steps": [
         "Run `uv run pytest tests/mcp -q -k 'transactions or performance or exposure'`; results match values computed independently from fixtures/truth."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-04",
@@ -382,7 +382,7 @@
       "steps": [
         "Run `uv run pytest tests/mcp -q -k 'issues or trace'`; validation issues match the truth expected_issues and trace_value returns exactly the truth location and raw_text for sampled records."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-05",

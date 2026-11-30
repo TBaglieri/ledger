@@ -105,3 +105,15 @@ Format:
 - Files: ledger/ingest/accuracy.py, reports/extraction_accuracy.md, ledger/db/SCHEMA.md
 - Tests: uv run python -m ledger.ingest.accuracy → report written; -k accuracy → 4 passed (hand-computed example). Example queries run on the dev DB → rows.
 - Announcement: schema STABLE, sent to web and to the lead (lead forwards to analyst, who isn't addressable from ingest).
+
+## 2026-11-30 · analyst · AN-07 · partial (steps 1-2 pass; step 3 waits on W-05)
+- What: ledger/analytics (D-16): accounts, holdings_on, derived_positions, account_values, value_series, exposure, performance, transactions (SQL totals), validation_issues, trace. Follows D-14/D-15/D-17/D-19/D-20 and D-25 (new: no values outside coverage). Exposure discloses each statement account's snapshot date. BUG-001/002 (scorer) and BUG-011 (builder cross-currency sums) fixed with regression tests.
+- Files: ledger/analytics/*, tests/analytics/* (truth_db.py loads truth JSON straight into a throwaway DB; the fixture tests use the real loader)
+- Tests: uv run pytest tests/analytics -q → 32 passed (hand-checked mini sample + real fixtures vs evals/build_expected.py helpers)
+- Problems / notes: step 3 (api/ imports ledger.analytics) is web's W-05; web has the API summary.
+
+## 2026-11-30 · analyst · AN-02, AN-03, AN-04 · done
+- What: MCP server (official SDK 2.3, MCPServer, stdio) `uv run python -m ledger.mcp` with list_accounts, get_holdings, get_transactions, get_performance, get_exposure, get_validation_issues, trace_value. Each tool opens a read-only connection and calls ledger.analytics. Bad input raises ToolError with a readable message. Accounts resolve by number or institution name.
+- Files: ledger/mcp/__init__.py, __main__.py, server.py; tests/mcp/test_server.py
+- Tests: uv run pytest tests/mcp -q -k 'accounts or holdings' → 13 passed (incl. a write through the server connection → ReadOnlySqlTransaction); -k 'transactions or performance or exposure' → 18 passed; -k 'issues or trace' → 10 passed; stdio subprocess test → passed. Expected values come from fixtures/truth via build_expected helpers.
+- Problems / notes: LLM-only truth rows (the VTRB split, hp-t013) are absent without an API key; count tests assert rule rows ⊆ stored ⊆ truth.

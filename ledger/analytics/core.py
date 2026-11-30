@@ -487,11 +487,22 @@ def exposure(conn: psycopg.Connection, by: str, on: date) -> Row:
     groups: dict[str, dict[str, Row]] = defaultdict(dict)
     unpriced: list[Row] = []
     excluded: list[str] = []
+    snaps: list[Row] = []
     for h in holdings_on(conn, on):
         acct = f"{h['institution']} {h['account_number']}"
         if h["status"] != "ok":
             excluded.append(f"{acct} ({h['status']})")
             continue
+        if h["kind"] == "statement":
+            # Disclose which snapshot each statement account's figures come from; cash is
+            # included only when stated on that snapshot date (D-20).
+            snaps.append(
+                {
+                    "account": acct,
+                    "snapshot_as_of": h["snapshot_as_of"],
+                    "cash_included": bool(h["cash"]),
+                }
+            )
         items = [
             (p["currency"], p["value"], p["symbol"], p["asset_class"] or "unclassified", p)
             for p in h["positions"]
@@ -518,6 +529,7 @@ def exposure(conn: psycopg.Connection, by: str, on: date) -> Row:
         "by_currency": by_currency,
         "unpriced": unpriced,
         "excluded_accounts": excluded,
+        "snapshots": snaps,
     }
 
 
