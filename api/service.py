@@ -1,17 +1,14 @@
 """Turns ledger.analytics results into API models.
 
 No portfolio math lives here (D-16): values, totals, valuation and exposure come from analytics.
-This layer selects which dates to ask for, adds labels, and annotates refs with how they were
-extracted and which validation issues touch them. The one exception is ``_portfolio_totals``:
-on a single as-of date, a per-currency sum of the account totals analytics computed. It never
-crosses currencies (D-14) or dates (D-33).
+This layer chooses which analytics calls to make, adds labels, and annotates refs with how they
+were extracted and which validation issues touch them. It adds no numbers together (BUG-018).
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal
 from typing import Any
 
 from api.backend import Backend, Row
@@ -155,49 +152,38 @@ def _account_holdings(h: Row, v: Row, meta: dict[str, Row]) -> AccountHoldings:
     )
 
 
-def _portfolio_totals(accts: list[AccountHoldings], on: date) -> list[PortfolioTotal]:
-    """Per-currency sum of account totals on one date. Only called in as_of mode (D-33)."""
-    by_cur: dict[str, list[tuple[AccountHoldings, Decimal | None]]] = defaultdict(list)
-    for a in accts:
-        if a.status != "ok":
-            continue
-        for t in a.totals:
-            by_cur[t.currency].append((a, t.total))
+def _portfolio_totals(raw: Row) -> list[PortfolioTotal]:
+    """Maps analytics.portfolio_totals (it does the summing, D-16) onto the API model."""
+    incomplete = raw.get("incomplete_accounts", [])
     out = []
-    for cur in sorted(by_cur):
-        entries = by_cur[cur]
-        incomplete = sorted(
-            {a.account_id for a, total in entries if total is None or not a.complete}
+    for c in raw["by_currency"]:
+        ids = list(c["account_ids"])
+        bad = sorted(
+            {
+                i["account_id"]
+                for i in incomplete
+                if i["account_id"] in ids
+                and (i.get("unpriced") or c["currency"] in i.get("unknown_total_currencies", []))
+            }
         )
         out.append(
             PortfolioTotal(
-                currency=cur,
-                total=sum((t for _, t in entries if t is not None), Decimal(0)),
-                complete=not incomplete,
-                account_ids=sorted({a.account_id for a, _ in entries}),
-                incomplete_account_ids=incomplete,
-                date=on,
+                currency=c["currency"],
+                total=c["total"],
+                complete=not bad,
+                account_ids=sorted(ids),
+                incomplete_account_ids=bad,
+                date=raw["date"],
             )
         )
     return out
 
 
 def holdings(backend: Backend, on: date | None, account_id: int | None) -> HoldingsResponse:
-    """`on=None` is "latest": each account at its own last covered date (coverage_end)."""
-    pairs: list[tuple[Row, Row]] = []
-    if on is None:
-        for a in backend.accounts():
-            if account_id is not None and a["account_id"] != account_id:
-                continue
-            if a["coverage_end"] is None:
-                continue
-            h = backend.holdings_on(a["coverage_end"], a["account_id"])[0]
-            v = backend.account_values(a["coverage_end"], a["account_id"])[0]
-            pairs.append((h, v))
-    else:
-        values = {v["account_id"]: v for v in backend.account_values(on, account_id)}
-        pairs = [(h, values[h["account_id"]]) for h in backend.holdings_on(on, account_id)]
-
+    """`on=None` is "latest": each account at its own last covered date (analytics, D-33).
+    Portfolio totals only exist for a single as-of date across all accounts (D-33)."""
+    values = {v["account_id"]: v for v in backend.account_values(on, account_id)}
+    pairs = [(h, values[h["account_id"]]) for h in backend.holdings_on(on, account_id)]
     refs = [
         r
         for h, _ in pairs
@@ -206,11 +192,12 @@ def holdings(backend: Backend, on: date | None, account_id: int | None) -> Holdi
     ]
     meta = backend.ref_meta(sorted(set(refs)))
     accts = [_account_holdings(h, v, meta) for h, v in pairs]
+    show_totals = on is not None and account_id is None
     return HoldingsResponse(
         mode="latest" if on is None else "as_of",
         date=on,
         accounts=accts,
-        totals=[] if on is None else _portfolio_totals(accts, on),
+        totals=_portfolio_totals(backend.portfolio_totals(on)) if show_totals else [],
         accounts_with_data=sum(1 for a in accts if a.status == "ok"),
         account_count=len(accts),
     )
@@ -255,12 +242,8 @@ def value_over_time(backend: Backend, account_id: int | None) -> ValueOverTime:
 # ---------- exposure ----------
 
 
-def default_exposure_date(backend: Backend) -> date | None:
-    ends = [a["coverage_end"] for a in backend.accounts() if a["coverage_end"] is not None]
-    return max(ends) if ends else None
-
-
-def exposure(backend: Backend, by: ExposureBy, on: date) -> ExposureResponse:
+def exposure(backend: Backend, by: ExposureBy, on: date | None) -> ExposureResponse:
+    """`on=None`: each account at its own latest date; `dates_used` lists them (D-33)."""
     raw = backend.exposure(by, on)
     refs = sorted({r for c in raw["by_currency"] for g in c["groups"] for r in g["refs"]})
     meta = backend.ref_meta(refs)
@@ -273,6 +256,7 @@ def exposure(backend: Backend, by: ExposureBy, on: date) -> ExposureResponse:
     return ExposureResponse(
         by=by,
         date=raw["date"],
+        dates_used=raw.get("dates_used") or ([raw["date"]] if raw["date"] else []),
         by_currency=[
             ExposureCurrency(
                 currency=c["currency"],
@@ -281,6 +265,7 @@ def exposure(backend: Backend, by: ExposureBy, on: date) -> ExposureResponse:
                     ExposureGroup(
                         key=g["key"],
                         label=label(g["key"]),
+                        account_id=g.get("account_id"),
                         value=g["value"],
                         percent=g.get("percent"),
                         refs=sorted(set(g["refs"])),
@@ -330,7 +315,10 @@ def transactions(
     )
     issues = _issue_ids_by_ref(backend)
     rows: list[Row] = raw["transactions"]
-    totals: list[CurrencySum] | None = [CurrencySum(**t) for t in raw["totals_by_currency"]]
+    raw_totals = raw["totals_by_currency"]
+    totals: list[CurrencySum] | None = (
+        None if raw_totals is None else [CurrencySum(**t) for t in raw_totals]
+    )
     count = raw["count"]
     # Filters analytics doesn't offer: applied here, and totals are withheld rather than wrong.
     if method is not None or flagged is False:

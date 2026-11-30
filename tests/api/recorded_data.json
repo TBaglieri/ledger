@@ -475,45 +475,6 @@
 "unpriced": []
 }
 ],
-"[\"account_values\", [\"2026-03-31\", 5], {}]": [
-{
-"account_id": 5,
-"account_number": "NB-4471-2093",
-"by_currency": [
-{
-"cash": {
-"$dec": "2819.50"
-},
-"currency": "USD",
-"refs": [
-"holding:13",
-"holding:14",
-"holding:15",
-"holding:16",
-"holding:17",
-"provenance:66"
-],
-"securities_value": {
-"$dec": "17564.70"
-},
-"total": {
-"$dec": "20384.20"
-}
-}
-],
-"complete": true,
-"date": {
-"$date": "2026-03-31"
-},
-"institution": "Northbridge Securities LLC",
-"kind": "statement",
-"snapshot_as_of": {
-"$date": "2026-03-31"
-},
-"status": "ok",
-"unpriced": []
-}
-],
 "[\"account_values\", [\"2026-03-31\", null], {}]": [
 {
 "account_id": 1,
@@ -696,60 +657,6 @@
 "$date": "2026-03-31"
 },
 "institution": "Tidewater Coin Pte (fictional)",
-"kind": "transaction_only",
-"snapshot_as_of": null,
-"status": "ok",
-"unpriced": []
-}
-],
-"[\"account_values\", [\"2026-04-28\", 1], {}]": [
-{
-"account_id": 1,
-"account_number": "BFN-77219",
-"by_currency": [
-{
-"cash": {
-"$dec": "-501.07"
-},
-"currency": "USD",
-"refs": [
-"transaction:2",
-"transaction:6",
-"transaction:6",
-"transaction:3",
-"transaction:5",
-"transaction:11",
-"transaction:3",
-"transaction:4",
-"transaction:7",
-"transaction:8",
-"transaction:9",
-"transaction:8",
-"transaction:1",
-"transaction:2",
-"transaction:3",
-"transaction:4",
-"transaction:5",
-"transaction:6",
-"transaction:7",
-"transaction:8",
-"transaction:9",
-"transaction:10",
-"transaction:11"
-],
-"securities_value": {
-"$dec": "3257.22"
-},
-"total": {
-"$dec": "2756.15"
-}
-}
-],
-"complete": true,
-"date": {
-"$date": "2026-04-28"
-},
-"institution": "Bluefin Markets",
 "kind": "transaction_only",
 "snapshot_as_of": null,
 "status": "ok",
@@ -1062,44 +969,6 @@
 "unpriced": [
 "FLRB"
 ]
-}
-],
-"[\"account_values\", [\"2026-05-31\", 2], {}]": [
-{
-"account_id": 2,
-"account_number": "CB-5520-117",
-"by_currency": [
-{
-"cash": {
-"$dec": "1891.11"
-},
-"currency": "USD",
-"refs": [
-"holding:1",
-"holding:2",
-"holding:3",
-"holding:4",
-"provenance:14"
-],
-"securities_value": {
-"$dec": "4725.20"
-},
-"total": {
-"$dec": "6616.31"
-}
-}
-],
-"complete": true,
-"date": {
-"$date": "2026-05-31"
-},
-"institution": "Cascade Brokerage Services",
-"kind": "statement",
-"snapshot_as_of": {
-"$date": "2026-05-31"
-},
-"status": "ok",
-"unpriced": []
 }
 ],
 "[\"account_values\", [\"2026-05-31\", null], {}]": [
@@ -1419,45 +1288,6 @@
 ]
 }
 ],
-"[\"account_values\", [\"2026-06-30\", 3], {}]": [
-{
-"account_id": 3,
-"account_number": "HP-88-310572",
-"by_currency": [
-{
-"cash": {
-"$dec": "3453.63"
-},
-"currency": "USD",
-"refs": [
-"holding:8",
-"holding:9",
-"holding:10",
-"holding:11",
-"holding:12",
-"provenance:34"
-],
-"securities_value": {
-"$dec": "15037.40"
-},
-"total": {
-"$dec": "18491.03"
-}
-}
-],
-"complete": true,
-"date": {
-"$date": "2026-06-30"
-},
-"institution": "Harbor Point Investments",
-"kind": "statement",
-"snapshot_as_of": {
-"$date": "2026-06-30"
-},
-"status": "ok",
-"unpriced": []
-}
-],
 "[\"account_values\", [\"2026-06-30\", null], {}]": [
 {
 "account_id": 1,
@@ -1619,66 +1449,6 @@
 "complete": false,
 "date": {
 "$date": "2026-06-30"
-},
-"institution": "Tidewater Coin Pte (fictional)",
-"kind": "transaction_only",
-"snapshot_as_of": null,
-"status": "ok",
-"unpriced": [
-"FLRB"
-]
-}
-],
-"[\"account_values\", [\"2026-07-30\", 6], {}]": [
-{
-"account_id": 6,
-"account_number": "TDW-6620",
-"by_currency": [
-{
-"cash": {
-"$dec": "-711.00"
-},
-"currency": "USD",
-"refs": [
-"transaction:63",
-"transaction:67",
-"transaction:67",
-"transaction:64",
-"transaction:65",
-"transaction:69",
-"transaction:69",
-"transaction:68",
-"transaction:68",
-"transaction:62",
-"transaction:63",
-"transaction:64",
-"transaction:65",
-"transaction:67",
-"transaction:68",
-"transaction:69",
-"transaction:62",
-"transaction:61",
-"transaction:62",
-"transaction:63",
-"transaction:64",
-"transaction:65",
-"transaction:66",
-"transaction:67",
-"transaction:68",
-"transaction:69",
-"transaction:70"
-],
-"securities_value": {
-"$dec": "5868.74"
-},
-"total": {
-"$dec": "5157.74"
-}
-}
-],
-"complete": false,
-"date": {
-"$date": "2026-07-30"
 },
 "institution": "Tidewater Coin Pte (fictional)",
 "kind": "transaction_only",
@@ -1987,68 +1757,6 @@
 "unpriced": []
 }
 ],
-"[\"account_values\", [\"2026-08-31\", 4], {}]": [
-{
-"account_id": 4,
-"account_number": "KES-30418",
-"by_currency": [
-{
-"cash": {
-"$dec": "-954.20"
-},
-"currency": "EUR",
-"refs": [
-"transaction:40"
-],
-"securities_value": {
-"$dec": "0"
-},
-"total": {
-"$dec": "-954.20"
-}
-},
-{
-"cash": {
-"$dec": "2148.92"
-},
-"currency": "USD",
-"refs": [
-"transaction:38",
-"transaction:41",
-"transaction:41",
-"transaction:39",
-"transaction:42",
-"transaction:39",
-"transaction:40",
-"transaction:43",
-"transaction:43",
-"transaction:37",
-"transaction:38",
-"transaction:39",
-"transaction:41",
-"transaction:42",
-"transaction:43",
-"transaction:44"
-],
-"securities_value": {
-"$dec": "5267.30"
-},
-"total": {
-"$dec": "7416.22"
-}
-}
-],
-"complete": true,
-"date": {
-"$date": "2026-08-31"
-},
-"institution": "Kestrel Exchange",
-"kind": "transaction_only",
-"snapshot_as_of": null,
-"status": "ok",
-"unpriced": []
-}
-],
 "[\"account_values\", [\"2026-08-31\", null], {}]": [
 {
 "account_id": 1,
@@ -2179,6 +1887,288 @@
 "snapshot_as_of": null,
 "status": "out_of_coverage",
 "unpriced": []
+}
+],
+"[\"account_values\", [null, null], {}]": [
+{
+"account_id": 1,
+"account_number": "BFN-77219",
+"by_currency": [
+{
+"cash": {
+"$dec": "-501.07"
+},
+"currency": "USD",
+"refs": [
+"transaction:2",
+"transaction:6",
+"transaction:6",
+"transaction:3",
+"transaction:5",
+"transaction:11",
+"transaction:3",
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:8",
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11"
+],
+"securities_value": {
+"$dec": "3257.22"
+},
+"total": {
+"$dec": "2756.15"
+}
+}
+],
+"complete": true,
+"date": {
+"$date": "2026-04-28"
+},
+"institution": "Bluefin Markets",
+"kind": "transaction_only",
+"snapshot_as_of": null,
+"status": "ok",
+"unpriced": []
+},
+{
+"account_id": 2,
+"account_number": "CB-5520-117",
+"by_currency": [
+{
+"cash": {
+"$dec": "1891.11"
+},
+"currency": "USD",
+"refs": [
+"holding:1",
+"holding:2",
+"holding:3",
+"holding:4",
+"provenance:14"
+],
+"securities_value": {
+"$dec": "4725.20"
+},
+"total": {
+"$dec": "6616.31"
+}
+}
+],
+"complete": true,
+"date": {
+"$date": "2026-05-31"
+},
+"institution": "Cascade Brokerage Services",
+"kind": "statement",
+"snapshot_as_of": {
+"$date": "2026-05-31"
+},
+"status": "ok",
+"unpriced": []
+},
+{
+"account_id": 3,
+"account_number": "HP-88-310572",
+"by_currency": [
+{
+"cash": {
+"$dec": "3453.63"
+},
+"currency": "USD",
+"refs": [
+"holding:8",
+"holding:9",
+"holding:10",
+"holding:11",
+"holding:12",
+"provenance:34"
+],
+"securities_value": {
+"$dec": "15037.40"
+},
+"total": {
+"$dec": "18491.03"
+}
+}
+],
+"complete": true,
+"date": {
+"$date": "2026-06-30"
+},
+"institution": "Harbor Point Investments",
+"kind": "statement",
+"snapshot_as_of": {
+"$date": "2026-06-30"
+},
+"status": "ok",
+"unpriced": []
+},
+{
+"account_id": 4,
+"account_number": "KES-30418",
+"by_currency": [
+{
+"cash": {
+"$dec": "-954.20"
+},
+"currency": "EUR",
+"refs": [
+"transaction:40"
+],
+"securities_value": {
+"$dec": "0"
+},
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"cash": {
+"$dec": "2148.92"
+},
+"currency": "USD",
+"refs": [
+"transaction:38",
+"transaction:41",
+"transaction:41",
+"transaction:39",
+"transaction:42",
+"transaction:39",
+"transaction:40",
+"transaction:43",
+"transaction:43",
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44"
+],
+"securities_value": {
+"$dec": "5267.30"
+},
+"total": {
+"$dec": "7416.22"
+}
+}
+],
+"complete": true,
+"date": {
+"$date": "2026-08-31"
+},
+"institution": "Kestrel Exchange",
+"kind": "transaction_only",
+"snapshot_as_of": null,
+"status": "ok",
+"unpriced": []
+},
+{
+"account_id": 5,
+"account_number": "NB-4471-2093",
+"by_currency": [
+{
+"cash": {
+"$dec": "2819.50"
+},
+"currency": "USD",
+"refs": [
+"holding:13",
+"holding:14",
+"holding:15",
+"holding:16",
+"holding:17",
+"provenance:66"
+],
+"securities_value": {
+"$dec": "17564.70"
+},
+"total": {
+"$dec": "20384.20"
+}
+}
+],
+"complete": true,
+"date": {
+"$date": "2026-03-31"
+},
+"institution": "Northbridge Securities LLC",
+"kind": "statement",
+"snapshot_as_of": {
+"$date": "2026-03-31"
+},
+"status": "ok",
+"unpriced": []
+},
+{
+"account_id": 6,
+"account_number": "TDW-6620",
+"by_currency": [
+{
+"cash": {
+"$dec": "-711.00"
+},
+"currency": "USD",
+"refs": [
+"transaction:63",
+"transaction:67",
+"transaction:67",
+"transaction:64",
+"transaction:65",
+"transaction:69",
+"transaction:69",
+"transaction:68",
+"transaction:68",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:62",
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+],
+"securities_value": {
+"$dec": "5868.74"
+},
+"total": {
+"$dec": "5157.74"
+}
+}
+],
+"complete": false,
+"date": {
+"$date": "2026-07-30"
+},
+"institution": "Tidewater Coin Pte (fictional)",
+"kind": "transaction_only",
+"snapshot_as_of": null,
+"status": "ok",
+"unpriced": [
+"FLRB"
+]
 }
 ],
 "[\"accounts\", [], {}]": [
@@ -3461,6 +3451,249 @@
 ],
 "snapshots": [],
 "unpriced": []
+},
+"[\"exposure\", [\"account\", null], {}]": {
+"by": "account",
+"by_currency": [
+{
+"currency": "EUR",
+"groups": [
+{
+"account_id": 4,
+"key": "Kestrel Exchange KES-30418",
+"percent": {
+"$dec": "100.00"
+},
+"refs": [
+"transaction:40"
+],
+"value": {
+"$dec": "-954.20"
+}
+}
+],
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"currency": "USD",
+"groups": [
+{
+"account_id": 5,
+"key": "Northbridge Securities LLC NB-4471-2093",
+"percent": {
+"$dec": "33.51"
+},
+"refs": [
+"holding:13",
+"holding:14",
+"holding:15",
+"holding:16",
+"holding:17",
+"provenance:66"
+],
+"value": {
+"$dec": "20384.20"
+}
+},
+{
+"account_id": 3,
+"key": "Harbor Point Investments HP-88-310572",
+"percent": {
+"$dec": "30.40"
+},
+"refs": [
+"holding:8",
+"holding:9",
+"holding:10",
+"holding:11",
+"holding:12",
+"provenance:34"
+],
+"value": {
+"$dec": "18491.03"
+}
+},
+{
+"account_id": 4,
+"key": "Kestrel Exchange KES-30418",
+"percent": {
+"$dec": "12.19"
+},
+"refs": [
+"transaction:38",
+"transaction:41",
+"transaction:41",
+"transaction:39",
+"transaction:42",
+"transaction:39",
+"transaction:40",
+"transaction:43",
+"transaction:43",
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44"
+],
+"value": {
+"$dec": "7416.22"
+}
+},
+{
+"account_id": 2,
+"key": "Cascade Brokerage Services CB-5520-117",
+"percent": {
+"$dec": "10.88"
+},
+"refs": [
+"holding:1",
+"holding:2",
+"holding:3",
+"holding:4",
+"provenance:14"
+],
+"value": {
+"$dec": "6616.31"
+}
+},
+{
+"account_id": 6,
+"key": "Tidewater Coin Pte (fictional) TDW-6620",
+"percent": {
+"$dec": "8.48"
+},
+"refs": [
+"transaction:63",
+"transaction:67",
+"transaction:67",
+"transaction:64",
+"transaction:65",
+"transaction:69",
+"transaction:69",
+"transaction:68",
+"transaction:68",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:62",
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+],
+"value": {
+"$dec": "5157.74"
+}
+},
+{
+"account_id": 1,
+"key": "Bluefin Markets BFN-77219",
+"percent": {
+"$dec": "4.53"
+},
+"refs": [
+"transaction:2",
+"transaction:6",
+"transaction:6",
+"transaction:3",
+"transaction:5",
+"transaction:11",
+"transaction:3",
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:8",
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11"
+],
+"value": {
+"$dec": "2756.15"
+}
+}
+],
+"total": {
+"$dec": "60821.65"
+}
+}
+],
+"date": null,
+"dates_used": [
+{
+"$date": "2026-03-31"
+},
+{
+"$date": "2026-04-28"
+},
+{
+"$date": "2026-05-31"
+},
+{
+"$date": "2026-06-30"
+},
+{
+"$date": "2026-07-30"
+},
+{
+"$date": "2026-08-31"
+}
+],
+"excluded_accounts": [],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
+],
+"unpriced": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"refs": [
+"transaction:66"
+],
+"symbol": "FLRB"
+}
+]
 },
 "[\"exposure\", [\"asset_class\", \"2026-01-05\"], {}]": {
 "by": "asset_class",
@@ -4746,6 +4979,231 @@
 "snapshots": [],
 "unpriced": []
 },
+"[\"exposure\", [\"asset_class\", null], {}]": {
+"by": "asset_class",
+"by_currency": [
+{
+"currency": "EUR",
+"groups": [
+{
+"key": "cash",
+"percent": {
+"$dec": "100.00"
+},
+"refs": [
+"transaction:40"
+],
+"value": {
+"$dec": "-954.20"
+}
+}
+],
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"currency": "USD",
+"groups": [
+{
+"key": "equity",
+"percent": {
+"$dec": "37.28"
+},
+"refs": [
+"holding:2",
+"holding:3",
+"holding:4",
+"holding:9",
+"holding:10",
+"holding:11",
+"holding:12",
+"holding:14",
+"holding:15",
+"holding:16"
+],
+"value": {
+"$dec": "22671.35"
+}
+},
+{
+"key": "crypto",
+"percent": {
+"$dec": "23.66"
+},
+"refs": [
+"transaction:2",
+"transaction:6",
+"transaction:6",
+"transaction:3",
+"transaction:5",
+"transaction:11",
+"transaction:3",
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:8",
+"transaction:38",
+"transaction:41",
+"transaction:41",
+"transaction:39",
+"transaction:42",
+"transaction:39",
+"transaction:40",
+"transaction:43",
+"transaction:43",
+"transaction:63",
+"transaction:67",
+"transaction:67",
+"transaction:64",
+"transaction:65",
+"transaction:69",
+"transaction:69",
+"transaction:68",
+"transaction:68",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:62"
+],
+"value": {
+"$dec": "14393.26"
+}
+},
+{
+"key": "etf",
+"percent": {
+"$dec": "15.90"
+},
+"refs": [
+"holding:1",
+"holding:8",
+"holding:13"
+],
+"value": {
+"$dec": "9669.70"
+}
+},
+{
+"key": "cash",
+"percent": {
+"$dec": "14.96"
+},
+"refs": [
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11",
+"provenance:14",
+"provenance:34",
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44",
+"provenance:66",
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+],
+"value": {
+"$dec": "9101.09"
+}
+},
+{
+"key": "bond",
+"percent": {
+"$dec": "8.20"
+},
+"refs": [
+"holding:17"
+],
+"value": {
+"$dec": "4986.25"
+}
+}
+],
+"total": {
+"$dec": "60821.65"
+}
+}
+],
+"date": null,
+"dates_used": [
+{
+"$date": "2026-03-31"
+},
+{
+"$date": "2026-04-28"
+},
+{
+"$date": "2026-05-31"
+},
+{
+"$date": "2026-06-30"
+},
+{
+"$date": "2026-07-30"
+},
+{
+"$date": "2026-08-31"
+}
+],
+"excluded_accounts": [],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
+],
+"unpriced": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"refs": [
+"transaction:66"
+],
+"symbol": "FLRB"
+}
+]
+},
 "[\"exposure\", [\"currency\", \"2026-01-05\"], {}]": {
 "by": "currency",
 "by_currency": [
@@ -5732,6 +6190,187 @@
 ],
 "snapshots": [],
 "unpriced": []
+},
+"[\"exposure\", [\"currency\", null], {}]": {
+"by": "currency",
+"by_currency": [
+{
+"currency": "EUR",
+"groups": [
+{
+"key": "EUR",
+"percent": {
+"$dec": "100.00"
+},
+"refs": [
+"transaction:40"
+],
+"value": {
+"$dec": "-954.20"
+}
+}
+],
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"currency": "USD",
+"groups": [
+{
+"key": "USD",
+"percent": {
+"$dec": "100.00"
+},
+"refs": [
+"transaction:2",
+"transaction:6",
+"transaction:6",
+"transaction:3",
+"transaction:5",
+"transaction:11",
+"transaction:3",
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:8",
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11",
+"holding:1",
+"holding:2",
+"holding:3",
+"holding:4",
+"provenance:14",
+"holding:8",
+"holding:9",
+"holding:10",
+"holding:11",
+"holding:12",
+"provenance:34",
+"transaction:38",
+"transaction:41",
+"transaction:41",
+"transaction:39",
+"transaction:42",
+"transaction:39",
+"transaction:40",
+"transaction:43",
+"transaction:43",
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44",
+"holding:13",
+"holding:14",
+"holding:15",
+"holding:16",
+"holding:17",
+"provenance:66",
+"transaction:63",
+"transaction:67",
+"transaction:67",
+"transaction:64",
+"transaction:65",
+"transaction:69",
+"transaction:69",
+"transaction:68",
+"transaction:68",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:62",
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+],
+"value": {
+"$dec": "60821.65"
+}
+}
+],
+"total": {
+"$dec": "60821.65"
+}
+}
+],
+"date": null,
+"dates_used": [
+{
+"$date": "2026-03-31"
+},
+{
+"$date": "2026-04-28"
+},
+{
+"$date": "2026-05-31"
+},
+{
+"$date": "2026-06-30"
+},
+{
+"$date": "2026-07-30"
+},
+{
+"$date": "2026-08-31"
+}
+],
+"excluded_accounts": [],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
+],
+"unpriced": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"refs": [
+"transaction:66"
+],
+"symbol": "FLRB"
+}
+]
 },
 "[\"exposure\", [\"security\", \"2026-01-05\"], {}]": {
 "by": "security",
@@ -7468,6 +8107,308 @@
 "snapshots": [],
 "unpriced": []
 },
+"[\"exposure\", [\"security\", null], {}]": {
+"by": "security",
+"by_currency": [
+{
+"currency": "EUR",
+"groups": [
+{
+"key": "cash",
+"percent": {
+"$dec": "100.00"
+},
+"refs": [
+"transaction:40"
+],
+"value": {
+"$dec": "-954.20"
+}
+}
+],
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"currency": "USD",
+"groups": [
+{
+"key": "BWTM",
+"percent": {
+"$dec": "15.90"
+},
+"refs": [
+"holding:1",
+"holding:8",
+"holding:13"
+],
+"value": {
+"$dec": "9669.70"
+}
+},
+{
+"key": "cash",
+"percent": {
+"$dec": "14.96"
+},
+"refs": [
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11",
+"provenance:14",
+"provenance:34",
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44",
+"provenance:66",
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+],
+"value": {
+"$dec": "9101.09"
+}
+},
+{
+"key": "VTRB",
+"percent": {
+"$dec": "12.91"
+},
+"refs": [
+"holding:12"
+],
+"value": {
+"$dec": "7852.50"
+}
+},
+{
+"key": "BTC",
+"percent": {
+"$dec": "12.36"
+},
+"refs": [
+"transaction:2",
+"transaction:6",
+"transaction:6",
+"transaction:38",
+"transaction:41",
+"transaction:41",
+"transaction:63",
+"transaction:67",
+"transaction:67"
+],
+"value": {
+"$dec": "7518.50"
+}
+},
+{
+"key": "MPLW",
+"percent": {
+"$dec": "8.72"
+},
+"refs": [
+"holding:3",
+"holding:9",
+"holding:14"
+],
+"value": {
+"$dec": "5303.70"
+}
+},
+{
+"key": "UST27",
+"percent": {
+"$dec": "8.20"
+},
+"refs": [
+"holding:17"
+],
+"value": {
+"$dec": "4986.25"
+}
+},
+{
+"key": "ORNX",
+"percent": {
+"$dec": "7.55"
+},
+"refs": [
+"holding:4",
+"holding:10",
+"holding:15"
+],
+"value": {
+"$dec": "4590.15"
+}
+},
+{
+"key": "SLTE",
+"percent": {
+"$dec": "6.48"
+},
+"refs": [
+"holding:11",
+"holding:16"
+],
+"value": {
+"$dec": "3944.00"
+}
+},
+{
+"key": "ETH",
+"percent": {
+"$dec": "6.33"
+},
+"refs": [
+"transaction:3",
+"transaction:5",
+"transaction:11",
+"transaction:3",
+"transaction:39",
+"transaction:42",
+"transaction:39",
+"transaction:64",
+"transaction:65",
+"transaction:69",
+"transaction:69"
+],
+"value": {
+"$dec": "3849.00"
+}
+},
+{
+"key": "SOL",
+"percent": {
+"$dec": "4.28"
+},
+"refs": [
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:8",
+"transaction:40",
+"transaction:43",
+"transaction:43",
+"transaction:68",
+"transaction:68"
+],
+"value": {
+"$dec": "2606.02"
+}
+},
+{
+"key": "KGSL",
+"percent": {
+"$dec": "1.61"
+},
+"refs": [
+"holding:2"
+],
+"value": {
+"$dec": "981.00"
+}
+},
+{
+"key": "TDC",
+"percent": {
+"$dec": "0.69"
+},
+"refs": [
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:62"
+],
+"value": {
+"$dec": "419.74"
+}
+}
+],
+"total": {
+"$dec": "60821.65"
+}
+}
+],
+"date": null,
+"dates_used": [
+{
+"$date": "2026-03-31"
+},
+{
+"$date": "2026-04-28"
+},
+{
+"$date": "2026-05-31"
+},
+{
+"$date": "2026-06-30"
+},
+{
+"$date": "2026-07-30"
+},
+{
+"$date": "2026-08-31"
+}
+],
+"excluded_accounts": [],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
+],
+"unpriced": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"refs": [
+"transaction:66"
+],
+"symbol": "FLRB"
+}
+]
+},
 "[\"holdings_on\", [\"2026-01-05\", null], {}]": [
 {
 "account_id": 1,
@@ -8316,145 +9257,6 @@
 "status": "ok"
 }
 ],
-"[\"holdings_on\", [\"2026-03-31\", 5], {}]": [
-{
-"account_id": 5,
-"account_name": "Individual Brokerage Account",
-"account_number": "NB-4471-2093",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "2819.50"
-},
-"as_of": {
-"$date": "2026-03-31"
-},
-"currency": "USD",
-"refs": [
-"provenance:66"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-03-31"
-},
-"coverage_start": {
-"$date": "2026-01-01"
-},
-"date": {
-"$date": "2026-03-31"
-},
-"institution": "Northbridge Securities LLC",
-"kind": "statement",
-"positions": [
-{
-"asset_class": "etf",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "110.42"
-},
-"quantity": {
-"$dec": "55"
-},
-"refs": [
-"holding:13"
-],
-"status": "priced",
-"symbol": "BWTM",
-"valuation_method": "statement",
-"value": {
-"$dec": "6073.10"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "50.06"
-},
-"quantity": {
-"$dec": "60"
-},
-"refs": [
-"holding:14"
-],
-"status": "priced",
-"symbol": "MPLW",
-"valuation_method": "statement",
-"value": {
-"$dec": "3003.60"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "137.85"
-},
-"quantity": {
-"$dec": "15"
-},
-"refs": [
-"holding:15"
-],
-"status": "priced",
-"symbol": "ORNX",
-"valuation_method": "statement",
-"value": {
-"$dec": "2067.75"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "23.90"
-},
-"quantity": {
-"$dec": "60"
-},
-"refs": [
-"holding:16"
-],
-"status": "priced",
-"symbol": "SLTE",
-"valuation_method": "statement",
-"value": {
-"$dec": "1434.00"
-}
-},
-{
-"asset_class": "bond",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "997.25"
-},
-"quantity": {
-"$dec": "5"
-},
-"refs": [
-"holding:17"
-],
-"status": "priced",
-"symbol": "UST27",
-"valuation_method": "statement",
-"value": {
-"$dec": "4986.25"
-}
-}
-],
-"snapshot_as_of": {
-"$date": "2026-03-31"
-},
-"status": "ok"
-}
-],
 "[\"holdings_on\", [\"2026-03-31\", null], {}]": [
 {
 "account_id": 1,
@@ -8940,128 +9742,6 @@
 "valuation_method": "last_trade_price",
 "value": {
 "$dec": "421.26"
-}
-}
-],
-"status": "ok"
-}
-],
-"[\"holdings_on\", [\"2026-04-28\", 1], {}]": [
-{
-"account_id": 1,
-"account_name": "Bluefin Markets crypto account",
-"account_number": "BFN-77219",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "-501.07"
-},
-"as_of": {
-"$date": "2026-04-28"
-},
-"currency": "USD",
-"refs": [
-"transaction:1",
-"transaction:2",
-"transaction:3",
-"transaction:4",
-"transaction:5",
-"transaction:6",
-"transaction:7",
-"transaction:8",
-"transaction:9",
-"transaction:10",
-"transaction:11"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-04-28"
-},
-"coverage_start": {
-"$date": "2026-01-05"
-},
-"date": {
-"$date": "2026-04-28"
-},
-"excluded_undated": [],
-"institution": "Bluefin Markets",
-"kind": "transaction_only",
-"positions": [
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "88100.00"
-},
-"price_date": {
-"$date": "2026-03-03"
-},
-"price_ref": "transaction:6",
-"quantity": {
-"$dec": "0.03"
-},
-"refs": [
-"transaction:2",
-"transaction:6"
-],
-"status": "priced",
-"symbol": "BTC",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "2643.00"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "3310.00"
-},
-"price_date": {
-"$date": "2026-01-20"
-},
-"price_ref": "transaction:3",
-"quantity": {
-"$dec": "-0.2"
-},
-"refs": [
-"transaction:3",
-"transaction:5",
-"transaction:11"
-],
-"status": "priced",
-"symbol": "ETH",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "-662.00"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "181.25"
-},
-"price_date": {
-"$date": "2026-03-22"
-},
-"price_ref": "transaction:8",
-"quantity": {
-"$dec": "7.0412"
-},
-"refs": [
-"transaction:4",
-"transaction:7",
-"transaction:8",
-"transaction:9"
-],
-"status": "priced",
-"symbol": "SOL",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "1276.22"
 }
 }
 ],
@@ -9759,125 +10439,6 @@
 }
 }
 ],
-"status": "ok"
-}
-],
-"[\"holdings_on\", [\"2026-05-31\", 2], {}]": [
-{
-"account_id": 2,
-"account_name": "Taxable Brokerage",
-"account_number": "CB-5520-117",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "1891.11"
-},
-"as_of": {
-"$date": "2026-05-31"
-},
-"currency": "USD",
-"refs": [
-"provenance:14"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-05-31"
-},
-"coverage_start": {
-"$date": "2026-03-01"
-},
-"date": {
-"$date": "2026-05-31"
-},
-"institution": "Cascade Brokerage Services",
-"kind": "statement",
-"positions": [
-{
-"asset_class": "etf",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "111.05"
-},
-"quantity": {
-"$dec": "12"
-},
-"refs": [
-"holding:1"
-],
-"status": "priced",
-"symbol": "BWTM",
-"valuation_method": "statement",
-"value": {
-"$dec": "1332.60"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "32.70"
-},
-"quantity": {
-"$dec": "30"
-},
-"refs": [
-"holding:2"
-],
-"status": "priced",
-"symbol": "KGSL",
-"valuation_method": "statement",
-"value": {
-"$dec": "981.00"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "50.88"
-},
-"quantity": {
-"$dec": "20"
-},
-"refs": [
-"holding:3"
-],
-"status": "priced",
-"symbol": "MPLW",
-"valuation_method": "statement",
-"value": {
-"$dec": "1017.60"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "139.40"
-},
-"quantity": {
-"$dec": "10"
-},
-"refs": [
-"holding:4"
-],
-"status": "priced",
-"symbol": "ORNX",
-"valuation_method": "statement",
-"value": {
-"$dec": "1394.00"
-}
-}
-],
-"snapshot_as_of": {
-"$date": "2026-05-31"
-},
 "status": "ok"
 }
 ],
@@ -10615,145 +11176,6 @@
 "status": "ok"
 }
 ],
-"[\"holdings_on\", [\"2026-06-30\", 3], {}]": [
-{
-"account_id": 3,
-"account_name": "Joint Investment Account",
-"account_number": "HP-88-310572",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "3453.63"
-},
-"as_of": {
-"$date": "2026-06-30"
-},
-"currency": "USD",
-"refs": [
-"provenance:34"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-06-30"
-},
-"coverage_start": {
-"$date": "2026-03-31"
-},
-"date": {
-"$date": "2026-06-30"
-},
-"institution": "Harbor Point Investments",
-"kind": "statement",
-"positions": [
-{
-"asset_class": "etf",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "113.20"
-},
-"quantity": {
-"$dec": "20"
-},
-"refs": [
-"holding:8"
-],
-"status": "priced",
-"symbol": "BWTM",
-"valuation_method": "statement",
-"value": {
-"$dec": "2264.00"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "51.30"
-},
-"quantity": {
-"$dec": "25"
-},
-"refs": [
-"holding:9"
-],
-"status": "priced",
-"symbol": "MPLW",
-"valuation_method": "statement",
-"value": {
-"$dec": "1282.50"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "141.05"
-},
-"quantity": {
-"$dec": "8"
-},
-"refs": [
-"holding:10"
-],
-"status": "priced",
-"symbol": "ORNX",
-"valuation_method": "statement",
-"value": {
-"$dec": "1128.40"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "25.10"
-},
-"quantity": {
-"$dec": "100"
-},
-"refs": [
-"holding:11"
-],
-"status": "priced",
-"symbol": "SLTE",
-"valuation_method": "statement",
-"value": {
-"$dec": "2510.00"
-}
-},
-{
-"asset_class": "equity",
-"cost_basis": null,
-"currency": "USD",
-"price": {
-"$dec": "52.35"
-},
-"quantity": {
-"$dec": "150"
-},
-"refs": [
-"holding:12"
-],
-"status": "priced",
-"symbol": "VTRB",
-"valuation_method": "statement",
-"value": {
-"$dec": "7852.50"
-}
-}
-],
-"snapshot_as_of": {
-"$date": "2026-06-30"
-},
-"status": "ok"
-}
-],
 "[\"holdings_on\", [\"2026-06-30\", null], {}]": [
 {
 "account_id": 1,
@@ -11188,170 +11610,6 @@
 "valuation_method": "last_trade_price",
 "value": {
 "$dec": "420.18"
-}
-}
-],
-"status": "ok"
-}
-],
-"[\"holdings_on\", [\"2026-07-30\", 6], {}]": [
-{
-"account_id": 6,
-"account_name": "Tidewater Coin spot account",
-"account_number": "TDW-6620",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "-711.00"
-},
-"as_of": {
-"$date": "2026-07-30"
-},
-"currency": "USD",
-"refs": [
-"transaction:61",
-"transaction:62",
-"transaction:63",
-"transaction:64",
-"transaction:65",
-"transaction:66",
-"transaction:67",
-"transaction:68",
-"transaction:69",
-"transaction:70"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-07-30"
-},
-"coverage_start": {
-"$date": "2026-02-03"
-},
-"date": {
-"$date": "2026-07-30"
-},
-"excluded_undated": [],
-"institution": "Tidewater Coin Pte (fictional)",
-"kind": "transaction_only",
-"positions": [
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "103400.00"
-},
-"price_date": {
-"$date": "2026-05-19"
-},
-"price_ref": "transaction:67",
-"quantity": {
-"$dec": "0.02"
-},
-"refs": [
-"transaction:63",
-"transaction:67"
-],
-"status": "priced",
-"symbol": "BTC",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "2068.00"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "3420.00"
-},
-"price_date": {
-"$date": "2026-07-14"
-},
-"price_ref": "transaction:69",
-"quantity": {
-"$dec": "0.8"
-},
-"refs": [
-"transaction:64",
-"transaction:65",
-"transaction:69"
-],
-"status": "priced",
-"symbol": "ETH",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "2736.00"
-}
-},
-{
-"asset_class": null,
-"currency": null,
-"price": null,
-"price_date": null,
-"price_ref": null,
-"quantity": {
-"$dec": "250"
-},
-"refs": [
-"transaction:66"
-],
-"status": "unpriced",
-"symbol": "FLRB",
-"valuation_method": null,
-"value": null
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "161.25"
-},
-"price_date": {
-"$date": "2026-06-02"
-},
-"price_ref": "transaction:68",
-"quantity": {
-"$dec": "4"
-},
-"refs": [
-"transaction:68"
-],
-"status": "priced",
-"symbol": "SOL",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "645.00"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "0.8500"
-},
-"price_date": {
-"$date": "2026-02-03"
-},
-"price_ref": "transaction:62",
-"quantity": {
-"$dec": "493.81"
-},
-"refs": [
-"transaction:62",
-"transaction:63",
-"transaction:64",
-"transaction:65",
-"transaction:67",
-"transaction:68",
-"transaction:69"
-],
-"status": "priced",
-"symbol": "TDC",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "419.74"
 }
 }
 ],
@@ -11944,133 +12202,6 @@
 "status": "out_of_coverage"
 }
 ],
-"[\"holdings_on\", [\"2026-08-31\", 4], {}]": [
-{
-"account_id": 4,
-"account_name": "Kestrel Exchange account",
-"account_number": "KES-30418",
-"base_currency": "USD",
-"cash": [
-{
-"amount": {
-"$dec": "-954.20"
-},
-"as_of": {
-"$date": "2026-08-31"
-},
-"currency": "EUR",
-"refs": [
-"transaction:40"
-]
-},
-{
-"amount": {
-"$dec": "2148.92"
-},
-"as_of": {
-"$date": "2026-08-31"
-},
-"currency": "USD",
-"refs": [
-"transaction:37",
-"transaction:38",
-"transaction:39",
-"transaction:41",
-"transaction:42",
-"transaction:43",
-"transaction:44"
-]
-}
-],
-"coverage_end": {
-"$date": "2026-08-31"
-},
-"coverage_start": {
-"$date": "2026-06-01"
-},
-"date": {
-"$date": "2026-08-31"
-},
-"excluded_undated": [],
-"institution": "Kestrel Exchange",
-"kind": "transaction_only",
-"positions": [
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "112300.00"
-},
-"price_date": {
-"$date": "2026-07-20"
-},
-"price_ref": "transaction:41",
-"quantity": {
-"$dec": "0.025"
-},
-"refs": [
-"transaction:38",
-"transaction:41"
-],
-"status": "priced",
-"symbol": "BTC",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "2807.50"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "3550.00"
-},
-"price_date": {
-"$date": "2026-06-15"
-},
-"price_ref": "transaction:39",
-"quantity": {
-"$dec": "0.50"
-},
-"refs": [
-"transaction:39",
-"transaction:42"
-],
-"status": "priced",
-"symbol": "ETH",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "1775.00"
-}
-},
-{
-"asset_class": "crypto",
-"currency": "USD",
-"price": {
-"$dec": "171.20"
-},
-"price_date": {
-"$date": "2026-08-18"
-},
-"price_ref": "transaction:43",
-"quantity": {
-"$dec": "4"
-},
-"refs": [
-"transaction:40",
-"transaction:43"
-],
-"status": "priced",
-"symbol": "SOL",
-"valuation_method": "last_trade_price",
-"value": {
-"$dec": "684.80"
-}
-}
-],
-"status": "ok"
-}
-],
 "[\"holdings_on\", [\"2026-08-31\", null], {}]": [
 {
 "account_id": 1,
@@ -12298,6 +12429,1463 @@
 "status": "out_of_coverage"
 }
 ],
+"[\"holdings_on\", [null, null], {}]": [
+{
+"account_id": 1,
+"account_name": "Bluefin Markets crypto account",
+"account_number": "BFN-77219",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "-501.07"
+},
+"as_of": {
+"$date": "2026-04-28"
+},
+"currency": "USD",
+"refs": [
+"transaction:1",
+"transaction:2",
+"transaction:3",
+"transaction:4",
+"transaction:5",
+"transaction:6",
+"transaction:7",
+"transaction:8",
+"transaction:9",
+"transaction:10",
+"transaction:11"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-04-28"
+},
+"coverage_start": {
+"$date": "2026-01-05"
+},
+"date": {
+"$date": "2026-04-28"
+},
+"excluded_undated": [],
+"institution": "Bluefin Markets",
+"kind": "transaction_only",
+"positions": [
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "88100.00"
+},
+"price_date": {
+"$date": "2026-03-03"
+},
+"price_ref": "transaction:6",
+"quantity": {
+"$dec": "0.03"
+},
+"refs": [
+"transaction:2",
+"transaction:6"
+],
+"status": "priced",
+"symbol": "BTC",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "2643.00"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "3310.00"
+},
+"price_date": {
+"$date": "2026-01-20"
+},
+"price_ref": "transaction:3",
+"quantity": {
+"$dec": "-0.2"
+},
+"refs": [
+"transaction:3",
+"transaction:5",
+"transaction:11"
+],
+"status": "priced",
+"symbol": "ETH",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "-662.00"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "181.25"
+},
+"price_date": {
+"$date": "2026-03-22"
+},
+"price_ref": "transaction:8",
+"quantity": {
+"$dec": "7.0412"
+},
+"refs": [
+"transaction:4",
+"transaction:7",
+"transaction:8",
+"transaction:9"
+],
+"status": "priced",
+"symbol": "SOL",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "1276.22"
+}
+}
+],
+"status": "ok"
+},
+{
+"account_id": 2,
+"account_name": "Taxable Brokerage",
+"account_number": "CB-5520-117",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "1891.11"
+},
+"as_of": {
+"$date": "2026-05-31"
+},
+"currency": "USD",
+"refs": [
+"provenance:14"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-05-31"
+},
+"coverage_start": {
+"$date": "2026-03-01"
+},
+"date": {
+"$date": "2026-05-31"
+},
+"institution": "Cascade Brokerage Services",
+"kind": "statement",
+"positions": [
+{
+"asset_class": "etf",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "111.05"
+},
+"quantity": {
+"$dec": "12"
+},
+"refs": [
+"holding:1"
+],
+"status": "priced",
+"symbol": "BWTM",
+"valuation_method": "statement",
+"value": {
+"$dec": "1332.60"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "32.70"
+},
+"quantity": {
+"$dec": "30"
+},
+"refs": [
+"holding:2"
+],
+"status": "priced",
+"symbol": "KGSL",
+"valuation_method": "statement",
+"value": {
+"$dec": "981.00"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "50.88"
+},
+"quantity": {
+"$dec": "20"
+},
+"refs": [
+"holding:3"
+],
+"status": "priced",
+"symbol": "MPLW",
+"valuation_method": "statement",
+"value": {
+"$dec": "1017.60"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "139.40"
+},
+"quantity": {
+"$dec": "10"
+},
+"refs": [
+"holding:4"
+],
+"status": "priced",
+"symbol": "ORNX",
+"valuation_method": "statement",
+"value": {
+"$dec": "1394.00"
+}
+}
+],
+"snapshot_as_of": {
+"$date": "2026-05-31"
+},
+"status": "ok"
+},
+{
+"account_id": 3,
+"account_name": "Joint Investment Account",
+"account_number": "HP-88-310572",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "3453.63"
+},
+"as_of": {
+"$date": "2026-06-30"
+},
+"currency": "USD",
+"refs": [
+"provenance:34"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-06-30"
+},
+"coverage_start": {
+"$date": "2026-03-31"
+},
+"date": {
+"$date": "2026-06-30"
+},
+"institution": "Harbor Point Investments",
+"kind": "statement",
+"positions": [
+{
+"asset_class": "etf",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "113.20"
+},
+"quantity": {
+"$dec": "20"
+},
+"refs": [
+"holding:8"
+],
+"status": "priced",
+"symbol": "BWTM",
+"valuation_method": "statement",
+"value": {
+"$dec": "2264.00"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "51.30"
+},
+"quantity": {
+"$dec": "25"
+},
+"refs": [
+"holding:9"
+],
+"status": "priced",
+"symbol": "MPLW",
+"valuation_method": "statement",
+"value": {
+"$dec": "1282.50"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "141.05"
+},
+"quantity": {
+"$dec": "8"
+},
+"refs": [
+"holding:10"
+],
+"status": "priced",
+"symbol": "ORNX",
+"valuation_method": "statement",
+"value": {
+"$dec": "1128.40"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "25.10"
+},
+"quantity": {
+"$dec": "100"
+},
+"refs": [
+"holding:11"
+],
+"status": "priced",
+"symbol": "SLTE",
+"valuation_method": "statement",
+"value": {
+"$dec": "2510.00"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "52.35"
+},
+"quantity": {
+"$dec": "150"
+},
+"refs": [
+"holding:12"
+],
+"status": "priced",
+"symbol": "VTRB",
+"valuation_method": "statement",
+"value": {
+"$dec": "7852.50"
+}
+}
+],
+"snapshot_as_of": {
+"$date": "2026-06-30"
+},
+"status": "ok"
+},
+{
+"account_id": 4,
+"account_name": "Kestrel Exchange account",
+"account_number": "KES-30418",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "-954.20"
+},
+"as_of": {
+"$date": "2026-08-31"
+},
+"currency": "EUR",
+"refs": [
+"transaction:40"
+]
+},
+{
+"amount": {
+"$dec": "2148.92"
+},
+"as_of": {
+"$date": "2026-08-31"
+},
+"currency": "USD",
+"refs": [
+"transaction:37",
+"transaction:38",
+"transaction:39",
+"transaction:41",
+"transaction:42",
+"transaction:43",
+"transaction:44"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-08-31"
+},
+"coverage_start": {
+"$date": "2026-06-01"
+},
+"date": {
+"$date": "2026-08-31"
+},
+"excluded_undated": [],
+"institution": "Kestrel Exchange",
+"kind": "transaction_only",
+"positions": [
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "112300.00"
+},
+"price_date": {
+"$date": "2026-07-20"
+},
+"price_ref": "transaction:41",
+"quantity": {
+"$dec": "0.025"
+},
+"refs": [
+"transaction:38",
+"transaction:41"
+],
+"status": "priced",
+"symbol": "BTC",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "2807.50"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "3550.00"
+},
+"price_date": {
+"$date": "2026-06-15"
+},
+"price_ref": "transaction:39",
+"quantity": {
+"$dec": "0.50"
+},
+"refs": [
+"transaction:39",
+"transaction:42"
+],
+"status": "priced",
+"symbol": "ETH",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "1775.00"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "171.20"
+},
+"price_date": {
+"$date": "2026-08-18"
+},
+"price_ref": "transaction:43",
+"quantity": {
+"$dec": "4"
+},
+"refs": [
+"transaction:40",
+"transaction:43"
+],
+"status": "priced",
+"symbol": "SOL",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "684.80"
+}
+}
+],
+"status": "ok"
+},
+{
+"account_id": 5,
+"account_name": "Individual Brokerage Account",
+"account_number": "NB-4471-2093",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "2819.50"
+},
+"as_of": {
+"$date": "2026-03-31"
+},
+"currency": "USD",
+"refs": [
+"provenance:66"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-03-31"
+},
+"coverage_start": {
+"$date": "2026-01-01"
+},
+"date": {
+"$date": "2026-03-31"
+},
+"institution": "Northbridge Securities LLC",
+"kind": "statement",
+"positions": [
+{
+"asset_class": "etf",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "110.42"
+},
+"quantity": {
+"$dec": "55"
+},
+"refs": [
+"holding:13"
+],
+"status": "priced",
+"symbol": "BWTM",
+"valuation_method": "statement",
+"value": {
+"$dec": "6073.10"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "50.06"
+},
+"quantity": {
+"$dec": "60"
+},
+"refs": [
+"holding:14"
+],
+"status": "priced",
+"symbol": "MPLW",
+"valuation_method": "statement",
+"value": {
+"$dec": "3003.60"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "137.85"
+},
+"quantity": {
+"$dec": "15"
+},
+"refs": [
+"holding:15"
+],
+"status": "priced",
+"symbol": "ORNX",
+"valuation_method": "statement",
+"value": {
+"$dec": "2067.75"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "23.90"
+},
+"quantity": {
+"$dec": "60"
+},
+"refs": [
+"holding:16"
+],
+"status": "priced",
+"symbol": "SLTE",
+"valuation_method": "statement",
+"value": {
+"$dec": "1434.00"
+}
+},
+{
+"asset_class": "bond",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "997.25"
+},
+"quantity": {
+"$dec": "5"
+},
+"refs": [
+"holding:17"
+],
+"status": "priced",
+"symbol": "UST27",
+"valuation_method": "statement",
+"value": {
+"$dec": "4986.25"
+}
+}
+],
+"snapshot_as_of": {
+"$date": "2026-03-31"
+},
+"status": "ok"
+},
+{
+"account_id": 6,
+"account_name": "Tidewater Coin spot account",
+"account_number": "TDW-6620",
+"base_currency": "USD",
+"cash": [
+{
+"amount": {
+"$dec": "-711.00"
+},
+"as_of": {
+"$date": "2026-07-30"
+},
+"currency": "USD",
+"refs": [
+"transaction:61",
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:66",
+"transaction:67",
+"transaction:68",
+"transaction:69",
+"transaction:70"
+]
+}
+],
+"coverage_end": {
+"$date": "2026-07-30"
+},
+"coverage_start": {
+"$date": "2026-02-03"
+},
+"date": {
+"$date": "2026-07-30"
+},
+"excluded_undated": [],
+"institution": "Tidewater Coin Pte (fictional)",
+"kind": "transaction_only",
+"positions": [
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "103400.00"
+},
+"price_date": {
+"$date": "2026-05-19"
+},
+"price_ref": "transaction:67",
+"quantity": {
+"$dec": "0.02"
+},
+"refs": [
+"transaction:63",
+"transaction:67"
+],
+"status": "priced",
+"symbol": "BTC",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "2068.00"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "3420.00"
+},
+"price_date": {
+"$date": "2026-07-14"
+},
+"price_ref": "transaction:69",
+"quantity": {
+"$dec": "0.8"
+},
+"refs": [
+"transaction:64",
+"transaction:65",
+"transaction:69"
+],
+"status": "priced",
+"symbol": "ETH",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "2736.00"
+}
+},
+{
+"asset_class": null,
+"currency": null,
+"price": null,
+"price_date": null,
+"price_ref": null,
+"quantity": {
+"$dec": "250"
+},
+"refs": [
+"transaction:66"
+],
+"status": "unpriced",
+"symbol": "FLRB",
+"valuation_method": null,
+"value": null
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "161.25"
+},
+"price_date": {
+"$date": "2026-06-02"
+},
+"price_ref": "transaction:68",
+"quantity": {
+"$dec": "4"
+},
+"refs": [
+"transaction:68"
+],
+"status": "priced",
+"symbol": "SOL",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "645.00"
+}
+},
+{
+"asset_class": "crypto",
+"currency": "USD",
+"price": {
+"$dec": "0.8500"
+},
+"price_date": {
+"$date": "2026-02-03"
+},
+"price_ref": "transaction:62",
+"quantity": {
+"$dec": "493.81"
+},
+"refs": [
+"transaction:62",
+"transaction:63",
+"transaction:64",
+"transaction:65",
+"transaction:67",
+"transaction:68",
+"transaction:69"
+],
+"status": "priced",
+"symbol": "TDC",
+"valuation_method": "last_trade_price",
+"value": {
+"$dec": "419.74"
+}
+}
+],
+"status": "ok"
+}
+],
+"[\"portfolio_totals\", [\"2026-01-05\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1
+],
+"currency": "USD",
+"total": {
+"$dec": "10000.00"
+}
+}
+],
+"date": {
+"$date": "2026-01-05"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "no_data_yet"
+},
+{
+"account_id": 6,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-01-05"
+},
+"min_date": {
+"$date": "2026-01-05"
+}
+},
+"[\"portfolio_totals\", [\"2026-01-31\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1
+],
+"currency": "USD",
+"total": {
+"$dec": "9869.73"
+}
+}
+],
+"date": {
+"$date": "2026-01-31"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "no_data_yet"
+},
+{
+"account_id": 6,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-01-31"
+},
+"min_date": {
+"$date": "2026-01-31"
+}
+},
+"[\"portfolio_totals\", [\"2026-02-03\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "15840.87"
+}
+}
+],
+"date": {
+"$date": "2026-02-03"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "no_data_yet"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-02-03"
+},
+"min_date": {
+"$date": "2026-02-03"
+}
+},
+"[\"portfolio_totals\", [\"2026-02-28\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "12860.09"
+}
+}
+],
+"date": {
+"$date": "2026-02-28"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "no_data_yet"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-02-28"
+},
+"min_date": {
+"$date": "2026-02-28"
+}
+},
+"[\"portfolio_totals\", [\"2026-03-31\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1,
+5,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "32784.14"
+}
+}
+],
+"date": {
+"$date": "2026-03-31"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "no_data_yet"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"account_id": 3,
+"unknown_total_currencies": [
+"USD"
+],
+"unpriced": []
+}
+],
+"max_date": {
+"$date": "2026-03-31"
+},
+"min_date": {
+"$date": "2026-03-31"
+}
+},
+"[\"portfolio_totals\", [\"2026-04-28\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+1,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "8752.41"
+}
+}
+],
+"date": {
+"$date": "2026-04-28"
+},
+"excluded_accounts": [
+{
+"account_id": 2,
+"status": "no_data_yet"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"account_id": 3,
+"unknown_total_currencies": [
+"USD"
+],
+"unpriced": []
+},
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-04-28"
+},
+"min_date": {
+"$date": "2026-04-28"
+}
+},
+"[\"portfolio_totals\", [\"2026-04-30\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "5996.26"
+}
+}
+],
+"date": {
+"$date": "2026-04-30"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "no_data_yet"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"account_id": 3,
+"unknown_total_currencies": [
+"USD"
+],
+"unpriced": []
+},
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-04-30"
+},
+"min_date": {
+"$date": "2026-04-30"
+}
+},
+"[\"portfolio_totals\", [\"2026-05-31\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+2,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "12959.91"
+}
+}
+],
+"date": {
+"$date": "2026-05-31"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 4,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"account_id": 3,
+"unknown_total_currencies": [
+"USD"
+],
+"unpriced": []
+},
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-05-31"
+},
+"min_date": {
+"$date": "2026-05-31"
+}
+},
+"[\"portfolio_totals\", [\"2026-06-01\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+4,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "14326.88"
+}
+}
+],
+"date": {
+"$date": "2026-06-01"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"account_id": 3,
+"unknown_total_currencies": [
+"USD"
+],
+"unpriced": []
+},
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-06-01"
+},
+"min_date": {
+"$date": "2026-06-01"
+}
+},
+"[\"portfolio_totals\", [\"2026-06-30\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+3,
+4,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "32806.84"
+}
+}
+],
+"date": {
+"$date": "2026-06-30"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-06-30"
+},
+"min_date": {
+"$date": "2026-06-30"
+}
+},
+"[\"portfolio_totals\", [\"2026-07-30\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+4
+],
+"currency": "EUR",
+"total": {
+"$dec": "-3.80"
+}
+},
+{
+"account_ids": [
+4,
+6
+],
+"currency": "USD",
+"total": {
+"$dec": "13435.63"
+}
+}
+],
+"date": {
+"$date": "2026-07-30"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [
+{
+"account": "Tidewater Coin Pte (fictional) TDW-6620",
+"account_id": 6,
+"unknown_total_currencies": [],
+"unpriced": [
+"FLRB"
+]
+}
+],
+"max_date": {
+"$date": "2026-07-30"
+},
+"min_date": {
+"$date": "2026-07-30"
+}
+},
+"[\"portfolio_totals\", [\"2026-07-31\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+4
+],
+"currency": "EUR",
+"total": {
+"$dec": "-3.80"
+}
+},
+{
+"account_ids": [
+4
+],
+"currency": "USD",
+"total": {
+"$dec": "8277.89"
+}
+}
+],
+"date": {
+"$date": "2026-07-31"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+},
+{
+"account_id": 6,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-07-31"
+},
+"min_date": {
+"$date": "2026-07-31"
+}
+},
+"[\"portfolio_totals\", [\"2026-08-31\"], {}]": {
+"by_currency": [
+{
+"account_ids": [
+4
+],
+"currency": "EUR",
+"total": {
+"$dec": "-954.20"
+}
+},
+{
+"account_ids": [
+4
+],
+"currency": "USD",
+"total": {
+"$dec": "7416.22"
+}
+}
+],
+"date": {
+"$date": "2026-08-31"
+},
+"excluded_accounts": [
+{
+"account_id": 1,
+"status": "out_of_coverage"
+},
+{
+"account_id": 2,
+"status": "out_of_coverage"
+},
+{
+"account_id": 3,
+"status": "out_of_coverage"
+},
+{
+"account_id": 5,
+"status": "out_of_coverage"
+},
+{
+"account_id": 6,
+"status": "out_of_coverage"
+}
+],
+"incomplete_accounts": [],
+"max_date": {
+"$date": "2026-08-31"
+},
+"min_date": {
+"$date": "2026-08-31"
+}
+},
 "[\"ref_meta\", [\"holding:1\"], {}]": {
 "extraction_methods": [
 "rule"

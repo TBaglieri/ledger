@@ -35,10 +35,11 @@ class Backend(Protocol):
     source: str
 
     def accounts(self) -> list[Row]: ...
-    def holdings_on(self, on: date, account_id: int | None = None) -> list[Row]: ...
-    def account_values(self, on: date, account_id: int | None = None) -> list[Row]: ...
+    def holdings_on(self, on: date | None, account_id: int | None = None) -> list[Row]: ...
+    def account_values(self, on: date | None, account_id: int | None = None) -> list[Row]: ...
     def value_series(self, account_id: int | None = None) -> list[Row]: ...
-    def exposure(self, by: str, on: date) -> Row: ...
+    def exposure(self, by: str, on: date | None) -> Row: ...
+    def portfolio_totals(self, on: date | None) -> Row: ...
     def transactions(self, **filters: Any) -> Row: ...
     def validation_issues(self) -> list[Row]: ...
     def trace(self, ref: str) -> Row | None: ...
@@ -77,17 +78,20 @@ class PostgresBackend:
     def accounts(self) -> list[Row]:
         return self._call(self._a.accounts)
 
-    def holdings_on(self, on: date, account_id: int | None = None) -> list[Row]:
+    def holdings_on(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._call(self._a.holdings_on, on, account_id)
 
-    def account_values(self, on: date, account_id: int | None = None) -> list[Row]:
+    def account_values(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._call(self._a.account_values, on, account_id)
 
     def value_series(self, account_id: int | None = None) -> list[Row]:
         return self._call(self._a.value_series, account_id)
 
-    def exposure(self, by: str, on: date) -> Row:
+    def exposure(self, by: str, on: date | None) -> Row:
         return self._call(self._a.exposure, by, on)
+
+    def portfolio_totals(self, on: date | None) -> Row:
+        return self._call(self._a.portfolio_totals, on)
 
     def transactions(self, **filters: Any) -> Row:
         return self._call(self._a.transactions, **filters)
@@ -199,17 +203,20 @@ class RecordingBackend:
     def accounts(self) -> list[Row]:
         return self._rec("accounts")
 
-    def holdings_on(self, on: date, account_id: int | None = None) -> list[Row]:
+    def holdings_on(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._rec("holdings_on", on, account_id)
 
-    def account_values(self, on: date, account_id: int | None = None) -> list[Row]:
+    def account_values(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._rec("account_values", on, account_id)
 
     def value_series(self, account_id: int | None = None) -> list[Row]:
         return self._rec("value_series", account_id)
 
-    def exposure(self, by: str, on: date) -> Row:
+    def exposure(self, by: str, on: date | None) -> Row:
         return self._rec("exposure", by, on)
+
+    def portfolio_totals(self, on: date | None) -> Row:
+        return self._rec("portfolio_totals", on)
 
     def transactions(self, **filters: Any) -> Row:
         return self._rec("transactions", **filters)
@@ -261,17 +268,20 @@ class RecordedBackend:
     def accounts(self) -> list[Row]:
         return self._get("accounts")
 
-    def holdings_on(self, on: date, account_id: int | None = None) -> list[Row]:
+    def holdings_on(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._get("holdings_on", on, account_id)
 
-    def account_values(self, on: date, account_id: int | None = None) -> list[Row]:
+    def account_values(self, on: date | None, account_id: int | None = None) -> list[Row]:
         return self._get("account_values", on, account_id)
 
     def value_series(self, account_id: int | None = None) -> list[Row]:
         return self._get("value_series", account_id)
 
-    def exposure(self, by: str, on: date) -> Row:
+    def exposure(self, by: str, on: date | None) -> Row:
         return self._get("exposure", by, on)
+
+    def portfolio_totals(self, on: date | None) -> Row:
+        return self._get("portfolio_totals", on)
 
     def transactions(
         self,
@@ -284,8 +294,9 @@ class RecordedBackend:
         flagged_only: bool = False,
         limit: int = 200,
     ) -> Row:
-        """Replays the unfiltered recording and filters it the way analytics' SQL does.
-        Only the per-currency amount totals are recomputed (fake data; Decimal, no floats)."""
+        """Replays the unfiltered recording and filters it the way analytics' SQL does. Totals
+        are only known for the unfiltered call; filtered replays return None rather than
+        re-summing here (D-16, BUG-018)."""
         full = self._get("transactions", limit=TRANSACTIONS_RECORD_LIMIT)
 
         def keep(t: Row, dated_only: bool) -> bool:
@@ -308,17 +319,13 @@ class RecordedBackend:
             undated = sum(
                 1 for t in full["transactions"] if t["txn_date"] is None and keep(t, False)
             )
-        sums: dict[str, list[Any]] = {}
-        for t in rows:
-            s = sums.setdefault(t["currency"], [0, Decimal(0)])
-            s[0] += 1
-            s[1] += t["amount"] or Decimal(0)
+        filtered = account_id is not None or bool(
+            symbol or txn_type or start or end or flagged_only
+        )
         return {
             "count": len(rows),
             "returned": min(len(rows), limit),
-            "totals_by_currency": [
-                {"currency": c, "n": n, "amount_sum": a} for c, (n, a) in sorted(sums.items())
-            ],
+            "totals_by_currency": None if filtered else full["totals_by_currency"],
             "undated_excluded": undated,
             "transactions": rows[:limit],
         }

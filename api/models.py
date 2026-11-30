@@ -172,6 +172,7 @@ class ValueOverTime(_Model):
 class ExposureGroup(_Model):
     key: str
     label: str
+    account_id: int | None = None  # set when grouping by account
     value: Money
     percent: Money | None  # 0-100, 2 dp, within its currency
     refs: list[Ref]
@@ -192,7 +193,8 @@ class UnpricedItem(_Model):
 
 class ExposureResponse(_Model):
     by: ExposureBy
-    date: date
+    date: date | None  # None = latest mode: each account on its own latest date (dates_used)
+    dates_used: list[date]
     by_currency: list[ExposureCurrency]
     unpriced: list[UnpricedItem]
     excluded_accounts: list[str]

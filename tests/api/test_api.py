@@ -147,7 +147,7 @@ def test_as_of_totals_are_per_currency_over_accounts_with_data(client: TestClien
     assert set(totals) == {"USD", "EUR"}
     for cur, t in totals.items():
         assert t["date"] == "2026-07-30"
-        parts = [
+        parts = [  # analytics computes the total; check it against the per-account totals
             dec(x["total"])
             for a in ok
             for x in a["totals"]
@@ -219,9 +219,17 @@ def test_exposure_lists_unpriced_and_excluded(client: TestClient) -> None:
     assert any("out_of_coverage" in e for e in body["excluded_accounts"])
 
 
-def test_exposure_default_date_is_latest_coverage_end(client: TestClient) -> None:
-    ends = [a["coverage_end"] for a in client.get("/api/accounts").json()]
-    assert client.get("/api/exposure").json()["date"] == max(ends)
+def test_exposure_default_is_latest_per_account(client: TestClient) -> None:
+    """BUG-019: without a date, exposure describes the same accounts as /api/holdings."""
+    ends = sorted({a["coverage_end"] for a in client.get("/api/accounts").json()})
+    body = client.get("/api/exposure", params={"by": "account"}).json()
+    assert body["date"] is None
+    assert body["dates_used"] == ends
+    assert body["excluded_accounts"] == []
+    groups = [g for c in body["by_currency"] for g in c["groups"]]
+    assert {g["account_id"] for g in groups} == {
+        a["account_id"] for a in client.get("/api/holdings").json()["accounts"]
+    }
 
 
 def test_exposure_invalid_by_is_422(client: TestClient) -> None:

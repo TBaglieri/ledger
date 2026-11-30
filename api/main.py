@@ -81,10 +81,8 @@ def create_app(backend: Backend | None = None) -> FastAPI:
 
     @app.get("/api/exposure", response_model=ExposureResponse)
     def exposure(b: B, by: ExposureBy = "asset_class", date_: DateParam = None) -> ExposureResponse:
-        on = date_ or service.default_exposure_date(b)
-        if on is None:
-            raise HTTPException(status_code=404, detail="No accounts with data yet")
-        return service.exposure(b, by, on)
+        """Without `date`: each account on its own latest date, like /api/holdings."""
+        return service.exposure(b, by, date_)
 
     @app.get("/api/transactions", response_model=TransactionsResponse)
     def transactions(
