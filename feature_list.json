@@ -19,7 +19,7 @@
         "Run `uv run ruff check .`; it passes.",
         "Run `gh run list --limit 1`; the latest CI run for main succeeded."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F-01",
