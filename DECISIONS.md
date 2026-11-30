@@ -187,3 +187,8 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 **Context:** `graphify install --project` adds PreToolUse hooks that run on every Read/Grep/Bash call by every agent.
 **Decision:** Keep the graphify skill and CLI, but skip the per-call hooks. Agents use graphify deliberately for architecture questions (CLAUDE.md, "Tools and token budget").
 **Not chosen:** The hooks. They add a process spawn and reminder text to every tool call across five agents, which works against the token budget.
+
+## D-37 · Code review findings are confirmed by a failing test (lead, 2026-11-30)
+**Context:** The phase-end review (reports/code_review.md) produced 20 findings over whole directories. None of them changes a number for today's fixtures, so they need a reproduction before anyone changes code.
+**Decision:** Each finding becomes a CR item owned by the code's owner. The owner first writes a test that fails on the current code: that confirms the finding. Then they fix the code and the test passes. If a finding can't be reproduced, the owner rejects it with evidence, and the outcome is logged in reports/code_review.md. qa verifies every fix independently (Q-05). Ingest's fixes must not change the fixture numbers (dev 93/93, held-out rule 75/75, 7 validation issues).
+**Not chosen:** (1) The lead confirming each finding by hand. That's feature-code work the lead doesn't do, and an owner's test is a stronger confirmation. (2) Leaving the nits out. They are small and in the same files.

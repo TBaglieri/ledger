@@ -579,6 +579,295 @@
         "Check the numbers in the README match reports/extraction_accuracy.md and reports/eval_results.md."
       ],
       "passes": true
+    },
+    {
+      "id": "CR-01",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A1: an Anthropic API error (connection, rate limit, auth, status) during LLM fallback becomes an llm_unavailable issue for that section only; the file's rule-parsed rows are still stored.",
+      "steps": [
+        "Write a test with a fake client that raises an anthropic API error for one section; it fails before the fix.",
+        "After the fix the file's rule rows, holdings and balances are stored and one llm_unavailable issue names the section.",
+        "`uv run pytest tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-02",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A2: a holding with an empty symbol is rejected as invalid output (an issue, not a KeyError), and load_directory records a per-file error for any exception and carries on with the remaining files and validation.",
+      "steps": [
+        "Write a test where the LLM returns a holding with symbol \"\"; it crashes the load before the fix.",
+        "Write a test where one file raises a non-psycopg exception; the other files still load and run_validation still runs, and the error is in summary.errors.",
+        "`uv run pytest tests/ingest tests/db -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-03",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A3: each unparsed PDF holdings line keeps the as_of of the snapshot it was read under, and the LLM context for that group uses that date.",
+      "steps": [
+        "Write a test on a synthetic two-snapshot statement with an unreadable line in the first snapshot; the group context has the first snapshot's date (fails before the fix).",
+        "`uv run pytest tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-04",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A4: only text-only overflow lines (no date token, no numeric token) merge into the previous row's description; any other non-row line is reported as unparsed, never silently merged.",
+      "steps": [
+        "Write a test where a split-like line ('07/17/2026 Stock Split Kingsley Steel KGSL 80.000') follows a dividend row; it is unparsed, not merged (fails before the fix).",
+        "Existing wrapped-description tests still pass.",
+        "`uv run python -m ledger.ingest.accuracy --holdout` still reports dev 93/93 and held-out rule 75/75.",
+        "`uv run pytest tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-05",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A5+A9: validation uses a snapshot as the opening position only when it is dated on or before period_start (or is the earlier of two snapshots); a fee in a cash currency is never treated as a security position.",
+      "steps": [
+        "Write a test with one closing snapshot dated before period_end and an oversell; negative_holding is raised (fails before the fix).",
+        "Write a test with a cash-currency fee different from the row currency; no negative_holding for the cash code (fails before the fix).",
+        "`./init.sh` still reports the same 7 validation issues on the fixtures.",
+        "`uv run pytest tests/validate -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-06",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review A6: Tidewater amounts follow fixtures/truth/SCHEMA.md: 0.00 for coin deposits/withdrawals, and the fee is included when the fee coin is the row currency.",
+      "steps": [
+        "Write tests for a coin withdrawal row and a USD-fee buy row; they fail before the fix.",
+        "All Tidewater fixture rows still match fixtures/truth exactly.",
+        "`uv run pytest tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-07",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 2,
+      "depends_on": [],
+      "description": "Code review A7: the accuracy report counts every parsed record, so extra records at a location already matched count as spurious and lower precision.",
+      "steps": [
+        "Write a test with two parsed records at one location and one truth record; precision counts one spurious record (fails before the fix).",
+        "`uv run python -m ledger.ingest.accuracy` and `--holdout` still run; the frozen first-run block is byte-identical.",
+        "`uv run pytest tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-08",
+      "phase": "A",
+      "category": "code-review",
+      "owner": "ingest",
+      "priority": 2,
+      "depends_on": [],
+      "description": "Code review A8+A10: loaded_db_url loads with an offline LLM fallback (never calls the API) and fails when summary.errors is non-empty; display_path is relative to the repo root, not cut at the first 'fixtures' segment.",
+      "steps": [
+        "Write a test showing loaded_db_url does not construct a live client even with ANTHROPIC_API_KEY set in the environment (fails before the fix).",
+        "Write a test that tests/fixtures/statements/x.pdf keeps its full relative path (fails before the fix).",
+        "`uv run pytest tests/db tests/ingest -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-09",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "analyst",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B2: performance with an external flow whose amount is NULL returns gain and simple_return = None for that currency with the flow's refs listed, instead of raising TypeError.",
+      "steps": [
+        "Write a test with an in-kind transfer (amount NULL); performance and the MCP get_performance tool raise before the fix.",
+        "After the fix both return gain=None with the ref listed.",
+        "`uv run pytest tests/analytics tests/mcp -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-10",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "analyst",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B3+B4: a performance point with no snapshot on or before its date is not valued as cash-only, and opening and snapshot-only points with unpriced positions count as incomplete (gain = None).",
+      "steps": [
+        "Write a test with opening cash and no snapshot at or before the opening date; start_value is not cash-only (fails before the fix).",
+        "Write a test with an unpriced position in the opening snapshot; gain is None (fails before the fix).",
+        "Eval oracle still answers all 70 questions: `uv run pytest tests/evals -q -k oracle`.",
+        "`uv run pytest tests/analytics tests/mcp -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-11",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "analyst",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B5: to_jsonable writes Decimals in plain notation (format(x, 'f')), never exponent notation.",
+      "steps": [
+        "Write a test: Decimal('0E-8') and Decimal('1.0E-7') serialize to plain strings (fails before the fix).",
+        "`uv run pytest tests/analytics tests/mcp tests/evals -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-12",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "analyst",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B1 (analytics part): ledger.analytics.transactions filters by extraction method and by flagged (true/false) in SQL before LIMIT, and reports the total number of matches separately from the returned page.",
+      "steps": [
+        "Write a test where the matching rows are past the first `limit` rows; they are returned and the total count is right (fails before the fix).",
+        "`uv run pytest tests/analytics tests/mcp -q` passes.",
+        "Tell web the new parameters (CR-13).",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-13",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "web",
+      "priority": 1,
+      "depends_on": [
+        "CR-12"
+      ],
+      "description": "Code review B1 (API part): /api/transactions passes method and flagged to ledger.analytics.transactions and returns the total match count; no filtering or counting in Python after the LIMIT.",
+      "steps": [
+        "Write a test against a throwaway DB: method=llm or flagged=false with a small limit returns the right rows and count (fails before the fix).",
+        "`uv run pytest tests/api -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-14",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "web",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B6: CurrencyTotal.refs has no duplicates, so the source panel shows each source line once.",
+      "steps": [
+        "Write a test: the Tidewater account total's refs are unique (fails before the fix).",
+        "`uv run pytest tests/api -q` and `cd web && npm test` pass.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-15",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "web",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Code review B7: an account with no coverage window doesn't break /api/holdings; its date is null and the dashboard shows it as 'no coverage' instead of an error.",
+      "steps": [
+        "Write a test with an account whose statements have no period; /api/holdings returns 200 (fails before the fix).",
+        "A vitest test renders an account with date null without throwing.",
+        "`uv run pytest tests/api -q` and `cd web && npm run typecheck && npm run lint && npm test && npm run build` pass.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "CR-16",
+      "phase": "B",
+      "category": "code-review",
+      "owner": "web",
+      "priority": 3,
+      "depends_on": [],
+      "description": "Code review B8-B10: the transactions table never shows the loading text next to an error; the 'different dates' messages appear only when the dates actually differ; chart colors use the same account slots as the latest-values table.",
+      "steps": [
+        "Write a vitest test for each of the three cases; each fails before the fix.",
+        "`cd web && npm run typecheck && npm run lint && npm test && npm run build` pass.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "Q-05",
+      "phase": "B",
+      "category": "qa",
+      "owner": "qa",
+      "priority": 2,
+      "depends_on": [
+        "CR-01",
+        "CR-02",
+        "CR-03",
+        "CR-04",
+        "CR-05",
+        "CR-06",
+        "CR-07",
+        "CR-08",
+        "CR-09",
+        "CR-10",
+        "CR-11",
+        "CR-12",
+        "CR-13",
+        "CR-14",
+        "CR-15",
+        "CR-16"
+      ],
+      "description": "Independently verify every code-review fix (CR-01..CR-16) and re-run the full suite from a clean ./init.sh.",
+      "steps": [
+        "For each CR item, check its regression test fails on the parent of the fixing commit and passes on HEAD, and re-run its steps; set passes back to false if any doesn't hold.",
+        "From a clean ./init.sh: `uv run pytest -q`, `uv run pytest -m e2e -q`, `uv run ruff check .`, and the web checks all pass.",
+        "Record the results in a dated 'Code review fixes' section of reports/bugs.md.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
     }
   ]
 }
