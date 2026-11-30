@@ -11,6 +11,7 @@ Personal finance statement parser and AI analyst. **The full spec is in SPEC.md.
 - Log judgment calls in `DECISIONS.md`, and anything blocked for more than ~30 minutes in `reports/blocked.md`.
 
 ## Git (shared working tree, everyone on `main`)
+- **Always commit with an explicit path list: `git commit -m "msg" -- <your paths>`.** The index is shared, so a bare `git commit` also commits whatever another agent has staged (this broke main once: a QA commit swept in web's staged deletions). Never `git rm` or `git add` files you aren't committing right now.
 - Stage **only your own paths by name**: `git add fixtures/ tests/fixtures/`. Never `git add -A`, `git add .`, `git stash`, `git reset --hard`, `git clean`, or `git checkout --` on files you don't own.
 - If `.git/index.lock` exists, wait a few seconds and retry.
 - If `git push` fails with `cannot lock ref` (another agent pushed at the same moment), wait a few seconds and run `git push` again. Everyone shares one local `main`, so there's nothing to pull or rebase.
