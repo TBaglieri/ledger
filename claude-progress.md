@@ -130,3 +130,11 @@ Format:
 ## 2026-11-30 15:22 UTC · lead · coordination · note
 - What: Second team-wide usage-limit stop at 11:05 UTC (reset 15:20 UTC). Resumed ingest, analyst, web and qa; fixtures stays on standby (all F items done). Passing at resume: 27/35; open: I-10, AN-05, AN-06, W-05, Q-02, Q-03, Q-04, L-02.
 - Incident: CI red since b52220f. Root cause: qa commit 06fb24f ran a bare `git commit`, which also committed web's staged deletions of api/mock_repository.py and api/repository.py (shared index), so HEAD had half of web's refactor. New rule in CLAUDE.md (1dc1754): always `git commit -m ... -- <paths>`. web is committing the finished refactor to restore green.
+
+## 2026-11-30 · ingest · I-10 · done
+- What: `python -m ledger.ingest.accuracy --holdout` adds a held-out section with a frozen first-run block (marker-delimited, carried forward verbatim) and a *Current (after fixes)* block. A file that fails to parse counts as fully missed instead of aborting. llm accuracy is reported as "not measured (no API key)" with the affected records listed.
+- First run (blind, code 0b9668e, committed in cdebdf3 before any parser change): rule precision 98.2% (55/56), recall 73.3% (55/75). Northbridge Q3 failed entirely on a "(continued)" heading; wrapped rows, glued footnote markers and subtotal rows were missed.
+- Fixes (96b3ac3, each logged in D-32): a bad line is unparsed instead of fatal; (continued) headings; wrapped descriptions; glued markers stripped from values; subtotal/total rows as boilerplate; notice and corporate-action sections. Unit-tested on synthetic lines only (tests/ingest/test_pdf_engine.py).
+- After fixes: held-out rule 75/75 records exact (100%/100%), dev still 93/93. The 3 llm-only prose records per set are reported as unparsed and not measured (no key).
+- Tests: uv run pytest tests/db tests/ingest tests/validate -q → 116 passed. The frozen block at HEAD is byte-identical to cdebdf3.
+- Problems / notes: the disk hit ENOSPC mid-item (reported to the lead); only ~2.4 GiB was free when work resumed. The loader skips fixtures/holdout/ (tested by test_loader_never_loads_holdout).
