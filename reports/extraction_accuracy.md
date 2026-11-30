@@ -16,7 +16,9 @@ Files compared: 6. Truth records: 94. Parsed records: 93.
 | Method | Records parsed | Record precision | Truth records | Record recall | Field precision | Field recall |
 |---|---:|---:|---:|---:|---:|---:|
 | rule | 93 | 100.0% (93/93) | 93 | 100.0% (93/93) | 100.0% | 100.0% |
-| llm | 0 | n/a (0/0) | 1 | 0.0% (0/1) | n/a | 0.0% |
+| llm | 0 | not measured (no API key) | 1 | not measured (no API key) | not measured (no API key) | not measured (no API key) |
+
+The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so llm-method accuracy is not measured. Records needing it, reported as `llm_unavailable` instead of being guessed: `harborpoint_2026Q2.pdf` hp-t013.
 
 ## Per field
 
@@ -72,3 +74,201 @@ Files compared: 6. Truth records: 94. Parsed records: 93.
 |---|---:|---:|---|---|---|---|
 | `harborpoint_2026Q2.pdf` | 3 | 6 | hp-t013 | transaction | llm | `On 15-May-2026 Vantor Robotics Inc (VTRB) completed a three-for-one forward stock split.⏎Your position of 40 shares held on the record date was adjusted to 120 shares, and the⏎80 additional shares were credited to your account at no cost. No cash was paid or⏎received, and your cost basis per share was divided by three.` |
 
+
+## Held-out set (D-24)
+
+Statements in `fixtures/holdout/` use the same institution layouts as the dev set but were never used to develop the parsers. The first-run block below was recorded the first time the parsers saw these files and is never overwritten; later results appear under *Current*.
+
+<!-- holdout-first-run:start (frozen by I-10/D-24: never edit or regenerate) -->
+### First run (frozen): code commit `0b9668e`, 2026-11-30
+
+Files compared: 6. Truth records: 78. Parsed records: 56.
+
+> Parse error: northbridge_2026Q3.pdf: ValueError: not a date: '09/30/2026 (continued)'
+### Per method
+
+| Method | Records parsed | Record precision | Truth records | Record recall | Field precision | Field recall |
+|---|---:|---:|---:|---:|---:|---:|
+| rule | 56 | 98.2% (55/56) | 75 | 73.3% (55/75) | 99.7% | 74.7% |
+| llm | 0 | not measured (no API key) | 3 | not measured (no API key) | not measured (no API key) | not measured (no API key) |
+
+The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so llm-method accuracy is not measured. Records needing it, reported as `llm_unavailable` instead of being guessed: `cascade_2026_jun_aug.pdf` cbh-t012, `harborpoint_2026Q3.pdf` hph-t011, `northbridge_2026Q3.pdf` nbh-t012.
+
+### Per field
+
+| Kind | Field | Correct | Parsed | Truth | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|
+| balance | amount | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | as_of | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | currency | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | raw_text | 4 | 4 | 6 | 100.0% | 66.7% |
+| holding | as_of | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | asset_class | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | cost_basis | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | currency | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | description | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | market_value | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | price | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | quantity | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | raw_text | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | symbol | 11 | 11 | 14 | 100.0% | 78.6% |
+| transaction | amount | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | counterparty_account_id | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | currency | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | date | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | date_raw | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | description | 40 | 41 | 58 | 97.6% | 69.0% |
+| transaction | fee | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | fee_currency | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | price | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | quantity | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | raw_text | 40 | 41 | 58 | 97.6% | 69.0% |
+| transaction | split_ratio | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | symbol | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | timestamp_raw | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | timestamp_utc | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | type | 41 | 41 | 58 | 100.0% | 70.7% |
+
+### Per file
+
+| File | Truth records | Parsed records | Fully correct |
+|---|---:|---:|---:|
+| `fixtures/holdout/statements/bluefin_BFN-80456.csv` | 9 | 9 | 9 |
+| `fixtures/holdout/statements/cascade_2026_jun_aug.pdf` | 17 | 14 | 14 |
+| `fixtures/holdout/statements/harborpoint_2026Q3.pdf` | 21 | 19 | 18 |
+| `fixtures/holdout/statements/kestrel_KES-41207.csv` | 7 | 7 | 7 |
+| `fixtures/holdout/statements/northbridge_2026Q3.pdf` | 17 | 0 | 0 |
+| `fixtures/holdout/statements/tidewater_TDW-7781.csv` | 7 | 7 | 7 |
+
+### Mismatches (22 missed records, 0 spurious records, 2 wrong values)
+
+#### Missed records (in truth, not extracted)
+
+| File | Page | Line | Record | Kind | Hint | Truth raw_text |
+|---|---:|---:|---|---|---|---|
+| `cascade_2026_jun_aug.pdf` | 1 | 10 | cbh-t002 | transaction | rule | `06/09/2026 BUY SOLTERRA ENERGY INC 60 24.85 1.00 (1,492.00)⏎COMMON STOCK (SLTE)` |
+| `cascade_2026_jun_aug.pdf` | 1 | 12 | cbh-t003 | transaction | rule | `2026-06-20 DIV KINGSLEY STEEL LTD DIV (KGSL) 20.00*` |
+| `cascade_2026_jun_aug.pdf` | 2 | 12 | cbh-t012 | transaction | llm | `KINGSLEY STEEL LTD (KGSL) completed a 2-for-1 stock split effective 17 Jul 2026. On that⏎date 80 additional shares were credited to your account, bringing your position to 160⏎shares. Cash was not affected.` |
+| `harborpoint_2026Q3.pdf` | 3 | 3 | hph-t006 | transaction | rule | `31-Aug-2026 INT Money market interest 1.07[c]` |
+| `harborpoint_2026Q3.pdf` | 3 | 11 | hph-t011 | transaction | llm | `On 2026-08-21 you tendered 20 shares of Orinex Pharmaceuticals Inc (ORNX) into the issuer's⏎cash tender offer at $150.00 per share. Gross proceeds of $3,000.00, less a $10.00 processing⏎fee, were credited to your account as $2,990.00.` |
+| `northbridge_2026Q3.pdf` | 1 | 7 | opening_balance | balance | rule | `Beginning cash balance $12,500.00` |
+| `northbridge_2026Q3.pdf` | 1 | 8 | closing_balance | balance | rule | `Ending cash balance $3,120.31` |
+| `northbridge_2026Q3.pdf` | 1 | 20 | nbh-h001 | holding | rule | `BWTM Bridgeway Total Market ETF ETF 50 115.30 5,765.00` |
+| `northbridge_2026Q3.pdf` | 1 | 21 | nbh-h002 | holding | rule | `ORNX Orinex Pharmaceuticals Inc Equity 12 146.25 1,755.00` |
+| `northbridge_2026Q3.pdf` | 2 | 4 | nbh-h003 | holding | rule | `UST27 US Treasury Note 4.125% 08/31/2027 Bond 3 1,002.10 3,006.30` |
+| `northbridge_2026Q3.pdf` | 2 | 8 | nbh-t001 | transaction | rule | `07/02/2026 Bought Bridgeway Total Market ETF BWTM 50 114.10 -5,705.00` |
+| `northbridge_2026Q3.pdf` | 2 | 9 | nbh-t002 | transaction | rule | `07/02/2026 Bought Maplewood Foods Corp MPLW 30 52.40 4.95 -1,576.95` |
+| `northbridge_2026Q3.pdf` | 2 | 10 | nbh-t003 | transaction | rule | `07/15/2026 Bought US Treasury Note 4.125% UST27 3 1,001.25 -3,003.75⏎due 08/31/2027 [3]` |
+| `northbridge_2026Q3.pdf` | 2 | 12 | nbh-t004 | transaction | rule | `Jul 31, 2026 Interest Sweep interest 4.27[1]` |
+| `northbridge_2026Q3.pdf` | 2 | 14 | nbh-t005 | transaction | rule | `08/03/2026 Bought Orinex Pharmaceuticals Inc ORNX 12 144.60 4.95 -1,740.15⏎Common stock, class A` |
+| `northbridge_2026Q3.pdf` | 2 | 16 | nbh-t006 | transaction | rule | `08/14/2026 Dividend Cash dividend $0.38/sh MPLW 11.40` |
+| `northbridge_2026Q3.pdf` | 3 | 4 | nbh-t007 | transaction | rule | `Aug 31, 2026 Interest Sweep interest [1] 1.96` |
+| `northbridge_2026Q3.pdf` | 3 | 6 | nbh-t008 | transaction | rule | `09/08/2026 Deposit IRA contribution - 2026 tax year 1,000.00` |
+| `northbridge_2026Q3.pdf` | 3 | 7 | nbh-t009 | transaction | rule | `09/18/2026 Dividend Cash dividend $0.43/sh BWTM 21.50` |
+| `northbridge_2026Q3.pdf` | 3 | 8 | nbh-t010 | transaction | rule | `09/25/2026 Fee Account maintenance fee [2] -15.00` |
+| `northbridge_2026Q3.pdf` | 3 | 9 | nbh-t011 | transaction | rule | `Sep 30, 2026 Interest Sweep interest [1] 2.03` |
+| `northbridge_2026Q3.pdf` | 3 | 12 | nbh-t012 | transaction | llm | `On 09/21/2026 Maplewood Foods Corp (MPLW) was acquired by Granary Holdings Inc for $54.00 in⏎cash per share. Your 30 shares were removed from your account and $1,620.00 was credited to⏎your cash balance. No commission was charged.` |
+
+#### Wrong values
+
+| File | Page | Line | Record | Field | Hint | Method | Expected | Got |
+|---|---:|---:|---|---|---|---|---|---|
+| `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | description | rule | rule | `Vantor Robotics Inc (VTRB) Limit order, good-til-cancelled` | `Vantor Robotics Inc (VTRB)` |
+| `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | raw_text | rule | rule | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50⏎Limit order, good-til-cancelled` | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50` |
+<!-- holdout-first-run:end -->
+
+### Current (after fixes): code commit `0b9668e`, 2026-11-30
+
+Files compared: 6. Truth records: 78. Parsed records: 56.
+
+> Parse error: northbridge_2026Q3.pdf: ValueError: not a date: '09/30/2026 (continued)'
+### Per method
+
+| Method | Records parsed | Record precision | Truth records | Record recall | Field precision | Field recall |
+|---|---:|---:|---:|---:|---:|---:|
+| rule | 56 | 98.2% (55/56) | 75 | 73.3% (55/75) | 99.7% | 74.7% |
+| llm | 0 | not measured (no API key) | 3 | not measured (no API key) | not measured (no API key) | not measured (no API key) |
+
+The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so llm-method accuracy is not measured. Records needing it, reported as `llm_unavailable` instead of being guessed: `cascade_2026_jun_aug.pdf` cbh-t012, `harborpoint_2026Q3.pdf` hph-t011, `northbridge_2026Q3.pdf` nbh-t012.
+
+### Per field
+
+| Kind | Field | Correct | Parsed | Truth | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|
+| balance | amount | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | as_of | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | currency | 4 | 4 | 6 | 100.0% | 66.7% |
+| balance | raw_text | 4 | 4 | 6 | 100.0% | 66.7% |
+| holding | as_of | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | asset_class | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | cost_basis | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | currency | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | description | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | market_value | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | price | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | quantity | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | raw_text | 11 | 11 | 14 | 100.0% | 78.6% |
+| holding | symbol | 11 | 11 | 14 | 100.0% | 78.6% |
+| transaction | amount | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | counterparty_account_id | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | currency | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | date | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | date_raw | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | description | 40 | 41 | 58 | 97.6% | 69.0% |
+| transaction | fee | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | fee_currency | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | price | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | quantity | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | raw_text | 40 | 41 | 58 | 97.6% | 69.0% |
+| transaction | split_ratio | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | symbol | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | timestamp_raw | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | timestamp_utc | 41 | 41 | 58 | 100.0% | 70.7% |
+| transaction | type | 41 | 41 | 58 | 100.0% | 70.7% |
+
+### Per file
+
+| File | Truth records | Parsed records | Fully correct |
+|---|---:|---:|---:|
+| `fixtures/holdout/statements/bluefin_BFN-80456.csv` | 9 | 9 | 9 |
+| `fixtures/holdout/statements/cascade_2026_jun_aug.pdf` | 17 | 14 | 14 |
+| `fixtures/holdout/statements/harborpoint_2026Q3.pdf` | 21 | 19 | 18 |
+| `fixtures/holdout/statements/kestrel_KES-41207.csv` | 7 | 7 | 7 |
+| `fixtures/holdout/statements/northbridge_2026Q3.pdf` | 17 | 0 | 0 |
+| `fixtures/holdout/statements/tidewater_TDW-7781.csv` | 7 | 7 | 7 |
+
+### Mismatches (22 missed records, 0 spurious records, 2 wrong values)
+
+#### Missed records (in truth, not extracted)
+
+| File | Page | Line | Record | Kind | Hint | Truth raw_text |
+|---|---:|---:|---|---|---|---|
+| `cascade_2026_jun_aug.pdf` | 1 | 10 | cbh-t002 | transaction | rule | `06/09/2026 BUY SOLTERRA ENERGY INC 60 24.85 1.00 (1,492.00)⏎COMMON STOCK (SLTE)` |
+| `cascade_2026_jun_aug.pdf` | 1 | 12 | cbh-t003 | transaction | rule | `2026-06-20 DIV KINGSLEY STEEL LTD DIV (KGSL) 20.00*` |
+| `cascade_2026_jun_aug.pdf` | 2 | 12 | cbh-t012 | transaction | llm | `KINGSLEY STEEL LTD (KGSL) completed a 2-for-1 stock split effective 17 Jul 2026. On that⏎date 80 additional shares were credited to your account, bringing your position to 160⏎shares. Cash was not affected.` |
+| `harborpoint_2026Q3.pdf` | 3 | 3 | hph-t006 | transaction | rule | `31-Aug-2026 INT Money market interest 1.07[c]` |
+| `harborpoint_2026Q3.pdf` | 3 | 11 | hph-t011 | transaction | llm | `On 2026-08-21 you tendered 20 shares of Orinex Pharmaceuticals Inc (ORNX) into the issuer's⏎cash tender offer at $150.00 per share. Gross proceeds of $3,000.00, less a $10.00 processing⏎fee, were credited to your account as $2,990.00.` |
+| `northbridge_2026Q3.pdf` | 1 | 7 | opening_balance | balance | rule | `Beginning cash balance $12,500.00` |
+| `northbridge_2026Q3.pdf` | 1 | 8 | closing_balance | balance | rule | `Ending cash balance $3,120.31` |
+| `northbridge_2026Q3.pdf` | 1 | 20 | nbh-h001 | holding | rule | `BWTM Bridgeway Total Market ETF ETF 50 115.30 5,765.00` |
+| `northbridge_2026Q3.pdf` | 1 | 21 | nbh-h002 | holding | rule | `ORNX Orinex Pharmaceuticals Inc Equity 12 146.25 1,755.00` |
+| `northbridge_2026Q3.pdf` | 2 | 4 | nbh-h003 | holding | rule | `UST27 US Treasury Note 4.125% 08/31/2027 Bond 3 1,002.10 3,006.30` |
+| `northbridge_2026Q3.pdf` | 2 | 8 | nbh-t001 | transaction | rule | `07/02/2026 Bought Bridgeway Total Market ETF BWTM 50 114.10 -5,705.00` |
+| `northbridge_2026Q3.pdf` | 2 | 9 | nbh-t002 | transaction | rule | `07/02/2026 Bought Maplewood Foods Corp MPLW 30 52.40 4.95 -1,576.95` |
+| `northbridge_2026Q3.pdf` | 2 | 10 | nbh-t003 | transaction | rule | `07/15/2026 Bought US Treasury Note 4.125% UST27 3 1,001.25 -3,003.75⏎due 08/31/2027 [3]` |
+| `northbridge_2026Q3.pdf` | 2 | 12 | nbh-t004 | transaction | rule | `Jul 31, 2026 Interest Sweep interest 4.27[1]` |
+| `northbridge_2026Q3.pdf` | 2 | 14 | nbh-t005 | transaction | rule | `08/03/2026 Bought Orinex Pharmaceuticals Inc ORNX 12 144.60 4.95 -1,740.15⏎Common stock, class A` |
+| `northbridge_2026Q3.pdf` | 2 | 16 | nbh-t006 | transaction | rule | `08/14/2026 Dividend Cash dividend $0.38/sh MPLW 11.40` |
+| `northbridge_2026Q3.pdf` | 3 | 4 | nbh-t007 | transaction | rule | `Aug 31, 2026 Interest Sweep interest [1] 1.96` |
+| `northbridge_2026Q3.pdf` | 3 | 6 | nbh-t008 | transaction | rule | `09/08/2026 Deposit IRA contribution - 2026 tax year 1,000.00` |
+| `northbridge_2026Q3.pdf` | 3 | 7 | nbh-t009 | transaction | rule | `09/18/2026 Dividend Cash dividend $0.43/sh BWTM 21.50` |
+| `northbridge_2026Q3.pdf` | 3 | 8 | nbh-t010 | transaction | rule | `09/25/2026 Fee Account maintenance fee [2] -15.00` |
+| `northbridge_2026Q3.pdf` | 3 | 9 | nbh-t011 | transaction | rule | `Sep 30, 2026 Interest Sweep interest [1] 2.03` |
+| `northbridge_2026Q3.pdf` | 3 | 12 | nbh-t012 | transaction | llm | `On 09/21/2026 Maplewood Foods Corp (MPLW) was acquired by Granary Holdings Inc for $54.00 in⏎cash per share. Your 30 shares were removed from your account and $1,620.00 was credited to⏎your cash balance. No commission was charged.` |
+
+#### Wrong values
+
+| File | Page | Line | Record | Field | Hint | Method | Expected | Got |
+|---|---:|---:|---|---|---|---|---|---|
+| `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | description | rule | rule | `Vantor Robotics Inc (VTRB) Limit order, good-til-cancelled` | `Vantor Robotics Inc (VTRB)` |
+| `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | raw_text | rule | rule | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50⏎Limit order, good-til-cancelled` | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50` |
