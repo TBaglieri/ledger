@@ -578,7 +578,7 @@
         "Follow the README setup commands on a clean checkout; they work in under 5 commands.",
         "Check the numbers in the README match reports/extraction_accuracy.md and reports/eval_results.md."
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
