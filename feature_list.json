@@ -317,7 +317,7 @@
         "Run `uv run python evals/build_expected.py`; evals/questions.yaml is regenerated with no diff.",
         "Run `uv run pytest tests/evals -q -k questions`; tests confirm 40+ questions, at least 5 per category, and that every expected answer recomputes from fixtures/truth."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-07",

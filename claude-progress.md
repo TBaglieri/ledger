@@ -59,3 +59,10 @@ Format:
 - Files: fixtures/generate.py, fixtures/statements/*, fixtures/truth/*.json, fixtures/reference/securities.json, fixtures/README.md, tests/fixtures/*
 - Tests: uv run pytest tests/fixtures -q → 67 passed; each item's -k step (schema/determinism/pdf/csv/issues/provenance/arithmetic) passes; generate.py run twice → git status --porcelain fixtures/ empty; ruff clean. Mutation check (wrong line, wrong amount in truth) → 6 tests fail as expected.
 - Problems / notes: pdfplumber collapses runs of spaces to one, so printed lines use single spaces between words. D-21..D-23 logged.
+
+## 2026-11-30 · analyst · AN-01 · done
+- What: evals/build_expected.py generates evals/questions.yaml from fixtures/truth only: 69 questions (lookup 13, aggregation 18, multi_step 17, flagged_data 12, unknown 9), each with a derivation citing truth record ids. Follows D-14/D-15/D-17 and D-19 (new). Ambiguous questions (ties) aren't generated. Q039/Q040 (VTRB split) are marked needs_llm_extraction: the split exists only in a prose section, so it isn't in the DB without an API key.
+- Also (AN-06 prep, passes not flipped): evals/scoring.py, evals/agent.py (manual Claude tool loop with a strict submit_answer tool), evals/mcp_tools.py (MCP v2 Client adapter), evals/report.py, evals/run.py (no-key path writes a "not run" report and exits 0). D-18 logged.
+- Files: evals/*, tests/evals/* (incl. a hand-checked mini truth sample in tests/evals/data/mini, built by make_mini.py)
+- Tests: uv run python evals/build_expected.py --check → no diff; uv run pytest tests/evals -q → 57 passed (-k questions: 12 passed)
+- Problems / notes: Context7 needs owner OAuth, so MCP SDK 2.3.0 docs were read from the installed package source.

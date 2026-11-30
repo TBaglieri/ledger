@@ -52,7 +52,7 @@ def test_questions_mini_aggregation(mini: list[dict]) -> None:
     # CAD dividend (mb-t008) is excluded from the USD total.
     assert val(find(mini, "total USD dividends")) == Decimal("12.50")
     assert val(find(mini, "per-trade fees", "MB-1")) == Decimal("1.00")
-    assert val(find(mini, "How many transaction rows", "CR-1")) == 7
+    assert val(find(mini, "How many transaction rows", "CR-1")) == 8
     assert val(find(mini, "total market value of the securities", "MB-1")) == Decimal("1310.00")
     assert val(find(mini, "how many buy transactions")) == 5
 
@@ -66,7 +66,7 @@ def test_questions_mini_derived_positions(mini: list[dict]) -> None:
 
 
 def test_questions_mini_multi_step(mini: list[dict]) -> None:
-    assert val(find(mini, "securities plus cash")) == Decimal("6026.50")
+    assert val(find(mini, "What was the total value", "securities plus cash")) == Decimal("6026.50")
     assert val(find(mini, "market value of securities", "change")) == Decimal("260.00")
     assert find(mini, "split ratio")["expected"]["value"] == "3:1"
     assert val(find(mini, "additional ACME shares")) == 20
@@ -76,8 +76,8 @@ def test_questions_mini_multi_step(mini: list[dict]) -> None:
     }
     assert val(find(mini, "How much arrived")) == Decimal("200.00")
     assert find(mini, "largest USD market value")["expected"]["value"] == "ACME"
-    # Feb and Mar tie on dated CSV rows (2 each): an ambiguous question must not be generated.
-    assert not [q for q in mini if "calendar month" in q["question"]]
+    # Dated CSV rows: Feb 2, Mar 3 (incl. the EUR deposit), Apr 2.
+    assert find(mini, "calendar month")["expected"]["value"] == "2026-03"
 
 
 def test_questions_mini_flagged(mini: list[dict]) -> None:
@@ -85,7 +85,7 @@ def test_questions_mini_flagged(mini: list[dict]) -> None:
     assert val(find(mini, "fail balance reconciliation")) == 1
     assert val(find(mini, "does not reconcile")) == Decimal("10.00")
     assert find(mini, "Which symbol", "securities master")["expected"]["value"] == "QQQZ"
-    assert find(mini, "Which currency?")["expected"]["value"] == "CAD"
+    assert find(mini, "Which currency?", "MB-1")["expected"]["value"] == "CAD"
     assert val(find(mini, "amount on the flagged row")) == Decimal("-90.00")
     assert find(mini, "Which institution's records")["expected"]["value"] == "MiniCoin"
 
@@ -135,3 +135,14 @@ def test_questions_count_and_categories() -> None:
     per = Counter(q.category for q in qs)
     for cat in CATEGORIES:
         assert per[cat] >= 5, (cat, per)
+
+
+def test_questions_mini_performance(mini: list[dict]) -> None:
+    # MB-1: start = 0 positions (no snapshot on/before 2026-01-01) + 1000.00 cash;
+    # end = 1310.00 + 4716.50; flows = 5000.00 deposit - 200.00 transfer -> gain 226.50.
+    assert val(find(mini, "investment gain", "MB-1")) == Decimal("226.50")
+    assert val(find(mini, "simple return", "MB-1")) == Decimal("0.2265")
+
+
+def test_questions_flag_llm_only_records(mini: list[dict]) -> None:
+    assert not any(q.get("needs_llm_extraction") for q in mini)  # mini has no llm records

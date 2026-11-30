@@ -29,6 +29,7 @@ class Question:
     expected: Expected
     derivation: str
     sources: list[str] = field(default_factory=list)
+    needs_llm_extraction: bool = False
 
 
 def question_from_dict(d: dict[str, Any]) -> Question:
@@ -49,6 +50,7 @@ def question_from_dict(d: dict[str, Any]) -> Question:
         expected=expected,
         derivation=d["derivation"],
         sources=list(d.get("sources", [])),
+        needs_llm_extraction=bool(d.get("needs_llm_extraction", False)),
     )
 
 

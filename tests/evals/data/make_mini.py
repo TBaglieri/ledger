@@ -152,6 +152,7 @@ csv_tx = [
     ctx(None, "sell", "BTC", "-0.0005", "60000.00", "30.00", ts=None),
     ctx("2026-04-01", "reward", "ETH", "0.001", None, "0.00"),
     ctx("2026-04-01", "reward", "ADA", "5", None, "0.00"),
+    ctx("2026-03-10", "deposit", None, None, None, "50.00", cur="EUR"),
 ]
 csv_tx[4]["date_raw"] = None
 csv = {
@@ -185,6 +186,12 @@ csv = {
             "record_id": "cr-t005",
             "location": csv_tx[4]["location"],
             "detail": "empty date",
+        },
+        {
+            "check": "currency_mismatch",
+            "record_id": "cr-t008",
+            "location": csv_tx[7]["location"],
+            "detail": "EUR row in a USD account",
         },
     ],
 }

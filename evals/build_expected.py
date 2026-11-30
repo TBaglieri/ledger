@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterator
@@ -99,6 +100,11 @@ def load_truth(truth_dir: Path = TRUTH_DIR, master_path: Path = MASTER_PATH) -> 
         raw = raw.get("securities", [{"symbol": k, **v} for k, v in raw.items()])
     master = {s["symbol"]: s for s in raw}
     return Truth(files, master)
+
+
+def _name_aliases(name: str) -> list[str]:
+    short = re.sub(r"\s*\([^)]*\)", "", name).strip()
+    return [short] if short != name else []
 
 
 def label(f: dict[str, Any]) -> str:
@@ -242,6 +248,7 @@ def gen_lookup(t: Truth) -> Iterator[Q]:
             f["institution"],
             f"{rel(f)} institution",
             [rel(f)],
+            aliases=_name_aliases(f["institution"]),
         )
         f = t.files[0]
         yield kind_q(
@@ -648,14 +655,19 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
         )
     for f in t.files:
         for i in f["expected_issues"]:
-            if i["check"] != "missing_date":
+            if i["check"] not in ("missing_date", "invalid_date"):
                 continue
             rec = next(x for x in f["transactions"] if x["id"] == i["record_id"])
             what = f"{rec['type']} of {rec['symbol']}" if rec["symbol"] else rec["type"]
+            why = (
+                "has no date"
+                if i["check"] == "missing_date"
+                else (f"has an impossible date {rec['date_raw']!r}")
+            )
             yield unknown_q(
                 f"On what date did the {what} for {rec['amount']} {rec['currency']} "
                 f"in {label(f)} happen?",
-                f"{rel(f)} {rec['id']} has no date in the source (missing_date issue).",
+                f"{rel(f)} {rec['id']} {why} in the source ({i['check']} issue).",
                 [rel(f)],
             )
     for f in t.pdfs:
@@ -772,11 +784,89 @@ def gen_derived(t: Truth) -> Iterator[Q]:
         )
 
 
+# ---------- performance (D-17) for statement accounts ----------
+
+
+def opening_point(f: dict[str, Any]) -> tuple[Decimal, list[dict[str, Any]]] | None:
+    """Start-of-period value: opening cash + the latest snapshot on or before the opening
+    date, or zero positions if there is none (the truth contract's 'opening snapshot/zero')."""
+    ob = f["opening_balance"]
+    if not ob:
+        return None
+    snaps = {d: hs for d, hs in snapshots(f).items() if d <= ob["as_of"]}
+    hs = snaps[max(snaps)] if snaps else []
+    return sum((D(h["market_value"]) for h in hs), Decimal(0)) + D(ob["amount"]), hs
+
+
+def closing_point(f: dict[str, Any]) -> tuple[Decimal, list[dict[str, Any]]] | None:
+    cb = f["closing_balance"]
+    snap = latest_snapshot(f)
+    if not cb or not snap or snap[0] != cb["as_of"]:
+        return None
+    return sum((D(h["market_value"]) for h in snap[1]), Decimal(0)) + D(cb["amount"]), snap[1]
+
+
+def external_flows(f: dict[str, Any], start: str, end: str) -> list[dict[str, Any]]:
+    """Deposits, withdrawals and transfers in base currency dated start <= date <= end.
+
+    `start` is an opening (start-of-day) point, so flows on that date are inside the period.
+    """
+    return [
+        x
+        for x in f["transactions"]
+        if x["type"] in ("deposit", "withdrawal", "transfer_in", "transfer_out")
+        and x["currency"] == base_cur(f)
+        and x["date"]
+        and start <= x["date"] <= end
+    ]
+
+
+def gen_performance(t: Truth) -> Iterator[Q]:
+    for f in t.pdfs:
+        op, cp = opening_point(f), closing_point(f)
+        if op is None or cp is None:
+            continue
+        (sv, shs), (ev, ehs) = op, cp
+        start, end = f["opening_balance"]["as_of"], f["closing_balance"]["as_of"]
+        flows = external_flows(f, start, end)
+        fl = sum((D(x["amount"]) for x in flows), Decimal(0))
+        gain = ev - sv - fl
+        deriv = (
+            f"end {money(ev)} (holdings {ids(ehs) or 'none'} + closing cash) - start {money(sv)} "
+            f"(holdings {ids(shs) or 'none'} + opening cash) - net external flows {money(fl)} "
+            f"({ids(flows) or 'none'})"
+        )
+        yield num_q(
+            "multi_step",
+            f"Between {start} and {end}, what was the investment gain of {label(f)}: the change "
+            f"in total value (securities plus cash) minus net deposits, withdrawals and "
+            f"transfers?",
+            money(gain),
+            base_cur(f),
+            MONEY_TOL,
+            deriv,
+            [rel(f)],
+        )
+        if sv > 0:
+            ratio = (gain / sv).quantize(Decimal("0.0001"))
+            yield num_q(
+                "multi_step",
+                f"What was the simple return of {label(f)} between {start} and {end} (gain "
+                f"divided by starting value), as a decimal ratio such as 0.0512?",
+                str(ratio),
+                "ratio",
+                "0.0001",
+                deriv + f"; ratio = gain / {money(sv)}",
+                [rel(f)],
+            )
+
+
 GENERATORS: list[Callable[[Truth], Iterator[Q]]] = [
     gen_lookup,
     gen_aggregation,
     gen_derived,
     gen_multi_step,
+    gen_performance,
     gen_flagged,
     gen_unknown,
 ]
@@ -786,6 +876,18 @@ def build(t: Truth) -> list[Q]:
     out: list[Q] = []
     for gen in GENERATORS:
         out.extend(gen(t))
+    llm_ids = {
+        r["id"]
+        for f in t.files
+        for r in [*f["transactions"], *f["holdings"]]
+        if r["extraction_hint"] == "llm"
+    }
+    for q in out:
+        cited = set(re.findall(r"\b[a-z0-9]+-[th]\d{3}\b", q["derivation"]))
+        if cited & llm_ids:
+            # Only an LLM can extract these records (prose sections); without a key the
+            # database lacks them and the question is unanswerable from the tools.
+            q["needs_llm_extraction"] = True
     return [{"id": f"Q{i:03d}", **q} for i, q in enumerate(out, 1)]
 
 
