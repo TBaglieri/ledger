@@ -197,7 +197,7 @@
         "Run `uv run pytest tests/ingest -q -k pdf`; every truth record with extraction_hint='rule' is parsed with exactly matching values, page, line_or_row and raw_text.",
         "Confirm in the test output that sections with extraction_hint='llm' are reported as unparsed by the rule parser, not silently dropped or guessed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-05",
