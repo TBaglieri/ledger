@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/holdout/statements/harborpoint_2026Q3.pdf",
+  "file_type": "pdf",
+  "institution": "Harbor Point Investments",
+  "account": {
+    "account_id": "HP-91-447016",
+    "name": "Individual Investment Account",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Account HP-91-447016 (Individual Investment Account)"
+  },
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30"
+  },
+  "opening_balance": {
+    "amount": "2250.40",
+    "currency": "USD",
+    "as_of": "2026-07-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 5
+    },
+    "raw_text": "Cash balance 01-Jul-2026 2,250.40",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "4990.37",
+    "currency": "USD",
+    "as_of": "2026-09-30",
+    "location": {
+      "page": 1,
+      "line_or_row": 6
+    },
+    "raw_text": "Cash balance 30-Sep-2026 4,990.37",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%d-%b-%Y",
+    "%Y-%m-%d"
+  ],
+  "transactions": [
+    {
+      "id": "hph-t001",
+      "date": "2026-07-06",
+      "date_raw": "06-Jul-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF (BWTM)",
+      "quantity": "10",
+      "price": "113.85",
+      "amount": "-1145.00",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "06-Jul-2026 BUY Bridgeway Total Market ETF (BWTM) 10 113.85 6.50 1,145.00-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t002",
+      "date": "2026-07-10",
+      "date_raw": "2026-07-10",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc (SLTE) $0.12/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "9.60",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 5
+      },
+      "raw_text": "2026-07-10 DIV Solterra Energy Inc (SLTE) $0.12/sh 9.60",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t003",
+      "date": "2026-07-31",
+      "date_raw": "2026-07-31",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "0.91",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 6
+      },
+      "raw_text": "2026-07-31 INT Money market interest 0.91",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t004",
+      "date": "2026-08-11",
+      "date_raw": "11-Aug-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc (VTRB) Limit order, good-til-cancelled",
+      "quantity": "-20",
+      "price": "55.40",
+      "amount": "1101.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50\nLimit order, good-til-cancelled",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t005",
+      "date": "2026-08-14",
+      "date_raw": "2026-08-14",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "Check deposit",
+      "quantity": null,
+      "price": null,
+      "amount": "500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 2
+      },
+      "raw_text": "2026-08-14 DEP Check deposit 500.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t006",
+      "date": "2026-08-31",
+      "date_raw": "31-Aug-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "1.07",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 3
+      },
+      "raw_text": "31-Aug-2026 INT Money market interest 1.07[c]",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t007",
+      "date": "2026-09-04",
+      "date_raw": "2026-09-04",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "KGSL",
+      "description": "Kingsley Steel Ltd (KGSL)",
+      "quantity": "40",
+      "price": "17.20",
+      "amount": "-694.50",
+      "currency": "USD",
+      "fee": "6.50",
+      "fee_currency": "USD",
+      "location": {
+        "page": 3,
+        "line_or_row": 5
+      },
+      "raw_text": "2026-09-04 BUY Kingsley Steel Ltd (KGSL) 40 17.20 6.50 694.50-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t008",
+      "date": "2026-09-18",
+      "date_raw": "2026-09-18",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF (BWTM) $0.43/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "4.30",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 6
+      },
+      "raw_text": "2026-09-18 DIV Bridgeway Total Market ETF (BWTM) $0.43/sh 4.30",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t009",
+      "date": "2026-09-24",
+      "date_raw": "2026-09-24",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "Quarterly advisory fee [a]",
+      "quantity": null,
+      "price": null,
+      "amount": "-28.75",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 7
+      },
+      "raw_text": "2026-09-24 FEE Quarterly advisory fee [a] 28.75-",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t010",
+      "date": "2026-09-30",
+      "date_raw": "30-Sep-2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Money market interest",
+      "quantity": null,
+      "price": null,
+      "amount": "0.84",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 8
+      },
+      "raw_text": "30-Sep-2026 INT Money market interest 0.84",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-t011",
+      "date": "2026-08-21",
+      "date_raw": "2026-08-21",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc tender offer",
+      "quantity": "-20",
+      "price": "150.00",
+      "amount": "2990.00",
+      "currency": "USD",
+      "fee": "10.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 3,
+        "line_or_row": 11
+      },
+      "raw_text": "On 2026-08-21 you tendered 20 shares of Orinex Pharmaceuticals Inc (ORNX) into the issuer's\ncash tender offer at $150.00 per share. Gross proceeds of $3,000.00, less a $10.00 processing\nfee, were credited to your account as $2,990.00.",
+      "extraction_hint": "llm"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "hph-h001",
+      "as_of": "2026-06-30",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "30",
+      "price": "141.05",
+      "market_value": "4231.50",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 9
+      },
+      "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 30 141.05 4,231.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h002",
+      "as_of": "2026-06-30",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "80",
+      "price": "25.10",
+      "market_value": "2008.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 10
+      },
+      "raw_text": "SLTE Solterra Energy Inc Equity 80 25.10 2,008.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h003",
+      "as_of": "2026-06-30",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc",
+      "quantity": "60",
+      "price": "52.35",
+      "market_value": "3141.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 11
+      },
+      "raw_text": "VTRB Vantor Robotics Inc Equity 60 52.35 3,141.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h004",
+      "as_of": "2026-09-30",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "10",
+      "price": "114.95",
+      "market_value": "1149.50",
+      "currency": "USD",
+      "asset_class": "etf",
+      "location": {
+        "page": 3,
+        "line_or_row": 16
+      },
+      "raw_text": "BWTM Bridgeway Total Market ETF ETF 10 114.95 1,149.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h005",
+      "as_of": "2026-09-30",
+      "symbol": "KGSL",
+      "description": "Kingsley Steel Ltd",
+      "quantity": "40",
+      "price": "17.05",
+      "market_value": "682.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 17
+      },
+      "raw_text": "KGSL Kingsley Steel Ltd Equity 40 17.05 682.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h006",
+      "as_of": "2026-09-30",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "10",
+      "price": "147.30",
+      "market_value": "1473.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 18
+      },
+      "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 10 147.30 1,473.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h007",
+      "as_of": "2026-09-30",
+      "symbol": "SLTE",
+      "description": "Solterra Energy Inc",
+      "quantity": "80",
+      "price": "25.60",
+      "market_value": "2048.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 19
+      },
+      "raw_text": "SLTE Solterra Energy Inc Equity 80 25.60 2,048.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "hph-h008",
+      "as_of": "2026-09-30",
+      "symbol": "VTRB",
+      "description": "Vantor Robotics Inc",
+      "quantity": "40",
+      "price": "56.10",
+      "market_value": "2244.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 3,
+        "line_or_row": 20
+      },
+      "raw_text": "VTRB Vantor Robotics Inc Equity 40 56.10 2,244.00",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [],
+  "notes": [
+    "Held-out. Transaction table breaks to page 3 inside August, right after a wrapped row.",
+    "Monthly 'Subtotal Mon-2026' rows inside the transaction table are not transactions.",
+    "hph-t004 description wraps onto a second line (raw_text has 2 lines).",
+    "hph-t006 prints its amount as '1.07[c]' (footnote marker glued to the number).",
+    "The ORNX tender offer (hph-t012) exists only in the 'Corporate Actions' prose (llm).",
+    "Cash reconciles in this file (no deliberate reconciliation failure)."
+  ]
+}

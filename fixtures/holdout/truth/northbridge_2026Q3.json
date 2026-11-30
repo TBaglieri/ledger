@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/holdout/statements/northbridge_2026Q3.pdf",
+  "file_type": "pdf",
+  "institution": "Northbridge Securities LLC",
+  "account": {
+    "account_id": "NB-6032-1185",
+    "name": "Individual Retirement Account",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Account Number: NB-6032-1185"
+  },
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30"
+  },
+  "opening_balance": {
+    "amount": "12500.00",
+    "currency": "USD",
+    "as_of": "2026-07-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 7
+    },
+    "raw_text": "Beginning cash balance $12,500.00",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "3120.31",
+    "currency": "USD",
+    "as_of": "2026-09-30",
+    "location": {
+      "page": 1,
+      "line_or_row": 8
+    },
+    "raw_text": "Ending cash balance $3,120.31",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%m/%d/%Y",
+    "%b %d, %Y"
+  ],
+  "transactions": [
+    {
+      "id": "nbh-t001",
+      "date": "2026-07-02",
+      "date_raw": "07/02/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "50",
+      "price": "114.10",
+      "amount": "-5705.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "07/02/2026 Bought Bridgeway Total Market ETF BWTM 50 114.10 -5,705.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t002",
+      "date": "2026-07-02",
+      "date_raw": "07/02/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp",
+      "quantity": "30",
+      "price": "52.40",
+      "amount": "-1576.95",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 9
+      },
+      "raw_text": "07/02/2026 Bought Maplewood Foods Corp MPLW 30 52.40 4.95 -1,576.95",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t003",
+      "date": "2026-07-15",
+      "date_raw": "07/15/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "UST27",
+      "description": "US Treasury Note 4.125% due 08/31/2027 [3]",
+      "quantity": "3",
+      "price": "1001.25",
+      "amount": "-3003.75",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 10
+      },
+      "raw_text": "07/15/2026 Bought US Treasury Note 4.125% UST27 3 1,001.25 -3,003.75\ndue 08/31/2027 [3]",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t004",
+      "date": "2026-07-31",
+      "date_raw": "Jul 31, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest",
+      "quantity": null,
+      "price": null,
+      "amount": "4.27",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 12
+      },
+      "raw_text": "Jul 31, 2026 Interest Sweep interest 4.27[1]",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t005",
+      "date": "2026-08-03",
+      "date_raw": "08/03/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc Common stock, class A",
+      "quantity": "12",
+      "price": "144.60",
+      "amount": "-1740.15",
+      "currency": "USD",
+      "fee": "4.95",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 14
+      },
+      "raw_text": "08/03/2026 Bought Orinex Pharmaceuticals Inc ORNX 12 144.60 4.95 -1,740.15\nCommon stock, class A",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t006",
+      "date": "2026-08-14",
+      "date_raw": "08/14/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "MPLW",
+      "description": "Cash dividend $0.38/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "11.40",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 16
+      },
+      "raw_text": "08/14/2026 Dividend Cash dividend $0.38/sh MPLW 11.40",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t007",
+      "date": "2026-08-31",
+      "date_raw": "Aug 31, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest [1]",
+      "quantity": null,
+      "price": null,
+      "amount": "1.96",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 4
+      },
+      "raw_text": "Aug 31, 2026 Interest Sweep interest [1] 1.96",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t008",
+      "date": "2026-09-08",
+      "date_raw": "09/08/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "IRA contribution - 2026 tax year",
+      "quantity": null,
+      "price": null,
+      "amount": "1000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 6
+      },
+      "raw_text": "09/08/2026 Deposit IRA contribution - 2026 tax year 1,000.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t009",
+      "date": "2026-09-18",
+      "date_raw": "09/18/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "Cash dividend $0.43/sh",
+      "quantity": null,
+      "price": null,
+      "amount": "21.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 7
+      },
+      "raw_text": "09/18/2026 Dividend Cash dividend $0.43/sh BWTM 21.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t010",
+      "date": "2026-09-25",
+      "date_raw": "09/25/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "Account maintenance fee [2]",
+      "quantity": null,
+      "price": null,
+      "amount": "-15.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 8
+      },
+      "raw_text": "09/25/2026 Fee Account maintenance fee [2] -15.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t011",
+      "date": "2026-09-30",
+      "date_raw": "Sep 30, 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "Sweep interest [1]",
+      "quantity": null,
+      "price": null,
+      "amount": "2.03",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 9
+      },
+      "raw_text": "Sep 30, 2026 Interest Sweep interest [1] 2.03",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-t012",
+      "date": "2026-09-21",
+      "date_raw": "09/21/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "MPLW",
+      "description": "Maplewood Foods Corp cash merger",
+      "quantity": "-30",
+      "price": "54.00",
+      "amount": "1620.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 3,
+        "line_or_row": 12
+      },
+      "raw_text": "On 09/21/2026 Maplewood Foods Corp (MPLW) was acquired by Granary Holdings Inc for $54.00 in\ncash per share. Your 30 shares were removed from your account and $1,620.00 was credited to\nyour cash balance. No commission was charged.",
+      "extraction_hint": "llm"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "nbh-h001",
+      "as_of": "2026-09-30",
+      "symbol": "BWTM",
+      "description": "Bridgeway Total Market ETF",
+      "quantity": "50",
+      "price": "115.30",
+      "market_value": "5765.00",
+      "currency": "USD",
+      "asset_class": "etf",
+      "location": {
+        "page": 1,
+        "line_or_row": 20
+      },
+      "raw_text": "BWTM Bridgeway Total Market ETF ETF 50 115.30 5,765.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-h002",
+      "as_of": "2026-09-30",
+      "symbol": "ORNX",
+      "description": "Orinex Pharmaceuticals Inc",
+      "quantity": "12",
+      "price": "146.25",
+      "market_value": "1755.00",
+      "currency": "USD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 21
+      },
+      "raw_text": "ORNX Orinex Pharmaceuticals Inc Equity 12 146.25 1,755.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "nbh-h003",
+      "as_of": "2026-09-30",
+      "symbol": "UST27",
+      "description": "US Treasury Note 4.125% 08/31/2027",
+      "quantity": "3",
+      "price": "1002.10",
+      "market_value": "3006.30",
+      "currency": "USD",
+      "asset_class": "bond",
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "UST27 US Treasury Note 4.125% 08/31/2027 Bond 3 1,002.10 3,006.30",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [],
+  "notes": [
+    "Held-out. Holdings table splits across pages 1-2; activity splits across pages 2-3.",
+    "Monthly 'Subtotal <Month> 2026' rows inside the activity table are not transactions.",
+    "nbh-t003 and nbh-t005 descriptions wrap onto a second line (raw_text has 2 lines).",
+    "nbh-t004 prints its amount as '4.27[1]' (footnote marker glued to the number).",
+    "The MPLW cash merger (nbh-t012) exists only in the 'Corporate Actions' prose (llm)."
+  ]
+}

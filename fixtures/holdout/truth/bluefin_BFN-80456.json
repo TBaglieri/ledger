@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/holdout/statements/bluefin_BFN-80456.csv",
+  "file_type": "csv",
+  "institution": "Bluefin Markets",
+  "account": {
+    "account_id": "BFN-80456",
+    "name": "Bluefin Markets crypto account",
+    "base_currency": "USD",
+    "account_type": "crypto",
+    "location": null,
+    "raw_text": null
+  },
+  "period": {
+    "start": "2026-09-02",
+    "end": "2026-12-28"
+  },
+  "opening_balance": null,
+  "closing_balance": null,
+  "timezone": "America/New_York",
+  "timezone_convention": "offset",
+  "fee_format": "embedded_in_amount",
+  "date_formats": [
+    "%Y-%m-%dT%H:%M:%S%z"
+  ],
+  "transactions": [
+    {
+      "id": "bfh-t001",
+      "date": "2026-09-02",
+      "date_raw": "2026-09-02T09:00:00-04:00",
+      "timestamp_utc": "2026-09-02T13:00:00Z",
+      "timestamp_raw": "2026-09-02T09:00:00-04:00",
+      "type": "deposit",
+      "symbol": null,
+      "description": "ACH funding",
+      "quantity": null,
+      "price": null,
+      "amount": "7500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 2
+      },
+      "raw_text": "2026-09-02T09:00:00-04:00,DEPOSIT,USD,,,\"7,500.00\",ACH funding",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t002",
+      "date": "2026-09-03",
+      "date_raw": "2026-09-03T11:22:33-04:00",
+      "timestamp_utc": "2026-09-03T15:22:33Z",
+      "timestamp_raw": "2026-09-03T11:22:33-04:00",
+      "type": "buy",
+      "symbol": "ETH",
+      "description": "Market order",
+      "quantity": "1.5",
+      "price": "3480.00",
+      "amount": "-5298.30",
+      "currency": "USD",
+      "fee": "78.30",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 3
+      },
+      "raw_text": "2026-09-03T11:22:33-04:00,BUY,ETH,1.5,\"3,480.00\",\"-5,298.30\",Market order",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t003",
+      "date": "2026-09-18",
+      "date_raw": "2026-09-17T20:45:00-04:00",
+      "timestamp_utc": "2026-09-18T00:45:00Z",
+      "timestamp_raw": "2026-09-17T20:45:00-04:00",
+      "type": "buy",
+      "symbol": "SOL",
+      "description": "Limit order, filled after hours",
+      "quantity": "6",
+      "price": "168.50",
+      "amount": "-1026.17",
+      "currency": "USD",
+      "fee": "15.17",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 4
+      },
+      "raw_text": "2026-09-17T20:45:00-04:00,BUY,SOL,6,168.50,\"-1,026.17\",\"Limit order, filled after hours\"",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t004",
+      "date": "2026-10-09",
+      "date_raw": "2026-10-09T15:10:00-04:00",
+      "timestamp_utc": "2026-10-09T19:10:00Z",
+      "timestamp_raw": "2026-10-09T15:10:00-04:00",
+      "type": "sell",
+      "symbol": "ETH",
+      "description": "Market order",
+      "quantity": "-0.4",
+      "price": "3655.00",
+      "amount": "1440.07",
+      "currency": "USD",
+      "fee": "21.93",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "raw_text": "2026-10-09T15:10:00-04:00,SELL,ETH,0.4,\"3,655.00\",\"1,440.07\",Market order",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t005",
+      "date": "2026-10-31",
+      "date_raw": "2026-10-30T23:30:00-04:00",
+      "timestamp_utc": "2026-10-31T03:30:00Z",
+      "timestamp_raw": "2026-10-30T23:30:00-04:00",
+      "type": "reward",
+      "symbol": "SOL",
+      "description": "Staking reward, epoch 441",
+      "quantity": "0.0388",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 6
+      },
+      "raw_text": "2026-10-30T23:30:00-04:00,STAKING REWARD,SOL,0.0388,,0.00,\"Staking reward, epoch 441\"",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t006",
+      "date": "2026-11-04",
+      "date_raw": "2026-11-04T10:00:00-05:00",
+      "timestamp_utc": "2026-11-04T15:00:00Z",
+      "timestamp_raw": "2026-11-04T10:00:00-05:00",
+      "type": "buy",
+      "symbol": "BTC",
+      "description": "Market order",
+      "quantity": "0.01",
+      "price": "101200.00",
+      "amount": "-1027.18",
+      "currency": "USD",
+      "fee": "15.18",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 7
+      },
+      "raw_text": "2026-11-04T10:00:00-05:00,BUY,BTC,0.01,\"101,200.00\",\"-1,027.18\",Market order",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t007",
+      "date": "2026-11-20",
+      "date_raw": "2026-11-20T08:15:00-05:00",
+      "timestamp_utc": "2026-11-20T13:15:00Z",
+      "timestamp_raw": "2026-11-20T08:15:00-05:00",
+      "type": "withdrawal",
+      "symbol": "ETH",
+      "description": "To external wallet 0x51be...0d7e",
+      "quantity": "-0.6",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 8
+      },
+      "raw_text": "2026-11-20T08:15:00-05:00,WITHDRAW,ETH,0.6,,0.00,To external wallet 0x51be...0d7e",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t008",
+      "date": "2026-12-12",
+      "date_raw": "2026-12-11T19:30:00-05:00",
+      "timestamp_utc": "2026-12-12T00:30:00Z",
+      "timestamp_raw": "2026-12-11T19:30:00-05:00",
+      "type": "sell",
+      "symbol": "SOL",
+      "description": "Limit order",
+      "quantity": "-3",
+      "price": "192.00",
+      "amount": "567.36",
+      "currency": "USD",
+      "fee": "8.64",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 9
+      },
+      "raw_text": "2026-12-11T19:30:00-05:00,SELL,SOL,3,192.00,567.36,Limit order",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "bfh-t009",
+      "date": "2026-12-28",
+      "date_raw": "2026-12-28T12:00:00-05:00",
+      "timestamp_utc": "2026-12-28T17:00:00Z",
+      "timestamp_raw": "2026-12-28T12:00:00-05:00",
+      "type": "withdrawal",
+      "symbol": null,
+      "description": "ACH to bank",
+      "quantity": null,
+      "price": null,
+      "amount": "-500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 10
+      },
+      "raw_text": "2026-12-28T12:00:00-05:00,WITHDRAW,USD,,,-500.00,ACH to bank",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [],
+  "expected_issues": [],
+  "notes": [
+    "Held-out Bluefin export (same layout as the dev file), Sep-Dec 2026.",
+    "Crosses the DST end on 2026-11-01 (-04:00 -> -05:00); three rows fall on the next UTC day."
+  ]
+}

@@ -16,6 +16,9 @@ every change is announced to ingest and analyst and logged in `claude-progress.m
 | `tidewater_TDW-6620.csv` | `tidewater_TDW-6620.json` | Crypto CSV, Feb-Jul 2026 |
 | `kestrel_KES-30418.csv` | `kestrel_KES-30418.json` | Crypto CSV, Jun-Aug 2026 |
 
+Held-out set (F-07, D-24): `fixtures/holdout/statements/` with truth in `fixtures/holdout/truth/`,
+same format; its `source_file` starts with `fixtures/holdout/statements/`.
+
 One truth JSON per source file, same stem. Everything is rebuilt by
 `uv run python fixtures/generate.py` (deterministic). Do not hand-edit generated files.
 

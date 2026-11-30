@@ -5,6 +5,7 @@ Synthetic, deliberately messy statements for testing Ledger, plus hand-checkable
 
 - `statements/`: 3 brokerage PDFs and 3 crypto-exchange CSVs (Jan-Aug 2026).
 - `truth/`: one ground-truth JSON per statement; format in `truth/SCHEMA.md` / `truth/schema.json`.
+- `holdout/statements/`, `holdout/truth/`: held-out set (F-07, D-24), described at the end.
 - `reference/securities.json`: securities master (every symbol except the deliberately unknown one).
 - `generate.py`: rebuilds everything deterministically: `uv run python fixtures/generate.py`.
   This README is generated too; edit `README_HEAD` in `generate.py`, not this file.
@@ -49,3 +50,33 @@ Locations follow DECISIONS.md D-07: PDF `page` + 1-based line of pdfplumber
 - **Timezones:** Kestrel UTC `Z`; Bluefin America/New_York offsets across the DST change; Tidewater naive Singapore time (header says UTC+8). CSV `date` is the UTC date.
 - **Fee formats:** Kestrel separate USD column; Bluefin embedded in Net Amount; Tidewater paid in TDC token.
 - **Holdings snapshots:** Northbridge 2026-03-31, Cascade 2026-05-31 (no asset class), Harbor Point 2026-03-31 and 2026-06-30.
+
+## Held-out set (F-07, DECISIONS.md D-24)
+
+One new statement per dev layout: same institutions and formats, but new accounts, new periods
+(Jul-Dec 2026) and new data. The truth format is the same (`truth/schema.json`), and the same
+independent checks run on it (`uv run pytest tests/fixtures -q -k holdout`). **Do not develop
+parsers against these files and do not load them into the dev database.** The accuracy report
+keeps its first-run held-out numbers permanently. The held-out files contain no deliberate
+validation issues (`expected_issues` is empty). Variations the dev set does not have:
+
+- **Wrapped descriptions:** an activity row whose description continues on the next line
+  (truth `raw_text` has both lines joined by `\n`; `description` joins them with a space).
+- **Subtotal rows:** monthly subtotal lines inside each PDF activity table. They are not
+  transactions, and each equals the sum of that month's table rows.
+- **Footnote marker on a number:** `4.27[1]`, `20.00*`, `1.07[c]`.
+- **Different page breaks:** Northbridge's holdings table spans pages 1-2; every activity table
+  breaks at a different row than in the dev file.
+- **Prose sections (`extraction_hint: llm`):** a cash merger (Northbridge), a 2:1 split
+  (Cascade), a tender offer with a fee (Harbor Point).
+- **CSVs:** same layouts, later date ranges (Bluefin crosses the November DST change).
+
+
+| File | Institution / account | Period | Deliberate variations |
+|---|---|---|---|
+| `holdout/statements/northbridge_2026Q3.pdf` | Northbridge Securities LLC / NB-6032-1185 | 2026-07-01 to 2026-09-30 | Held-out. Holdings table splits across pages 1-2; activity splits across pages 2-3. Monthly 'Subtotal <Month> 2026' rows inside the activity table are not transactions. nbh-t003 and nbh-t005 descriptions wrap onto a second line (raw_text has 2 lines). nbh-t004 prints its amount as '4.27[1]' (footnote marker glued to the number). The MPLW cash merger (nbh-t012) exists only in the 'Corporate Actions' prose (llm). |
+| `holdout/statements/cascade_2026_jun_aug.pdf` | Cascade Brokerage Services / CB-7741-208 | 2026-06-01 to 2026-08-31 | Held-out. Activity breaks to page 2 mid-July (after 5 rows), no repeated column header. Monthly 'SUBTOTAL <MON> 2026' rows inside the activity table are not transactions. cbh-t002 description wraps onto a second line (raw_text has 2 lines). cbh-t003 prints its amount as '20.00*' (footnote marker glued to the number). The KGSL 2:1 split (cbh-t012) exists only in the 'Corporate Action Notice' prose (llm). |
+| `holdout/statements/harborpoint_2026Q3.pdf` | Harbor Point Investments / HP-91-447016 | 2026-07-01 to 2026-09-30 | Held-out. Transaction table breaks to page 3 inside August, right after a wrapped row. Monthly 'Subtotal Mon-2026' rows inside the transaction table are not transactions. hph-t004 description wraps onto a second line (raw_text has 2 lines). hph-t006 prints its amount as '1.07[c]' (footnote marker glued to the number). The ORNX tender offer (hph-t012) exists only in the 'Corporate Actions' prose (llm). Cash reconciles in this file (no deliberate reconciliation failure). |
+| `holdout/statements/bluefin_BFN-80456.csv` | Bluefin Markets / BFN-80456 | 2026-09-02 to 2026-12-28 | Held-out Bluefin export (same layout as the dev file), Sep-Dec 2026. Crosses the DST end on 2026-11-01 (-04:00 -> -05:00); three rows fall on the next UTC day. |
+| `holdout/statements/tidewater_TDW-7781.csv` | Tidewater Coin Pte (fictional) / TDW-7781 | 2026-08-04 to 2026-11-16 | Held-out Tidewater export (same layout as the dev file), Aug-Nov 2026. Two rows in early-morning SGT fall on the previous UTC day. |
+| `holdout/statements/kestrel_KES-41207.csv` | Kestrel Exchange / KES-41207 | 2026-09-01 to 2026-11-27 | Held-out Kestrel export (same layout as the dev file), Sep-Nov 2026. Includes a coin withdrawal of BTC and a trade one second after midnight UTC. |

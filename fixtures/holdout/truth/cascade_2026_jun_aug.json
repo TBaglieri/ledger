@@ -1,0 +1,379 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/holdout/statements/cascade_2026_jun_aug.pdf",
+  "file_type": "pdf",
+  "institution": "Cascade Brokerage Services",
+  "account": {
+    "account_id": "CB-7741-208",
+    "name": "Taxable Brokerage",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": 1,
+      "line_or_row": 3
+    },
+    "raw_text": "Acct # CB-7741-208 Taxable Brokerage"
+  },
+  "period": {
+    "start": "2026-06-01",
+    "end": "2026-08-31"
+  },
+  "opening_balance": {
+    "amount": "8000.00",
+    "currency": "USD",
+    "as_of": "2026-06-01",
+    "location": {
+      "page": 1,
+      "line_or_row": 4
+    },
+    "raw_text": "Opening Cash 8,000.00",
+    "extraction_hint": "rule"
+  },
+  "closing_balance": {
+    "amount": "1334.23",
+    "currency": "USD",
+    "as_of": "2026-08-31",
+    "location": {
+      "page": 1,
+      "line_or_row": 5
+    },
+    "raw_text": "Closing Cash 1,334.23",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "timezone_convention": null,
+  "fee_format": null,
+  "date_formats": [
+    "%Y-%m-%d",
+    "%m/%d/%Y",
+    "%d %b %Y"
+  ],
+  "transactions": [
+    {
+      "id": "cbh-t001",
+      "date": "2026-06-02",
+      "date_raw": "2026-06-02",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD (KGSL)",
+      "quantity": "80",
+      "price": "32.90",
+      "amount": "-2633.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 9
+      },
+      "raw_text": "2026-06-02 BUY KINGSLEY STEEL LTD (KGSL) 80 32.90 1.00 (2,633.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t002",
+      "date": "2026-06-09",
+      "date_raw": "06/09/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "SLTE",
+      "description": "SOLTERRA ENERGY INC COMMON STOCK (SLTE)",
+      "quantity": "60",
+      "price": "24.85",
+      "amount": "-1492.00",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 1,
+        "line_or_row": 10
+      },
+      "raw_text": "06/09/2026 BUY SOLTERRA ENERGY INC 60 24.85 1.00 (1,492.00)\nCOMMON STOCK (SLTE)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t003",
+      "date": "2026-06-20",
+      "date_raw": "2026-06-20",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD DIV (KGSL)",
+      "quantity": null,
+      "price": null,
+      "amount": "20.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 12
+      },
+      "raw_text": "2026-06-20 DIV KINGSLEY STEEL LTD DIV (KGSL) 20.00*",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t004",
+      "date": "2026-06-30",
+      "date_raw": "2026-06-30",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "CREDIT INTEREST",
+      "quantity": null,
+      "price": null,
+      "amount": "3.10",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 13
+      },
+      "raw_text": "2026-06-30 INT CREDIT INTEREST 3.10",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t005",
+      "date": "2026-07-06",
+      "date_raw": "2026-07-06",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF (BWTM)",
+      "quantity": "15",
+      "price": "113.40",
+      "amount": "-1701.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 1,
+        "line_or_row": 15
+      },
+      "raw_text": "2026-07-06 BUY BRIDGEWAY TOTAL MKT ETF (BWTM) 15 113.40 (1,701.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t006",
+      "date": "2026-07-14",
+      "date_raw": "14 Jul 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "SLTE",
+      "description": "SOLTERRA ENERGY INC (SLTE)",
+      "quantity": "-25",
+      "price": "26.10",
+      "amount": "651.50",
+      "currency": "USD",
+      "fee": "1.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": 2,
+        "line_or_row": 3
+      },
+      "raw_text": "14 Jul 2026 SELL SOLTERRA ENERGY INC (SLTE) 25 26.10 1.00 651.50",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t007",
+      "date": "2026-07-31",
+      "date_raw": "2026-07-31",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "CREDIT INTEREST",
+      "quantity": null,
+      "price": null,
+      "amount": "2.45",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 4
+      },
+      "raw_text": "2026-07-31 INT CREDIT INTEREST 2.45",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t008",
+      "date": "2026-08-05",
+      "date_raw": "2026-08-05",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "OUTGOING WIRE FEE",
+      "quantity": null,
+      "price": null,
+      "amount": "-25.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 6
+      },
+      "raw_text": "2026-08-05 FEE OUTGOING WIRE FEE (25.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t009",
+      "date": "2026-08-05",
+      "date_raw": "2026-08-05",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "withdrawal",
+      "symbol": null,
+      "description": "OUTGOING WIRE",
+      "quantity": null,
+      "price": null,
+      "amount": "-1500.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 7
+      },
+      "raw_text": "2026-08-05 WIRE OUT OUTGOING WIRE (1,500.00)",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t010",
+      "date": "2026-08-21",
+      "date_raw": "08/21/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF DIV (BWTM)",
+      "quantity": null,
+      "price": null,
+      "amount": "6.30",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 8
+      },
+      "raw_text": "08/21/2026 DIV BRIDGEWAY TOTAL MKT ETF DIV (BWTM) 6.30",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t011",
+      "date": "2026-08-31",
+      "date_raw": "2026-08-31",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "CREDIT INTEREST",
+      "quantity": null,
+      "price": null,
+      "amount": "1.88",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 9
+      },
+      "raw_text": "2026-08-31 INT CREDIT INTEREST 1.88",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-t012",
+      "date": "2026-07-17",
+      "date_raw": "17 Jul 2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "split",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD 2-for-1 stock split",
+      "quantity": "80",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 12
+      },
+      "raw_text": "KINGSLEY STEEL LTD (KGSL) completed a 2-for-1 stock split effective 17 Jul 2026. On that\ndate 80 additional shares were credited to your account, bringing your position to 160\nshares. Cash was not affected.",
+      "extraction_hint": "llm",
+      "split_ratio": "2:1"
+    }
+  ],
+  "holdings": [
+    {
+      "id": "cbh-h001",
+      "as_of": "2026-08-31",
+      "symbol": "BWTM",
+      "description": "BRIDGEWAY TOTAL MKT ETF",
+      "quantity": "15",
+      "price": "114.60",
+      "market_value": "1719.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 17
+      },
+      "raw_text": "BWTM BRIDGEWAY TOTAL MKT ETF 15 114.60 1,719.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-h002",
+      "as_of": "2026-08-31",
+      "symbol": "KGSL",
+      "description": "KINGSLEY STEEL LTD",
+      "quantity": "160",
+      "price": "16.75",
+      "market_value": "2680.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 18
+      },
+      "raw_text": "KGSL KINGSLEY STEEL LTD 160 16.75 2,680.00",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "cbh-h003",
+      "as_of": "2026-08-31",
+      "symbol": "SLTE",
+      "description": "SOLTERRA ENERGY INC",
+      "quantity": "35",
+      "price": "26.40",
+      "market_value": "924.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": 2,
+        "line_or_row": 19
+      },
+      "raw_text": "SLTE SOLTERRA ENERGY INC 35 26.40 924.00",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [],
+  "notes": [
+    "Held-out. Activity breaks to page 2 mid-July (after 5 rows), no repeated column header.",
+    "Monthly 'SUBTOTAL <MON> 2026' rows inside the activity table are not transactions.",
+    "cbh-t002 description wraps onto a second line (raw_text has 2 lines).",
+    "cbh-t003 prints its amount as '20.00*' (footnote marker glued to the number).",
+    "The KGSL 2:1 split (cbh-t012) exists only in the 'Corporate Action Notice' prose (llm)."
+  ]
+}

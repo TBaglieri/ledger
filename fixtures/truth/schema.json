@@ -23,7 +23,7 @@
     "schema_version": {"const": "1.0"},
     "source_file": {
       "type": "string",
-      "pattern": "^fixtures/statements/[A-Za-z0-9_.-]+\\.(pdf|csv)$"
+      "pattern": "^fixtures/(holdout/)?statements/[A-Za-z0-9_.-]+\\.(pdf|csv)$"
     },
     "file_type": {"enum": ["pdf", "csv"]},
     "institution": {"type": "string", "minLength": 1},

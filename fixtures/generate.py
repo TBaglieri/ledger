@@ -35,6 +35,7 @@ D = Decimal
 CENT = D("0.01")
 HERE = Path(__file__).resolve().parent
 SRC_PREFIX = "fixtures/statements/"
+HOLDOUT_SRC_PREFIX = "fixtures/holdout/statements/"
 
 
 def cents(x: Decimal) -> Decimal:
@@ -196,6 +197,7 @@ class Statement:
     expected_issues: list[dict[str, Any]] = field(default_factory=list)
     date_formats: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    src_prefix: str = SRC_PREFIX
 
     def add_txn(self, rec: dict[str, Any]) -> dict[str, Any]:
         rec = {"id": f"{self.prefix}-t{len(self.transactions) + 1:03d}", **rec}
@@ -215,7 +217,7 @@ class Statement:
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {
             "schema_version": "1.0",
-            "source_file": SRC_PREFIX + self.stem + "." + self.file_type,
+            "source_file": self.src_prefix + self.stem + "." + self.file_type,
             "file_type": self.file_type,
             "institution": self.institution,
             "account": self.account,
@@ -251,6 +253,8 @@ class PdfTxn:
     fee: Decimal | None = None
     cash: Decimal | None = None  # for non-trade rows: signed cash amount
     counterparty: str | None = None
+    wrap: str | None = None  # held-out: description continues on a second line
+    mark: str = ""  # held-out: footnote marker glued to the printed amount, e.g. "[1]"
 
     @property
     def amount(self) -> Decimal:
@@ -1048,10 +1052,13 @@ def csv_period(st: Statement) -> dict[str, str]:
 # then EDT -04:00 after 2026-03-08); fee embedded in Net Amount; amounts with thousands
 # separators (quoted). Deliberate: ETH withdrawal drives the position negative.
 # --------------------------------------------------------------------------------------------
-def build_bluefin(out: Path) -> Statement:
-    acct = "BFN-77219"
+def build_bluefin(
+    out: Path, acct: str = "BFN-77219", rows_override: list | None = None
+) -> Statement:
+    holdout = rows_override is not None
     st = Statement(
-        prefix="bf",
+        prefix="bfh" if holdout else "bf",
+        src_prefix=HOLDOUT_SRC_PREFIX if holdout else SRC_PREFIX,
         stem=f"bluefin_{acct}",
         file_type="csv",
         institution="Bluefin Markets",
@@ -1178,6 +1185,7 @@ def build_bluefin(out: Path) -> Statement:
             "withdrawal",
         ),
     ]
+    rows = rows_override or rows
     for ts_raw, action, sym, units, price, net, memo, type_ in rows:
         loc, raw = f.add(
             [
@@ -1223,6 +1231,9 @@ def build_bluefin(out: Path) -> Statement:
         "raw_text": None,
     }
     st.period = csv_period(st)
+    if holdout:
+        st.notes = HOLDOUT_NOTES["bluefin"]
+        return st
     neg = st.transactions[-1]
     assert neg["symbol"] == "ETH" and neg["type"] == "withdrawal"
     st.issue(
@@ -1247,11 +1258,14 @@ def build_bluefin(out: Path) -> Statement:
 # header); fees paid in the exchange token TDC. Deliberate: exact duplicate row; airdrop of
 # an unknown token FLRB.
 # --------------------------------------------------------------------------------------------
-def build_tidewater(out: Path) -> Statement:
-    acct = "TDW-6620"
+def build_tidewater(
+    out: Path, acct: str = "TDW-6620", rows_override: list | None = None
+) -> Statement:
+    holdout = rows_override is not None
     sgt = ZoneInfo("Asia/Singapore")
     st = Statement(
-        prefix="td",
+        prefix="tdh" if holdout else "td",
+        src_prefix=HOLDOUT_SRC_PREFIX if holdout else SRC_PREFIX,
         stem=f"tidewater_{acct}",
         file_type="csv",
         institution="Tidewater Coin Pte (fictional)",
@@ -1397,6 +1411,7 @@ def build_tidewater(out: Path) -> Statement:
     }
     first_seen: dict[str, str] = {}
     dup = None
+    rows = rows_override or rows
     for ref, local, cat, coin, qty, price, value, fee, type_ in rows:
         loc, raw = f.add(
             [
@@ -1454,6 +1469,10 @@ def build_tidewater(out: Path) -> Statement:
         "raw_text": None,
     }
     st.period = csv_period(st)
+    if holdout:
+        assert dup is None
+        st.notes = HOLDOUT_NOTES["tidewater"]
+        return st
     assert dup is not None
     st.issue(
         "duplicate",
@@ -1482,10 +1501,13 @@ def build_tidewater(out: Path) -> Statement:
 # CSV 3: Kestrel Exchange, Jun-Aug 2026. UTC 'Z' timestamps; separate Fee column; signed Total.
 # Deliberate: one trade priced and settled in EUR in a USD account.
 # --------------------------------------------------------------------------------------------
-def build_kestrel(out: Path) -> Statement:
-    acct = "KES-30418"
+def build_kestrel(
+    out: Path, acct: str = "KES-30418", rows_override: list | None = None
+) -> Statement:
+    holdout = rows_override is not None
     st = Statement(
-        prefix="ks",
+        prefix="ksh" if holdout else "ks",
+        src_prefix=HOLDOUT_SRC_PREFIX if holdout else SRC_PREFIX,
         stem=f"kestrel_{acct}",
         file_type="csv",
         institution="Kestrel Exchange",
@@ -1604,6 +1626,7 @@ def build_kestrel(out: Path) -> Statement:
         ),
     ]
     eur = None
+    rows = rows_override or rows
     for txid, ts_raw, type_, asset, qty, price, ccy, fee, notes in rows:
         is_cash = asset == "USD"
         if type_ in ("buy", "sell"):
@@ -1661,6 +1684,10 @@ def build_kestrel(out: Path) -> Statement:
         "raw_text": f.lines[1],
     }
     st.period = csv_period(st)
+    if holdout:
+        assert eur is None
+        st.notes = HOLDOUT_NOTES["kestrel"]
+        return st
     assert eur is not None
     st.issue(
         "currency_mismatch",
@@ -1678,6 +1705,944 @@ def build_kestrel(out: Path) -> Statement:
 
 
 # --------------------------------------------------------------------------------------------
+# HELD-OUT SET (F-07, DECISIONS.md D-24). Same institution layouts, new accounts and periods,
+# plus variations the dev set never shows: a description wrapped onto a second line, monthly
+# subtotal rows inside the activity table, a footnote marker glued to a number, page breaks at
+# new points, and one prose section per PDF (extraction_hint=llm). Parsers must not be
+# developed against these files; the accuracy report keeps its first-run numbers.
+# --------------------------------------------------------------------------------------------
+SUB = "SUBTOTAL"
+BREAK = "BREAK"
+HOLDOUT_NOTES: dict[str, list[str]] = {
+    "bluefin": [
+        "Held-out Bluefin export (same layout as the dev file), Sep-Dec 2026.",
+        "Crosses the DST end on 2026-11-01 (-04:00 -> -05:00); three rows fall on the next UTC"
+        " day.",
+    ],
+    "tidewater": [
+        "Held-out Tidewater export (same layout as the dev file), Aug-Nov 2026.",
+        "Two rows in early-morning SGT fall on the previous UTC day.",
+    ],
+    "kestrel": [
+        "Held-out Kestrel export (same layout as the dev file), Sep-Nov 2026.",
+        "Includes a coin withdrawal of BTC and a trade one second after midnight UTC.",
+    ],
+}
+
+
+def render_activity(
+    w: PdfWriter,
+    st: Statement,
+    items: list[Any],
+    row_cells: Any,
+    desc_x: float,
+    sub_cells: Any,
+    on_break: Any,
+) -> list[str]:
+    """Draw activity items (PdfTxn, (SUB, label) or BREAK); return printed subtotal lines."""
+    running = D(0)
+    subtotal_lines = []
+    for it in items:
+        if it == BREAK:
+            on_break()
+            continue
+        if isinstance(it, tuple):
+            _, raw = w.row(sub_cells(it[1], running), font="Helvetica-Bold")
+            subtotal_lines.append(raw)
+            running = D(0)
+            continue
+        t: PdfTxn = it
+        if t.wrap:
+            loc, raw1 = w.row(row_cells(t), lead=10)
+            _, raw2 = w.row([Cell(desc_x, t.wrap)])
+            raw = raw1 + "\n" + raw2
+        else:
+            loc, raw = w.row(row_cells(t))
+        rec = pdf_txn_record(t, loc, raw)
+        if t.wrap:
+            rec["description"] = f"{t.description} {t.wrap}"
+        st.add_txn(rec)
+        running += t.amount
+    return subtotal_lines
+
+
+def render_prose(w: PdfWriter, st: Statement, t: PdfTxn, lines: list[str], **extra: Any) -> None:
+    first = None
+    for line in lines:
+        loc, raw = w.text(line)
+        assert raw == line, "prose lines must use single spaces"
+        first = first or loc
+    assert first is not None
+    rec = pdf_txn_record(t, first, "\n".join(lines), hint="llm")
+    rec.update(extra)
+    st.add_txn(rec)
+
+
+def txns_of(items: list[Any]) -> list[PdfTxn]:
+    return [i for i in items if isinstance(i, PdfTxn)]
+
+
+NBH_ACCT = "NB-6032-1185"
+CBH_ACCT = "CB-7741-208"
+HPH_ACCT = "HP-91-447016"
+
+
+def build_northbridge_holdout(out: Path) -> Statement:
+    st = Statement(
+        prefix="nbh",
+        stem="northbridge_2026Q3",
+        file_type="pdf",
+        institution="Northbridge Securities LLC",
+        account={},
+        period={"start": "2026-07-01", "end": "2026-09-30"},
+        date_formats=["%m/%d/%Y", "%b %d, %Y"],
+        src_prefix=HOLDOUT_SRC_PREFIX,
+    )
+    items: list[Any] = [
+        PdfTxn("07/02/2026", "buy", "BWTM", "Bridgeway Total Market ETF", D("50"), D("114.10")),
+        PdfTxn("07/02/2026", "buy", "MPLW", "Maplewood Foods Corp", D("30"), D("52.40"), D("4.95")),
+        PdfTxn(
+            "07/15/2026",
+            "buy",
+            "UST27",
+            "US Treasury Note 4.125%",
+            D("3"),
+            D("1001.25"),
+            wrap="due 08/31/2027 [3]",
+        ),
+        PdfTxn("Jul 31, 2026", "interest", None, "Sweep interest", cash=D("4.27"), mark="[1]"),
+        (SUB, "Subtotal July 2026"),
+        PdfTxn(
+            "08/03/2026",
+            "buy",
+            "ORNX",
+            "Orinex Pharmaceuticals Inc",
+            D("12"),
+            D("144.60"),
+            D("4.95"),
+            wrap="Common stock, class A",
+        ),
+        PdfTxn("08/14/2026", "dividend", "MPLW", "Cash dividend $0.38/sh", cash=D("11.40")),
+        BREAK,
+        PdfTxn("Aug 31, 2026", "interest", None, "Sweep interest [1]", cash=D("1.96")),
+        (SUB, "Subtotal August 2026"),
+        PdfTxn(
+            "09/08/2026", "deposit", None, "IRA contribution - 2026 tax year", cash=D("1000.00")
+        ),
+        PdfTxn("09/18/2026", "dividend", "BWTM", "Cash dividend $0.43/sh", cash=D("21.50")),
+        PdfTxn("09/25/2026", "fee", None, "Account maintenance fee [2]", cash=D("-15.00")),
+        PdfTxn("Sep 30, 2026", "interest", None, "Sweep interest [1]", cash=D("2.03")),
+        (SUB, "Subtotal September 2026"),
+    ]
+    merger = PdfTxn(
+        "09/21/2026", "sell", "MPLW", "Maplewood Foods Corp cash merger", D("-30"), D("54.00")
+    )
+    merger_lines = [
+        "On 09/21/2026 Maplewood Foods Corp (MPLW) was acquired by Granary Holdings Inc for $54.00 in",  # noqa: E501
+        "cash per share. Your 30 shares were removed from your account and $1,620.00 was credited to",  # noqa: E501
+        "your cash balance. No commission was charged.",
+    ]
+    holdings = [
+        PdfHolding("BWTM", "Bridgeway Total Market ETF", D("50"), D("115.30"), "etf"),
+        PdfHolding("ORNX", "Orinex Pharmaceuticals Inc", D("12"), D("146.25"), "equity"),
+        PdfHolding("UST27", "US Treasury Note 4.125% 08/31/2027", D("3"), D("1002.10"), "bond"),
+    ]
+    opening = D("12500.00")
+    closing = cash_total(opening, txns_of(items) + [merger])
+    mv_total = sum((h.market_value for h in holdings), D(0))
+
+    w = PdfWriter(out / f"{st.stem}.pdf", "Northbridge Securities - Quarterly Statement")
+    footer = f"Northbridge Securities LLC - Member FINRA/SIPC (fictional) - Account {NBH_ACCT}"
+    page_head = f"Northbridge Securities LLC | Account {NBH_ACCT} | 07/01/2026 - 09/30/2026"
+    w.text("NORTHBRIDGE SECURITIES LLC", size=14, lead=20, font="Helvetica-Bold")
+    w.text("Quarterly Account Statement")
+    acct_loc, acct_raw = w.text(f"Account Number: {NBH_ACCT}")
+    w.text("Account Name: Individual Retirement Account")
+    w.text("Statement Period: 07/01/2026 - 09/30/2026")
+    w.space(10)
+    w.text("Account Summary", font="Helvetica-Bold", size=11, lead=16)
+    ob_loc, ob_raw = w.row(
+        [Cell(40, "Beginning cash balance"), Cell(300, fmt_money(opening, "minus", True), "r")]
+    )
+    cb_loc, cb_raw = w.row(
+        [Cell(40, "Ending cash balance"), Cell(300, fmt_money(closing, "minus", True), "r")]
+    )
+    w.row(
+        [Cell(40, "Market value of holdings"), Cell(300, fmt_money(mv_total, "minus", True), "r")]
+    )
+    w.row(
+        [
+            Cell(40, "Total account value"),
+            Cell(300, fmt_money(mv_total + closing, "minus", True), "r"),
+        ]
+    )
+    w.space(10)
+    w.text("Important Messages", font="Helvetica-Bold", size=11, lead=16)
+    for msg in [
+        "Beginning 10/01/2026 the sweep program moves to a new partner bank. No action is required.",  # noqa: E501
+        "The 2026 IRA contribution limit is $7,000 ($8,000 if you are age 50 or older).",
+        "Statements are available online for seven years. Report any discrepancy within 10 days.",
+        "Market values are as of the close of the last business day of the period.",
+        "Bond quantities are numbers of notes of $1,000 par; prices are per note.",
+        "Your next statement will cover 10/01/2026 - 12/31/2026.",
+    ]:
+        w.text(msg, size=8, lead=12)
+    w.space(10)
+    hcols = [40, 100, 315, 425, 495, 572]
+    hhead = [
+        Cell(hcols[0], "Symbol"),
+        Cell(hcols[1], "Description"),
+        Cell(hcols[2], "Asset Class"),
+        Cell(hcols[3], "Quantity", "r"),
+        Cell(hcols[4], "Price", "r"),
+        Cell(hcols[5], "Market Value", "r"),
+    ]
+
+    def holding_row(h: PdfHolding) -> None:
+        loc, raw = w.row(
+            [
+                Cell(hcols[0], h.symbol),
+                Cell(hcols[1], h.description),
+                Cell(hcols[2], ASSET_LABEL[h.asset_class or ""]),
+                Cell(hcols[3], f"{h.quantity:,}", "r"),
+                Cell(hcols[4], f"{h.price:,}", "r"),
+                Cell(hcols[5], fmt_money(h.market_value, "minus"), "r"),
+            ]
+        )
+        st.add_holding(holding_record(h, date(2026, 9, 30), loc, raw))
+
+    w.text("Holdings as of 09/30/2026", font="Helvetica-Bold", size=11, lead=16)
+    w.row(hhead, font="Helvetica-Bold")
+    for h in holdings[:2]:
+        holding_row(h)
+    w.end_page(footer)  # the holdings table continues on page 2
+    w.text(page_head, size=8)
+    w.space(6)
+    w.text("Holdings as of 09/30/2026 (continued)", font="Helvetica-Bold", size=11, lead=16)
+    w.row(hhead, font="Helvetica-Bold")
+    for h in holdings[2:]:
+        holding_row(h)
+    w.row(
+        [Cell(hcols[0], "Total"), Cell(hcols[5], fmt_money(mv_total, "minus"), "r")],
+        font="Helvetica-Bold",
+    )
+    w.space(12)
+
+    acols = [40, 102, 165, 357, 437, 487, 520, 572]
+    header = [
+        Cell(acols[0], "Date"),
+        Cell(acols[1], "Activity"),
+        Cell(acols[2], "Description"),
+        Cell(acols[3], "Symbol"),
+        Cell(acols[4], "Quantity", "r"),
+        Cell(acols[5], "Price", "r"),
+        Cell(acols[6], "Fee", "r"),
+        Cell(acols[7], "Amount", "r"),
+    ]
+    label = {
+        "deposit": "Deposit",
+        "buy": "Bought",
+        "sell": "Sold",
+        "interest": "Interest",
+        "dividend": "Dividend",
+        "fee": "Fee",
+    }
+
+    def row_cells(t: PdfTxn) -> list[Cell]:
+        return [
+            Cell(acols[0], t.date_raw or ""),
+            Cell(acols[1], label[t.type]),
+            Cell(acols[2], t.description),
+            Cell(acols[3], t.symbol or ""),
+            Cell(acols[4], f"{t.quantity:,}" if t.quantity is not None else "", "r"),
+            Cell(acols[5], f"{t.price:,}" if t.price is not None else "", "r"),
+            Cell(acols[6], f"{t.fee}" if t.fee is not None else "", "r"),
+            Cell(acols[7], fmt_money(t.amount, "minus") + t.mark, "r"),
+        ]
+
+    def sub_cells(lbl: str, total: Decimal) -> list[Cell]:
+        return [Cell(acols[2], lbl), Cell(acols[7], fmt_money(total, "minus"), "r")]
+
+    def on_break() -> None:
+        w.end_page(footer)
+        w.text(page_head, size=8)
+        w.space(6)
+        w.text("Account Activity (continued)", font="Helvetica-Bold", size=11, lead=16)
+        w.row(header, font="Helvetica-Bold")
+
+    w.text("Account Activity", font="Helvetica-Bold", size=11, lead=16)
+    w.row(header, font="Helvetica-Bold")
+    render_activity(w, st, items, row_cells, acols[2], sub_cells, on_break)
+    w.space(14)
+    w.text("Corporate Actions", font="Helvetica-Bold", size=11, lead=16)
+    render_prose(w, st, merger, merger_lines)
+    w.space(14)
+    w.text("Footnotes", font="Helvetica-Bold", size=10, lead=14)
+    w.text("[1] Sweep interest is credited on the last business day of each month.", size=8)
+    w.text("[2] The maintenance fee is waived for households with assets above $50,000.", size=8)
+    w.text("[3] Treasury notes are quoted per $1,000 par; quantity is the number of notes.", size=8)
+    w.end_page(footer)
+    w.save()
+
+    st.account = {
+        "account_id": NBH_ACCT,
+        "name": "Individual Retirement Account",
+        "base_currency": "USD",
+        "account_type": "brokerage",
+        "location": acct_loc,
+        "raw_text": acct_raw,
+    }
+    st.opening_balance = balance_record(opening, date(2026, 7, 1), ob_loc, ob_raw)
+    st.closing_balance = balance_record(closing, date(2026, 9, 30), cb_loc, cb_raw)
+    st.notes = [
+        "Held-out. Holdings table splits across pages 1-2; activity splits across pages 2-3.",
+        "Monthly 'Subtotal <Month> 2026' rows inside the activity table are not transactions.",
+        "nbh-t003 and nbh-t005 descriptions wrap onto a second line (raw_text has 2 lines).",
+        "nbh-t004 prints its amount as '4.27[1]' (footnote marker glued to the number).",
+        "The MPLW cash merger (nbh-t012) exists only in the 'Corporate Actions' prose (llm).",
+    ]
+    return st
+
+
+def build_cascade_holdout(out: Path) -> Statement:
+    st = Statement(
+        prefix="cbh",
+        stem="cascade_2026_jun_aug",
+        file_type="pdf",
+        institution="Cascade Brokerage Services",
+        account={},
+        period={"start": "2026-06-01", "end": "2026-08-31"},
+        date_formats=["%Y-%m-%d", "%m/%d/%Y", "%d %b %Y"],
+        src_prefix=HOLDOUT_SRC_PREFIX,
+    )
+    items: list[Any] = [
+        PdfTxn(
+            "2026-06-02", "buy", "KGSL", "KINGSLEY STEEL LTD (KGSL)", D("80"), D("32.90"), D("1.00")
+        ),
+        PdfTxn(
+            "06/09/2026",
+            "buy",
+            "SLTE",
+            "SOLTERRA ENERGY INC",
+            D("60"),
+            D("24.85"),
+            D("1.00"),
+            wrap="COMMON STOCK (SLTE)",
+        ),
+        PdfTxn(
+            "2026-06-20",
+            "dividend",
+            "KGSL",
+            "KINGSLEY STEEL LTD DIV (KGSL)",
+            cash=D("20.00"),
+            mark="*",
+        ),
+        PdfTxn("2026-06-30", "interest", None, "CREDIT INTEREST", cash=D("3.10")),
+        (SUB, "SUBTOTAL JUN 2026"),
+        PdfTxn("2026-07-06", "buy", "BWTM", "BRIDGEWAY TOTAL MKT ETF (BWTM)", D("15"), D("113.40")),
+        BREAK,
+        PdfTxn(
+            "14 Jul 2026",
+            "sell",
+            "SLTE",
+            "SOLTERRA ENERGY INC (SLTE)",
+            D("-25"),
+            D("26.10"),
+            D("1.00"),
+        ),
+        PdfTxn("2026-07-31", "interest", None, "CREDIT INTEREST", cash=D("2.45")),
+        (SUB, "SUBTOTAL JUL 2026"),
+        PdfTxn("2026-08-05", "fee", None, "OUTGOING WIRE FEE", cash=D("-25.00")),
+        PdfTxn("2026-08-05", "withdrawal", None, "OUTGOING WIRE", cash=D("-1500.00")),
+        PdfTxn(
+            "08/21/2026", "dividend", "BWTM", "BRIDGEWAY TOTAL MKT ETF DIV (BWTM)", cash=D("6.30")
+        ),
+        PdfTxn("2026-08-31", "interest", None, "CREDIT INTEREST", cash=D("1.88")),
+        (SUB, "SUBTOTAL AUG 2026"),
+    ]
+    split = PdfTxn(
+        "17 Jul 2026",
+        "split",
+        "KGSL",
+        "KINGSLEY STEEL LTD 2-for-1 stock split",
+        D("80"),
+        cash=D("0.00"),
+    )
+    split_lines = [
+        "KINGSLEY STEEL LTD (KGSL) completed a 2-for-1 stock split effective 17 Jul 2026. On that",
+        "date 80 additional shares were credited to your account, bringing your position to 160",
+        "shares. Cash was not affected.",
+    ]
+    holdings = [
+        PdfHolding("BWTM", "BRIDGEWAY TOTAL MKT ETF", D("15"), D("114.60"), None),
+        PdfHolding("KGSL", "KINGSLEY STEEL LTD", D("160"), D("16.75"), None),
+        PdfHolding("SLTE", "SOLTERRA ENERGY INC", D("35"), D("26.40"), None),
+    ]
+    opening = D("8000.00")
+    closing = cash_total(opening, txns_of(items) + [split])
+    mv_total = sum((h.market_value for h in holdings), D(0))
+
+    w = PdfWriter(out / f"{st.stem}.pdf", "Cascade Brokerage - Account Statement")
+    footer = "Cascade Brokerage Services (fictional). Questions? Call 1-800-555-0142."
+    w.text("Cascade Brokerage Services", size=14, lead=20, font="Helvetica-Bold")
+    w.text("ACCOUNT STATEMENT June 1, 2026 through August 31, 2026")
+    acct_loc, acct_raw = w.text(f"Acct # {CBH_ACCT} Taxable Brokerage")
+    w.space(10)
+    ob_loc, ob_raw = w.row([Cell(40, "Opening Cash"), Cell(330, fmt_money(opening, "paren"), "r")])
+    cb_loc, cb_raw = w.row([Cell(40, "Closing Cash"), Cell(330, fmt_money(closing, "paren"), "r")])
+    w.row([Cell(40, "Securities Value"), Cell(330, fmt_money(mv_total, "paren"), "r")])
+    w.space(12)
+    w.text("Account Activity", font="Helvetica-Bold", size=11, lead=16)
+    acols = [40, 100, 160, 385, 440, 495, 572]
+    w.row(
+        [
+            Cell(acols[0], "Date"),
+            Cell(acols[1], "Type"),
+            Cell(acols[2], "Description"),
+            Cell(acols[3], "Qty", "r"),
+            Cell(acols[4], "Price", "r"),
+            Cell(acols[5], "Comm", "r"),
+            Cell(acols[6], "Net Amount", "r"),
+        ],
+        font="Helvetica-Bold",
+    )
+    label = {
+        "buy": "BUY",
+        "sell": "SELL",
+        "dividend": "DIV",
+        "interest": "INT",
+        "fee": "FEE",
+        "withdrawal": "WIRE OUT",
+    }
+
+    def row_cells(t: PdfTxn) -> list[Cell]:
+        return [
+            Cell(acols[0], t.date_raw or ""),
+            Cell(acols[1], label[t.type]),
+            Cell(acols[2], t.description),
+            Cell(acols[3], f"{abs(t.quantity)}" if t.quantity is not None else "", "r"),
+            Cell(acols[4], f"{t.price}" if t.price is not None else "", "r"),
+            Cell(acols[5], f"{t.fee}" if t.fee is not None else "", "r"),
+            Cell(acols[6], fmt_money(t.amount, "paren") + t.mark, "r"),
+        ]
+
+    def sub_cells(lbl: str, total: Decimal) -> list[Cell]:
+        return [Cell(acols[2], lbl), Cell(acols[6], fmt_money(total, "paren"), "r")]
+
+    def on_break() -> None:
+        w.end_page(footer)
+        w.text(f"Cascade Brokerage Services | {CBH_ACCT} | Page 2", size=8)
+        w.space(6)
+        w.text("Account Activity (continued)", font="Helvetica-Bold", size=11, lead=16)
+
+    render_activity(w, st, items, row_cells, acols[2], sub_cells, on_break)
+    w.space(12)
+    w.text("Corporate Action Notice", font="Helvetica-Bold", size=11, lead=16)
+    render_prose(w, st, split, split_lines, split_ratio="2:1")
+    w.space(12)
+    w.text("Positions as of 2026-08-31", font="Helvetica-Bold", size=11, lead=16)
+    hcols = [40, 100, 400, 470, 572]
+    w.row(
+        [
+            Cell(hcols[0], "Symbol"),
+            Cell(hcols[1], "Security"),
+            Cell(hcols[2], "Shares", "r"),
+            Cell(hcols[3], "Price", "r"),
+            Cell(hcols[4], "Value", "r"),
+        ],
+        font="Helvetica-Bold",
+    )
+    for h in holdings:
+        loc, raw = w.row(
+            [
+                Cell(hcols[0], h.symbol),
+                Cell(hcols[1], h.description),
+                Cell(hcols[2], str(h.quantity), "r"),
+                Cell(hcols[3], str(h.price), "r"),
+                Cell(hcols[4], fmt_money(h.market_value, "paren"), "r"),
+            ]
+        )
+        st.add_holding(holding_record(h, date(2026, 8, 31), loc, raw))
+    w.row([Cell(hcols[1], "Total"), Cell(hcols[4], fmt_money(mv_total, "paren"), "r")])
+    w.space(14)
+    w.text("* Qualified dividend. Tax reporting will appear on your annual Form 1099.", size=8)
+    w.text("Comm = commission. Negative amounts are shown in parentheses.", size=8)
+    w.end_page(footer)
+    w.save()
+
+    st.account = {
+        "account_id": CBH_ACCT,
+        "name": "Taxable Brokerage",
+        "base_currency": "USD",
+        "account_type": "brokerage",
+        "location": acct_loc,
+        "raw_text": acct_raw,
+    }
+    st.opening_balance = balance_record(opening, date(2026, 6, 1), ob_loc, ob_raw)
+    st.closing_balance = balance_record(closing, date(2026, 8, 31), cb_loc, cb_raw)
+    st.notes = [
+        "Held-out. Activity breaks to page 2 mid-July (after 5 rows), no repeated column header.",
+        "Monthly 'SUBTOTAL <MON> 2026' rows inside the activity table are not transactions.",
+        "cbh-t002 description wraps onto a second line (raw_text has 2 lines).",
+        "cbh-t003 prints its amount as '20.00*' (footnote marker glued to the number).",
+        "The KGSL 2:1 split (cbh-t012) exists only in the 'Corporate Action Notice' prose (llm).",
+    ]
+    return st
+
+
+def build_harborpoint_holdout(out: Path) -> Statement:
+    st = Statement(
+        prefix="hph",
+        stem="harborpoint_2026Q3",
+        file_type="pdf",
+        institution="Harbor Point Investments",
+        account={},
+        period={"start": "2026-07-01", "end": "2026-09-30"},
+        date_formats=["%d-%b-%Y", "%Y-%m-%d"],
+        src_prefix=HOLDOUT_SRC_PREFIX,
+    )
+    opening_holdings = [
+        PdfHolding("ORNX", "Orinex Pharmaceuticals Inc", D("30"), D("141.05"), "equity"),
+        PdfHolding("SLTE", "Solterra Energy Inc", D("80"), D("25.10"), "equity"),
+        PdfHolding("VTRB", "Vantor Robotics Inc", D("60"), D("52.35"), "equity"),
+    ]
+    items: list[Any] = [
+        PdfTxn(
+            "06-Jul-2026",
+            "buy",
+            "BWTM",
+            "Bridgeway Total Market ETF (BWTM)",
+            D("10"),
+            D("113.85"),
+            D("6.50"),
+        ),
+        PdfTxn(
+            "2026-07-10", "dividend", "SLTE", "Solterra Energy Inc (SLTE) $0.12/sh", cash=D("9.60")
+        ),
+        PdfTxn("2026-07-31", "interest", None, "Money market interest", cash=D("0.91")),
+        (SUB, "Subtotal Jul-2026"),
+        PdfTxn(
+            "11-Aug-2026",
+            "sell",
+            "VTRB",
+            "Vantor Robotics Inc (VTRB)",
+            D("-20"),
+            D("55.40"),
+            D("6.50"),
+            wrap="Limit order, good-til-cancelled",
+        ),
+        BREAK,
+        PdfTxn("2026-08-14", "deposit", None, "Check deposit", cash=D("500.00")),
+        PdfTxn(
+            "31-Aug-2026", "interest", None, "Money market interest", cash=D("1.07"), mark="[c]"
+        ),
+        (SUB, "Subtotal Aug-2026"),
+        PdfTxn(
+            "2026-09-04", "buy", "KGSL", "Kingsley Steel Ltd (KGSL)", D("40"), D("17.20"), D("6.50")
+        ),
+        PdfTxn(
+            "2026-09-18",
+            "dividend",
+            "BWTM",
+            "Bridgeway Total Market ETF (BWTM) $0.43/sh",
+            cash=D("4.30"),
+        ),
+        PdfTxn("2026-09-24", "fee", None, "Quarterly advisory fee [a]", cash=D("-28.75")),
+        PdfTxn("30-Sep-2026", "interest", None, "Money market interest", cash=D("0.84")),
+        (SUB, "Subtotal Sep-2026"),
+    ]
+    tender = PdfTxn(
+        "2026-08-21",
+        "sell",
+        "ORNX",
+        "Orinex Pharmaceuticals Inc tender offer",
+        D("-20"),
+        D("150.00"),
+        D("10.00"),
+    )
+    tender_lines = [
+        "On 2026-08-21 you tendered 20 shares of Orinex Pharmaceuticals Inc (ORNX) into the issuer's",  # noqa: E501
+        "cash tender offer at $150.00 per share. Gross proceeds of $3,000.00, less a $10.00 processing",  # noqa: E501
+        "fee, were credited to your account as $2,990.00.",
+    ]
+    closing_holdings = [
+        PdfHolding("BWTM", "Bridgeway Total Market ETF", D("10"), D("114.95"), "etf"),
+        PdfHolding("KGSL", "Kingsley Steel Ltd", D("40"), D("17.05"), "equity"),
+        PdfHolding("ORNX", "Orinex Pharmaceuticals Inc", D("10"), D("147.30"), "equity"),
+        PdfHolding("SLTE", "Solterra Energy Inc", D("80"), D("25.60"), "equity"),
+        PdfHolding("VTRB", "Vantor Robotics Inc", D("40"), D("56.10"), "equity"),
+    ]
+    opening = D("2250.40")
+    closing = cash_total(opening, txns_of(items) + [tender])
+    mv_open = sum((h.market_value for h in opening_holdings), D(0))
+    mv_close = sum((h.market_value for h in closing_holdings), D(0))
+
+    w = PdfWriter(out / f"{st.stem}.pdf", "Harbor Point Investments - Quarterly Report")
+    footer = "Harbor Point Investments (fictional). Securities are not FDIC insured."
+    page_head = f"Harbor Point Investments {HPH_ACCT} Q3 2026"
+    w.text("Harbor Point Investments", size=14, lead=20, font="Helvetica-Bold")
+    w.text("Quarterly Portfolio Report: 01-Jul-2026 to 30-Sep-2026")
+    acct_loc, acct_raw = w.text(f"Account {HPH_ACCT} (Individual Investment Account)")
+    w.space(10)
+    w.text("Cash Summary", font="Helvetica-Bold", size=11, lead=16)
+    ob_loc, ob_raw = w.row(
+        [Cell(40, "Cash balance 01-Jul-2026"), Cell(330, fmt_money(opening, "trailing"), "r")]
+    )
+    cb_loc, cb_raw = w.row(
+        [Cell(40, "Cash balance 30-Sep-2026"), Cell(330, fmt_money(closing, "trailing"), "r")]
+    )
+    w.space(10)
+    hcols = [40, 100, 315, 425, 495, 572]
+
+    def holdings_table(title: str, hs: list[PdfHolding], as_of: date, total: Decimal) -> None:
+        w.text(title, font="Helvetica-Bold", size=11, lead=16)
+        w.row(
+            [
+                Cell(hcols[0], "Symbol"),
+                Cell(hcols[1], "Security"),
+                Cell(hcols[2], "Class"),
+                Cell(hcols[3], "Units", "r"),
+                Cell(hcols[4], "Price", "r"),
+                Cell(hcols[5], "Value (USD)", "r"),
+            ],
+            font="Helvetica-Bold",
+        )
+        for h in hs:
+            loc, raw = w.row(
+                [
+                    Cell(hcols[0], h.symbol),
+                    Cell(hcols[1], h.description),
+                    Cell(hcols[2], ASSET_LABEL[h.asset_class or ""]),
+                    Cell(hcols[3], f"{h.quantity:,}", "r"),
+                    Cell(hcols[4], f"{h.price:,}", "r"),
+                    Cell(hcols[5], fmt_money(h.market_value, "trailing"), "r"),
+                ]
+            )
+            st.add_holding(holding_record(h, as_of, loc, raw))
+        w.row(
+            [
+                Cell(hcols[1], "Total portfolio value"),
+                Cell(hcols[5], fmt_money(total, "trailing"), "r"),
+            ],
+            font="Helvetica-Bold",
+        )
+
+    holdings_table("Holdings as of 30-Jun-2026", opening_holdings, date(2026, 6, 30), mv_open)
+    w.end_page(footer)
+
+    acols = [40, 105, 145, 395, 455, 508, 572]
+    label = {
+        "buy": "BUY",
+        "sell": "SELL",
+        "dividend": "DIV",
+        "interest": "INT",
+        "deposit": "DEP",
+        "fee": "FEE",
+    }
+
+    def row_cells(t: PdfTxn) -> list[Cell]:
+        return [
+            Cell(acols[0], t.date_raw or ""),
+            Cell(acols[1], label[t.type]),
+            Cell(acols[2], t.description),
+            Cell(acols[3], f"{abs(t.quantity)}" if t.quantity is not None else "", "r"),
+            Cell(acols[4], f"{t.price}" if t.price is not None else "", "r"),
+            Cell(acols[5], f"{t.fee}" if t.fee is not None else "", "r"),
+            Cell(acols[6], fmt_money(t.amount, "trailing") + t.mark, "r"),
+        ]
+
+    def sub_cells(lbl: str, total: Decimal) -> list[Cell]:
+        return [Cell(acols[2], lbl), Cell(acols[6], fmt_money(total, "trailing"), "r")]
+
+    def on_break() -> None:
+        w.end_page(footer)
+        w.text(page_head, size=8)
+        w.space(6)
+
+    w.text(page_head, size=8)
+    w.space(6)
+    w.text("Transaction Detail", font="Helvetica-Bold", size=11, lead=16)
+    w.row(
+        [
+            Cell(acols[0], "Date"),
+            Cell(acols[1], "Code"),
+            Cell(acols[2], "Security / Memo"),
+            Cell(acols[3], "Units", "r"),
+            Cell(acols[4], "Price", "r"),
+            Cell(acols[5], "Comm.", "r"),
+            Cell(acols[6], "Amount", "r"),
+        ],
+        font="Helvetica-Bold",
+    )
+    render_activity(w, st, items, row_cells, acols[2], sub_cells, on_break)
+    w.space(14)
+    w.text("Corporate Actions", font="Helvetica-Bold", size=11, lead=16)
+    render_prose(w, st, tender, tender_lines)
+    w.space(12)
+    holdings_table("Holdings as of 30-Sep-2026", closing_holdings, date(2026, 9, 30), mv_close)
+    w.space(12)
+    w.text("[a] Advisory fee is 0.25% per quarter on average household assets.", size=8)
+    w.text("[c] Money market yield for August was 3.9% annualised.", size=8)
+    w.end_page(footer)
+    w.save()
+
+    st.account = {
+        "account_id": HPH_ACCT,
+        "name": "Individual Investment Account",
+        "base_currency": "USD",
+        "account_type": "brokerage",
+        "location": acct_loc,
+        "raw_text": acct_raw,
+    }
+    st.opening_balance = balance_record(opening, date(2026, 7, 1), ob_loc, ob_raw)
+    st.closing_balance = balance_record(closing, date(2026, 9, 30), cb_loc, cb_raw)
+    st.notes = [
+        "Held-out. Transaction table breaks to page 3 inside August, right after a wrapped row.",
+        "Monthly 'Subtotal Mon-2026' rows inside the transaction table are not transactions.",
+        "hph-t004 description wraps onto a second line (raw_text has 2 lines).",
+        "hph-t006 prints its amount as '1.07[c]' (footnote marker glued to the number).",
+        "The ORNX tender offer (hph-t012) exists only in the 'Corporate Actions' prose (llm).",
+        "Cash reconciles in this file (no deliberate reconciliation failure).",
+    ]
+    return st
+
+
+BLUEFIN_HOLDOUT_ROWS = [
+    (
+        "2026-09-02T09:00:00-04:00",
+        "DEPOSIT",
+        "USD",
+        None,
+        None,
+        D("7500.00"),
+        "ACH funding",
+        "deposit",
+    ),
+    (
+        "2026-09-03T11:22:33-04:00",
+        "BUY",
+        "ETH",
+        D("1.5"),
+        D("3480.00"),
+        D("-5298.30"),
+        "Market order",
+        "buy",
+    ),
+    (
+        "2026-09-17T20:45:00-04:00",
+        "BUY",
+        "SOL",
+        D("6"),
+        D("168.50"),
+        D("-1026.17"),
+        "Limit order, filled after hours",
+        "buy",
+    ),
+    (
+        "2026-10-09T15:10:00-04:00",
+        "SELL",
+        "ETH",
+        D("0.4"),
+        D("3655.00"),
+        D("1440.07"),
+        "Market order",
+        "sell",
+    ),
+    (
+        "2026-10-30T23:30:00-04:00",
+        "STAKING REWARD",
+        "SOL",
+        D("0.0388"),
+        None,
+        D("0.00"),
+        "Staking reward, epoch 441",
+        "reward",
+    ),
+    (
+        "2026-11-04T10:00:00-05:00",
+        "BUY",
+        "BTC",
+        D("0.01"),
+        D("101200.00"),
+        D("-1027.18"),
+        "Market order",
+        "buy",
+    ),
+    (
+        "2026-11-20T08:15:00-05:00",
+        "WITHDRAW",
+        "ETH",
+        D("0.6"),
+        None,
+        D("0.00"),
+        "To external wallet 0x51be...0d7e",
+        "withdrawal",
+    ),
+    (
+        "2026-12-11T19:30:00-05:00",
+        "SELL",
+        "SOL",
+        D("3"),
+        D("192.00"),
+        D("567.36"),
+        "Limit order",
+        "sell",
+    ),
+    (
+        "2026-12-28T12:00:00-05:00",
+        "WITHDRAW",
+        "USD",
+        None,
+        None,
+        D("-500.00"),
+        "ACH to bank",
+        "withdrawal",
+    ),
+]
+
+TIDEWATER_HOLDOUT_ROWS = [
+    (
+        "T-200114",
+        "2026-08-04 10:00:00",
+        "Deposit",
+        "USD",
+        D("5000.00"),
+        None,
+        D("5000.00"),
+        None,
+        "deposit",
+    ),
+    (
+        "T-200120",
+        "2026-08-04 10:05:30",
+        "Buy",
+        "TDC",
+        D("300"),
+        D("0.9100"),
+        D("273.00"),
+        None,
+        "buy",
+    ),
+    (
+        "T-200167",
+        "2026-08-19 07:45:12",
+        "Buy",
+        "SOL",
+        D("8"),
+        D("175.40"),
+        D("1403.20"),
+        D("0.95"),
+        "buy",
+    ),
+    (
+        "T-200201",
+        "2026-09-09 14:30:00",
+        "Buy",
+        "BTC",
+        D("0.02"),
+        D("108600.00"),
+        D("2172.00"),
+        D("1.40"),
+        "buy",
+    ),
+    (
+        "T-200244",
+        "2026-10-02 21:05:44",
+        "Sell",
+        "SOL",
+        D("3"),
+        D("182.10"),
+        D("546.30"),
+        D("0.36"),
+        "sell",
+    ),
+    (
+        "T-200290",
+        "2026-10-27 06:59:59",
+        "Buy",
+        "ETH",
+        D("0.3"),
+        D("3590.00"),
+        D("1077.00"),
+        D("0.70"),
+        "buy",
+    ),
+    (
+        "T-200318",
+        "2026-11-16 16:20:00",
+        "Withdrawal",
+        "USD",
+        D("800.00"),
+        None,
+        D("800.00"),
+        None,
+        "withdrawal",
+    ),
+]
+
+KESTREL_HOLDOUT_ROWS = [
+    (
+        "KX-9301",
+        "2026-09-01T08:00:00Z",
+        "deposit",
+        "USD",
+        D("6000.00"),
+        None,
+        "USD",
+        D("0.00"),
+        "Wire in",
+    ),
+    ("KX-9302", "2026-09-01T08:20:41Z", "buy", "SOL", D("10"), D("166.80"), "USD", D("6.67"), ""),
+    (
+        "KX-9303",
+        "2026-09-22T16:05:00Z",
+        "buy",
+        "BTC",
+        D("0.025"),
+        D("109200.00"),
+        "USD",
+        D("10.92"),
+        "",
+    ),
+    ("KX-9304", "2026-10-13T00:00:01Z", "sell", "SOL", D("4"), D("178.25"), "USD", D("2.85"), ""),
+    ("KX-9305", "2026-10-30T19:45:00Z", "buy", "ETH", D("0.5"), D("3620.00"), "USD", D("7.24"), ""),
+    (
+        "KX-9306",
+        "2026-11-12T11:11:11Z",
+        "withdrawal",
+        "BTC",
+        D("0.01"),
+        None,
+        "USD",
+        D("0.00"),
+        "To self-custody",
+    ),
+    (
+        "KX-9307",
+        "2026-11-27T21:00:00Z",
+        "sell",
+        "ETH",
+        D("0.2"),
+        D("3755.00"),
+        "USD",
+        D("3.00"),
+        "",
+    ),
+]
+
+
+def build_holdout(out: Path) -> list[Statement]:
+    return [
+        build_northbridge_holdout(out),
+        build_cascade_holdout(out),
+        build_harborpoint_holdout(out),
+        build_bluefin(out, "BFN-80456", BLUEFIN_HOLDOUT_ROWS),
+        build_tidewater(out, "TDW-7781", TIDEWATER_HOLDOUT_ROWS),
+        build_kestrel(out, "KES-41207", KESTREL_HOLDOUT_ROWS),
+    ]
+
+
+# --------------------------------------------------------------------------------------------
 # README with the deliberate-problem table (generated so locations never drift)
 # --------------------------------------------------------------------------------------------
 README_HEAD = """# Fixtures
@@ -1687,6 +2652,7 @@ Synthetic, deliberately messy statements for testing Ledger, plus hand-checkable
 
 - `statements/`: 3 brokerage PDFs and 3 crypto-exchange CSVs (Jan-Aug 2026).
 - `truth/`: one ground-truth JSON per statement; format in `truth/SCHEMA.md` / `truth/schema.json`.
+- `holdout/statements/`, `holdout/truth/`: held-out set (F-07, D-24), described at the end.
 - `reference/securities.json`: securities master (every symbol except the deliberately unknown one).
 - `generate.py`: rebuilds everything deterministically: `uv run python fixtures/generate.py`.
   This README is generated too; edit `README_HEAD` in `generate.py`, not this file.
@@ -1700,7 +2666,30 @@ Locations follow DECISIONS.md D-07: PDF `page` + 1-based line of pdfplumber
 """
 
 
-def write_readme(out: Path, sts: list[Statement]) -> None:
+HOLDOUT_README = """## Held-out set (F-07, DECISIONS.md D-24)
+
+One new statement per dev layout: same institutions and formats, but new accounts, new periods
+(Jul-Dec 2026) and new data. The truth format is the same (`truth/schema.json`), and the same
+independent checks run on it (`uv run pytest tests/fixtures -q -k holdout`). **Do not develop
+parsers against these files and do not load them into the dev database.** The accuracy report
+keeps its first-run held-out numbers permanently. The held-out files contain no deliberate
+validation issues (`expected_issues` is empty). Variations the dev set does not have:
+
+- **Wrapped descriptions:** an activity row whose description continues on the next line
+  (truth `raw_text` has both lines joined by `\\n`; `description` joins them with a space).
+- **Subtotal rows:** monthly subtotal lines inside each PDF activity table. They are not
+  transactions, and each equals the sum of that month's table rows.
+- **Footnote marker on a number:** `4.27[1]`, `20.00*`, `1.07[c]`.
+- **Different page breaks:** Northbridge's holdings table spans pages 1-2; every activity table
+  breaks at a different row than in the dev file.
+- **Prose sections (`extraction_hint: llm`):** a cash merger (Northbridge), a 2:1 split
+  (Cascade), a tender offer with a fee (Harbor Point).
+- **CSVs:** same layouts, later date ranges (Bluefin crosses the November DST change).
+
+"""
+
+
+def write_readme(out: Path, sts: list[Statement], hsts: list[Statement]) -> None:
     lines = [README_HEAD]
     lines.append("| File | Institution / account | Period | Format quirks |")
     lines.append("|---|---|---|---|")
@@ -1768,6 +2757,16 @@ def write_readme(out: Path, sts: list[Statement]) -> None:
     ]
     lines += feats
     lines.append("")
+    lines.append(HOLDOUT_README)
+    lines.append("| File | Institution / account | Period | Deliberate variations |")
+    lines.append("|---|---|---|---|")
+    for st in hsts:
+        lines.append(
+            f"| `holdout/statements/{st.stem}.{st.file_type}` | {st.institution} / "
+            f"{st.account['account_id']} | {st.period['start']} to {st.period['end']} | "
+            f"{' '.join(st.notes)} |"
+        )
+    lines.append("")
     (out / "README.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -1798,7 +2797,13 @@ def main(argv: list[str] | None = None) -> None:
         out / "reference" / "securities.json",
         [{"symbol": a, "name": b, "asset_class": c, "currency": d} for a, b, c, d in SECURITIES],
     )
-    write_readme(out, sts)
+    hold = out / "holdout"
+    for sub in ("statements", "truth"):
+        (hold / sub).mkdir(parents=True, exist_ok=True)
+    hsts = build_holdout(hold / "statements")
+    for st in hsts:
+        dump_json(hold / "truth" / f"{st.stem}.json", st.to_json())
+    write_readme(out, sts, hsts)
 
 
 if __name__ == "__main__":

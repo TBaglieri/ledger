@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/holdout/statements/kestrel_KES-41207.csv",
+  "file_type": "csv",
+  "institution": "Kestrel Exchange",
+  "account": {
+    "account_id": "KES-41207",
+    "name": "Kestrel Exchange account",
+    "base_currency": "USD",
+    "account_type": "crypto",
+    "location": {
+      "page": null,
+      "line_or_row": 2
+    },
+    "raw_text": "KX-9301,KES-41207,2026-09-01T08:00:00Z,deposit,USD,6000.00,,USD,6000.00,0.00,6000.00,Wire in"
+  },
+  "period": {
+    "start": "2026-09-01",
+    "end": "2026-11-27"
+  },
+  "opening_balance": null,
+  "closing_balance": null,
+  "timezone": "UTC",
+  "timezone_convention": "utc_z",
+  "fee_format": "separate_column",
+  "date_formats": [
+    "%Y-%m-%dT%H:%M:%SZ"
+  ],
+  "transactions": [
+    {
+      "id": "ksh-t001",
+      "date": "2026-09-01",
+      "date_raw": "2026-09-01T08:00:00Z",
+      "timestamp_utc": "2026-09-01T08:00:00Z",
+      "timestamp_raw": "2026-09-01T08:00:00Z",
+      "type": "deposit",
+      "symbol": null,
+      "description": "Wire in",
+      "quantity": null,
+      "price": null,
+      "amount": "6000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 2
+      },
+      "raw_text": "KX-9301,KES-41207,2026-09-01T08:00:00Z,deposit,USD,6000.00,,USD,6000.00,0.00,6000.00,Wire in",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t002",
+      "date": "2026-09-01",
+      "date_raw": "2026-09-01T08:20:41Z",
+      "timestamp_utc": "2026-09-01T08:20:41Z",
+      "timestamp_raw": "2026-09-01T08:20:41Z",
+      "type": "buy",
+      "symbol": "SOL",
+      "description": "buy SOL (KX-9302)",
+      "quantity": "10",
+      "price": "166.80",
+      "amount": "-1674.67",
+      "currency": "USD",
+      "fee": "6.67",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 3
+      },
+      "raw_text": "KX-9302,KES-41207,2026-09-01T08:20:41Z,buy,SOL,10,166.80,USD,1668.00,6.67,-1674.67,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t003",
+      "date": "2026-09-22",
+      "date_raw": "2026-09-22T16:05:00Z",
+      "timestamp_utc": "2026-09-22T16:05:00Z",
+      "timestamp_raw": "2026-09-22T16:05:00Z",
+      "type": "buy",
+      "symbol": "BTC",
+      "description": "buy BTC (KX-9303)",
+      "quantity": "0.025",
+      "price": "109200.00",
+      "amount": "-2740.92",
+      "currency": "USD",
+      "fee": "10.92",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 4
+      },
+      "raw_text": "KX-9303,KES-41207,2026-09-22T16:05:00Z,buy,BTC,0.025,109200.00,USD,2730.00,10.92,-2740.92,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t004",
+      "date": "2026-10-13",
+      "date_raw": "2026-10-13T00:00:01Z",
+      "timestamp_utc": "2026-10-13T00:00:01Z",
+      "timestamp_raw": "2026-10-13T00:00:01Z",
+      "type": "sell",
+      "symbol": "SOL",
+      "description": "sell SOL (KX-9304)",
+      "quantity": "-4",
+      "price": "178.25",
+      "amount": "710.15",
+      "currency": "USD",
+      "fee": "2.85",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "raw_text": "KX-9304,KES-41207,2026-10-13T00:00:01Z,sell,SOL,4,178.25,USD,713.00,2.85,710.15,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t005",
+      "date": "2026-10-30",
+      "date_raw": "2026-10-30T19:45:00Z",
+      "timestamp_utc": "2026-10-30T19:45:00Z",
+      "timestamp_raw": "2026-10-30T19:45:00Z",
+      "type": "buy",
+      "symbol": "ETH",
+      "description": "buy ETH (KX-9305)",
+      "quantity": "0.5",
+      "price": "3620.00",
+      "amount": "-1817.24",
+      "currency": "USD",
+      "fee": "7.24",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 6
+      },
+      "raw_text": "KX-9305,KES-41207,2026-10-30T19:45:00Z,buy,ETH,0.5,3620.00,USD,1810.00,7.24,-1817.24,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t006",
+      "date": "2026-11-12",
+      "date_raw": "2026-11-12T11:11:11Z",
+      "timestamp_utc": "2026-11-12T11:11:11Z",
+      "timestamp_raw": "2026-11-12T11:11:11Z",
+      "type": "withdrawal",
+      "symbol": "BTC",
+      "description": "To self-custody",
+      "quantity": "-0.01",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 7
+      },
+      "raw_text": "KX-9306,KES-41207,2026-11-12T11:11:11Z,withdrawal,BTC,0.01,,USD,0.00,0.00,0.00,To self-custody",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "ksh-t007",
+      "date": "2026-11-27",
+      "date_raw": "2026-11-27T21:00:00Z",
+      "timestamp_utc": "2026-11-27T21:00:00Z",
+      "timestamp_raw": "2026-11-27T21:00:00Z",
+      "type": "sell",
+      "symbol": "ETH",
+      "description": "sell ETH (KX-9307)",
+      "quantity": "-0.2",
+      "price": "3755.00",
+      "amount": "748.00",
+      "currency": "USD",
+      "fee": "3.00",
+      "fee_currency": "USD",
+      "location": {
+        "page": null,
+        "line_or_row": 8
+      },
+      "raw_text": "KX-9307,KES-41207,2026-11-27T21:00:00Z,sell,ETH,0.2,3755.00,USD,751.00,3.00,748.00,",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [],
+  "expected_issues": [],
+  "notes": [
+    "Held-out Kestrel export (same layout as the dev file), Sep-Nov 2026.",
+    "Includes a coin withdrawal of BTC and a trade one second after midnight UTC."
+  ]
+}
