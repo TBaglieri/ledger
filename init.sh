@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 
 PGPORT="${PGPORT:-54329}"
 PGUSER_="ledger"
+export PGPASSWORD="${PGPASSWORD:-ledger}"  # dev-only password (Docker image); local fallback uses trust auth
 export DATABASE_URL="${DATABASE_URL:-postgresql://ledger:ledger@localhost:${PGPORT}/ledger}"
 
 log() { printf '\n==> %s\n' "$*"; }
@@ -23,7 +24,12 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [ -f dock
     pg_ctl -D .pgdata -m fast stop >/dev/null 2>&1 || true
   fi
   log "Starting Postgres with Docker Compose (port ${PGPORT})"
-  docker compose up -d --wait
+  # Several agents may run init.sh at once; a racing "container name in use" error is harmless, so retry.
+  for attempt in 1 2 3 4 5; do
+    docker compose up -d --wait && break
+    [ "$attempt" = 5 ] && { echo "docker compose up failed"; exit 1; }
+    sleep 3
+  done
 else
   log "Docker unavailable: using project-local Postgres cluster in .pgdata/ (port ${PGPORT})"
   PGBIN=""
