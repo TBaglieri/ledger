@@ -122,3 +122,22 @@ def test_validation_issue_severity_checked(conn: psycopg.Connection) -> None:
             "insert into validation_issues (check_name, severity, message)"
             " values ('duplicates', 'catastrophic', 'x')"
         )
+
+
+def test_truth_aligned_columns_exist(conn: psycopg.Connection) -> None:
+    rows = conn.execute(
+        "select table_name || '.' || column_name from information_schema.columns"
+        " where table_schema='public'"
+    ).fetchall()
+    cols = {r[0] for r in rows}
+    expected = {
+        "transactions.timestamp_raw",
+        "transactions.counterparty_account_id",
+        "transactions.split_ratio",
+        "holdings_snapshots.description",
+        "statements.opening_as_of",
+        "statements.closing_as_of",
+        "statements.timezone",
+        "statements.account_provenance_id",
+    }
+    assert expected <= cols, expected - cols
