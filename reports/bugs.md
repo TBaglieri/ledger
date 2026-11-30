@@ -69,6 +69,20 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: `next(b.text ...)` takes the first text block (the declined model's partial output), and provenance always says `self.model` even when another model produced the values. Traceability gap: an LLM-labeled value could name the wrong model.
 - Status: open
 
+### BUG-011 · analyst · medium · expected answers add holdings and cash across currencies (violates D-14)
+- Commit: 92feadd (`evals/build_expected.py`: `gen_aggregation` "total market value ... excluding cash", `gen_multi_step` "securities plus cash" and "change between snapshots")
+- Steps: read the code. `sum(D(h["market_value"]) for h in hs)` ignores `h["currency"]`, `+ D(cb["amount"])` ignores `cb["currency"]`, and the answer is labeled `base_cur(f)`. (The dividend and fee generators do filter by currency.)
+- Expected: per D-14, sum only same-currency values; if a snapshot mixes currencies, either ask per currency or make the question an "unknown (no FX rates)" one.
+- Actual: if any PDF holding or balance isn't in the base currency (fixtures include a currency-mismatch case), the expected answer itself is wrong, and a correct MCP answer would be scored as a failure.
+- Status: open
+
+### BUG-012 · ingest · low · a DB error while storing one file aborts the whole load
+- Commit: d3d23b3 (`ledger/ingest/loader.py`, `load_directory`)
+- Steps: read the code. Only `parse_file` is inside `try/except`; `store_statement` isn't. Any constraint violation (e.g. a parsed `base_currency` of `usd` fails `^[A-Z]{3,5}$`, or a `split_ratio` like `3-for-1`) raises out of `load_directory`.
+- Expected: that file's transaction rolls back, the error goes into `summary.errors`, and the other files still load. The CLI exits 1 with the summary printed.
+- Actual: files before it are committed, files after it aren't loaded, and no summary is printed. `init.sh` hides this behind "WARNING: fixture load failed".
+- Status: open
+
 ## Fixed
 
 ### BUG-004 · lead · low · jsonschema is used but not a declared dependency
@@ -86,6 +100,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | 911ff87..bd3b677 (docker-compose, init retry, I-01, 0002, I-02, F-01 contract, evals scorer/runner) | Committed HEAD: ruff clean, 59 passed / 1 skipped, CI green. I-01 steps re-run (init.sh, downgrade base/upgrade head, tests/db, two concurrent runs, no leftover ledger_t_ DBs) → confirmed. I-02 step re-run → confirmed. BUG-001..005 filed. Note: working tree has uncommitted WIP that fails ruff/collection; not counted against anyone. |
 | 2026-11-30 | bb2f5f4..03ab29b (W-01 API, BUG-004 fix) | ruff clean; W-01 steps re-run: tests/api 34 passed (404 and 422 covered), uvicorn on :8000 /api/health returns status ok (source mock) → W-01 confirmed. BUG-004 fixed. BUG-006..008 filed (contract gaps that bite at W-05). |
 | 2026-11-30 | 7513e34..d71c798 (I-05 LLM fallback) | ruff clean; I-05 steps re-run: `-k llm` 15 passed, and 15 passed with ANTHROPIC_API_KEY unset (llm_unavailable recorded) → I-05 confirmed. BUG-009, BUG-010 filed. Note: qa commit b14894b only moved BUG-004 to Fixed; BUG-006..008 landed in d71c798 under the same message. |
+| 2026-11-30 | d3d23b3, 5a1290e, 92feadd (loader + CLI, D-14..D-17, eval question builder) | Committed HEAD 92feadd: ruff clean, 132 passed / 3 skipped; CI green through d3d23b3. Loader reviewed (I-06 not flipped yet; its truth-count step needs fixtures). BUG-011, BUG-012 filed. |
 
 ## Phase audits
 
