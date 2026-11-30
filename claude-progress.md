@@ -145,3 +145,7 @@ Format:
 - Files: ledger/analytics/*, ledger/mcp/server.py, evals/*, tests/{analytics,mcp,evals}/*, reports/eval_results.md, DECISIONS.md (D-31)
 - Tests: uv run pytest tests/evals -q -k oracle → 71 passed; -k runner → 56 passed; tests/evals+analytics+mcp → all pass; `env -u ANTHROPIC_API_KEY uv run python -m evals.run` → exit 0, report written.
 - Problems / notes: no ANTHROPIC_API_KEY (D-02), so no measured model accuracy yet. Disk was full mid-session (ENOSPC, reported to lead); 2.2 GB free now.
+
+## 2026-11-30 20:22 UTC · lead · coordination · note
+- What: Third team-wide usage-limit stop (~16:15–20:20 UTC). Resumed web (BUG-020 first: frontend work uncommitted in the tree, then BUG-019, BUG-018) and qa (verify W-05/D-33 on HEAD, then re-run W-03, W-04, Q-01 and finish the Phase B audit). analyst on light duty for analytics questions; ingest and fixtures on standby. Passing at resume: 27/35; open: W-03, W-04, W-05, Q-01, Q-02, Q-03, Q-04, L-02.
+- Problems / notes: disk ~1.4 GiB free (13 GB in ~/Library/Caches, outside the project; flagged to the user).

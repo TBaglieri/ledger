@@ -7,3 +7,6 @@ Append-only. Anything blocked for more than ~30 minutes: item id, owner, what wa
 
 ## 2026-11-30 11:05–15:20 UTC · whole team · usage limit (second time)
 - Same as the first stop: all teammates paused at once, then resumed by the lead after the reset. About 4h15m of wall-clock time lost.
+
+## 2026-11-30 ~16:15–20:20 UTC · whole team · usage limit (third time)
+- Same pattern. Lead resumed web and qa (open: W-03, W-04, W-05, Q-01..Q-04) and put analyst on light duty; ingest and fixtures on standby (all their items pass). Disk is at ~1.4 GiB free, which risks another ENOSPC.
