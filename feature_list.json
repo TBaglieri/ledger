@@ -463,7 +463,7 @@
         "Run `cd web && npm test`; component tests cover the chart, holdings and exposure views rendering API data.",
         "Start API and web; open the dashboard and see all three views populated."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "W-04",
