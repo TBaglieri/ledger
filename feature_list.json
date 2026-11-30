@@ -283,7 +283,7 @@
         "Run the two example queries from SCHEMA.md against the dev database with psql; both return rows.",
         "Check claude-progress.md for the announcement entry."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-10",
