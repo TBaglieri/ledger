@@ -181,7 +181,7 @@ export function TransactionsTable({ accounts, issues, filters, setFilters }: Pro
 
       <p className="tx-meta" aria-live="polite">
         <span data-testid="tx-count" data-count={body?.count ?? ''}>
-          {body ? `${body.count} transaction${body.count === 1 ? '' : 's'}` : 'Loading transactions…'}
+          {body ? `${body.count} transaction${body.count === 1 ? '' : 's'}.` : 'Loading transactions…'}
         </span>
         {body && body.returned < body.count && <span className="hint"> Showing the first {body.returned}.</span>}
         {body && body.undated_excluded > 0 && (
