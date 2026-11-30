@@ -38,7 +38,7 @@ def tx(pfx, date, typ, sym, qty, price, amt, cur="USD", fee=None, feecur=None, p
     return t
 
 
-def h(pfx, i, as_of, sym, qty, price, mv, cls, cost=None):
+def h(pfx, i, as_of, sym, qty, price, mv, cls, cost=None, cur="USD"):
     d = {
         "id": f"{pfx}-h{i:03d}",
         "as_of": as_of,
@@ -47,7 +47,7 @@ def h(pfx, i, as_of, sym, qty, price, mv, cls, cost=None):
         "quantity": qty,
         "price": price,
         "market_value": mv,
-        "currency": "USD",
+        "currency": cur,
         "asset_class": cls,
         "location": loc(1, 30 + i),
         "raw_text": f"holding {i}",
@@ -110,8 +110,15 @@ pdf = {
         h("mb", 1, "2026-01-31", "ACME", "10", "105.00", "1050.00", "equity", "1001.00"),
         h("mb", 2, "2026-03-31", "ACME", "30", "40.00", "1200.00", "equity", "1001.00"),
         h("mb", 3, "2026-03-31", "QQQZ", "2", "55.00", "110.00", None),
+        h("mb", 4, "2026-03-31", "XCAN", "4", "25.00", "100.00", "equity", cur="CAD"),
     ],
     "expected_issues": [
+        {
+            "check": "currency_mismatch",
+            "record_id": "mb-h004",
+            "location": loc(1, 34),
+            "detail": "CAD holding in a USD account",
+        },
         {
             "check": "reconciliation",
             "record_id": "closing_balance",
@@ -203,6 +210,7 @@ master = [
         ("ETH", "Ether", "crypto"),
         ("VTI", "Vanguard Total", "etf"),
         ("ADA", "Cardano", "crypto"),
+        ("XCAN", "Canadian Co", "equity"),
     ]
 ]
 json.dump(pdf, open(f"{out}/truth/minibank_2026Q1.json", "w"), indent=2)

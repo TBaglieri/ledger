@@ -269,9 +269,35 @@
       },
       "raw_text": "holding 3",
       "extraction_hint": "rule"
+    },
+    {
+      "id": "mb-h004",
+      "as_of": "2026-03-31",
+      "symbol": "XCAN",
+      "description": "XCAN",
+      "quantity": "4",
+      "price": "25.00",
+      "market_value": "100.00",
+      "currency": "CAD",
+      "asset_class": "equity",
+      "location": {
+        "page": 1,
+        "line_or_row": 34
+      },
+      "raw_text": "holding 4",
+      "extraction_hint": "rule"
     }
   ],
   "expected_issues": [
+    {
+      "check": "currency_mismatch",
+      "record_id": "mb-h004",
+      "location": {
+        "page": 1,
+        "line_or_row": 34
+      },
+      "detail": "CAD holding in a USD account"
+    },
     {
       "check": "reconciliation",
       "record_id": "closing_balance",

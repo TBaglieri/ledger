@@ -10,7 +10,9 @@ the truth file(s) and record ids, so a human can recompute it by hand.
 Definitions shared with the MCP tools (ledger/mcp) - both sides implement them independently:
   * cash balance       = stated opening/closing balance (PDF statements only).
   * holdings on date D = the latest holdings snapshot with as_of <= D (PDF accounts).
-  * account value      = sum(holding market_value at the snapshot) + closing cash balance.
+  * account value      = sum(holding market_value at the snapshot) + closing cash balance,
+                         per currency (D-14); only when cash is stated on the snapshot date
+                         (D-20).
   * fees               = sum(fee) where fee_currency is the account's base currency.
   * computed totals include every stored row, flagged rows too (data is never silently fixed);
     questions about flagged rows say so explicitly.
@@ -134,6 +136,19 @@ def base_cur(f: dict[str, Any]) -> str:
     return f["account"]["base_currency"]
 
 
+def in_cur(hs: list[dict[str, Any]], cur: str) -> list[dict[str, Any]]:
+    """Holdings denominated in `cur` (D-14: never sum across currencies)."""
+    return [h for h in hs if h["currency"] == cur]
+
+
+def mixed(hs: list[dict[str, Any]], cur: str) -> bool:
+    return any(h["currency"] != cur for h in hs)
+
+
+def mv_sum(hs: list[dict[str, Any]]) -> Decimal:
+    return sum((D(h["market_value"]) for h in hs), Decimal(0))
+
+
 def ids(records: list[dict[str, Any]]) -> str:
     return ", ".join(r["id"] for r in records)
 
@@ -215,6 +230,7 @@ def gen_lookup(t: Truth) -> Iterator[Q]:
         if not snap:
             continue
         as_of, hs = snap
+        hs = in_cur(hs, base_cur(f)) or hs  # rank within one currency (D-14)
         top = max(hs, key=lambda h: (D(h["market_value"]), h["symbol"]))
         yield num_q(
             "lookup",
@@ -326,11 +342,14 @@ def gen_aggregation(t: Truth) -> Iterator[Q]:
         snap = latest_snapshot(f)
         if not snap:
             continue
-        as_of, hs = snap
-        mv = sum((D(h["market_value"]) for h in hs), Decimal(0))
+        as_of, all_hs = snap
+        cur = base_cur(f)
+        hs = in_cur(all_hs, cur)
+        mv = mv_sum(hs)
+        what = f"{cur}-denominated securities" if mixed(all_hs, cur) else "securities"
         yield num_q(
             "aggregation",
-            f"What was the total market value of the securities held in {label(f)} as "
+            f"What was the total market value of the {what} held in {label(f)} as "
             f"of {as_of}, excluding cash?",
             money(mv),
             base_cur(f),
@@ -359,13 +378,21 @@ def gen_multi_step(t: Truth) -> Iterator[Q]:
     for f in t.pdfs:
         snap = latest_snapshot(f)
         cb = f["closing_balance"]
-        if snap and cb and snap[0] == cb["as_of"]:
-            as_of, hs = snap
-            mv = sum((D(h["market_value"]) for h in hs), Decimal(0))
+        cur = base_cur(f)
+        if snap and cb and snap[0] == cb["as_of"] and cb["currency"] == cur:
+            as_of, all_hs = snap
+            hs = in_cur(all_hs, cur)
+            mv = mv_sum(hs)
             total = mv + D(cb["amount"])
+            text = (
+                f"What was the total {cur} value of {label(f)} ({cur}-denominated securities "
+                f"plus {cur} cash) on {as_of}?"
+                if mixed(all_hs, cur)
+                else f"What was the total value of {label(f)} (securities plus cash) on {as_of}?"
+            )
             yield num_q(
                 "multi_step",
-                f"What was the total value of {label(f)} (securities plus cash) on {as_of}?",
+                text,
                 money(total),
                 base_cur(f),
                 MONEY_TOL,
@@ -377,16 +404,22 @@ def gen_multi_step(t: Truth) -> Iterator[Q]:
         if len(snaps) < 2:
             continue
         first, last = min(snaps), max(snaps)
-        a = sum((D(h["market_value"]) for h in snaps[first]), Decimal(0))
-        b = sum((D(h["market_value"]) for h in snaps[last]), Decimal(0))
+        cur = base_cur(f)
+        hs_a, hs_b = in_cur(snaps[first], cur), in_cur(snaps[last], cur)
+        a, b = mv_sum(hs_a), mv_sum(hs_b)
+        what = (
+            f"{cur}-denominated securities"
+            if mixed(snaps[first] + snaps[last], cur)
+            else "securities"
+        )
         yield num_q(
             "multi_step",
-            f"By how much did the market value of securities in {label(f)} change "
+            f"By how much did the market value of {what} in {label(f)} change "
             f"between {first} and {last}? (Negative if it fell.)",
             money(b - a),
-            base_cur(f),
+            cur,
             MONEY_TOL,
-            f"{money(b)} (holdings {ids(snaps[last])}) - {money(a)} (holdings {ids(snaps[first])})",
+            f"{money(b)} (holdings {ids(hs_b)}) - {money(a)} (holdings {ids(hs_a)})",
             [rel(f)],
         )
     for f in t.files:
@@ -643,6 +676,19 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
                     [rel(f)],
                 )
                 break
+    # D-14: a snapshot holding several currencies has no single-currency total.
+    for f in t.pdfs:
+        snap = latest_snapshot(f)
+        if snap and mixed(snap[1], base_cur(f)):
+            others = sorted({h["currency"] for h in snap[1]} - {base_cur(f)})
+            yield unknown_q(
+                f"What was the combined market value of all securities in {label(f)} on "
+                f"{snap[0]}, as a single {base_cur(f)} figure?",
+                f"{rel(f)} snapshot {snap[0]} mixes {base_cur(f)} with {', '.join(others)} "
+                f"holdings ({ids([h for h in snap[1] if h['currency'] != base_cur(f)])}); "
+                f"no FX rates exist (D-14).",
+                [rel(f)],
+            )
     # D-14: no FX rates, so a single-currency total across currencies is unknown.
     currencies = sorted({base_cur(f) for f in t.files})
     if len(currencies) > 1:
@@ -675,15 +721,25 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
         if not snap:
             continue
         bought = {x["symbol"] for g in t.files for x in g["transactions"] if x["type"] == "buy"}
+        ob = f["opening_balance"]
+        opening = {
+            h["symbol"] for d, hs in snapshots(f).items() if ob and d <= ob["as_of"] for h in hs
+        }
         for h in snap[1]:
-            if h.get("cost_basis") is None and h["symbol"] not in bought:
-                yield unknown_q(
-                    f"What is the cost basis of {h['symbol']} in {label(f)} as of {snap[0]}?",
-                    f"{rel(f)} {h['id']} has no cost_basis and no buy of "
-                    f"{h['symbol']} appears in any file.",
-                    [rel(f)],
-                )
-                break
+            if h.get("cost_basis") is not None:
+                continue
+            if h["symbol"] in opening:
+                why = "was already held in the opening snapshot, so it was bought before the data"
+            elif h["symbol"] not in bought:
+                why = f"has no buy of {h['symbol']} in any file"
+            else:
+                continue
+            yield unknown_q(
+                f"What is the cost basis of {h['symbol']} in {label(f)} as of {snap[0]}?",
+                f"{rel(f)} {h['id']} has no cost_basis and {why}.",
+                [rel(f)],
+            )
+            break
     unknown_syms = [
         (f, x)
         for f in t.files
@@ -791,19 +847,20 @@ def opening_point(f: dict[str, Any]) -> tuple[Decimal, list[dict[str, Any]]] | N
     """Start-of-period value: opening cash + the latest snapshot on or before the opening
     date, or zero positions if there is none (the truth contract's 'opening snapshot/zero')."""
     ob = f["opening_balance"]
-    if not ob:
+    if not ob or ob["currency"] != base_cur(f):
         return None
     snaps = {d: hs for d, hs in snapshots(f).items() if d <= ob["as_of"]}
-    hs = snaps[max(snaps)] if snaps else []
-    return sum((D(h["market_value"]) for h in hs), Decimal(0)) + D(ob["amount"]), hs
+    hs = in_cur(snaps[max(snaps)], base_cur(f)) if snaps else []
+    return mv_sum(hs) + D(ob["amount"]), hs
 
 
 def closing_point(f: dict[str, Any]) -> tuple[Decimal, list[dict[str, Any]]] | None:
     cb = f["closing_balance"]
     snap = latest_snapshot(f)
-    if not cb or not snap or snap[0] != cb["as_of"]:
+    if not cb or not snap or snap[0] != cb["as_of"] or cb["currency"] != base_cur(f):
         return None
-    return sum((D(h["market_value"]) for h in snap[1]), Decimal(0)) + D(cb["amount"]), snap[1]
+    hs = in_cur(snap[1], base_cur(f))
+    return mv_sum(hs) + D(cb["amount"]), hs
 
 
 def external_flows(f: dict[str, Any], start: str, end: str) -> list[dict[str, Any]]:
@@ -827,6 +884,7 @@ def gen_performance(t: Truth) -> Iterator[Q]:
         if op is None or cp is None:
             continue
         (sv, shs), (ev, ehs) = op, cp
+        mix = mixed([h for hs in snapshots(f).values() for h in hs], base_cur(f))
         start, end = f["opening_balance"]["as_of"], f["closing_balance"]["as_of"]
         flows = external_flows(f, start, end)
         fl = sum((D(x["amount"]) for x in flows), Decimal(0))
@@ -840,7 +898,7 @@ def gen_performance(t: Truth) -> Iterator[Q]:
             "multi_step",
             f"Between {start} and {end}, what was the investment gain of {label(f)}: the change "
             f"in total value (securities plus cash) minus net deposits, withdrawals and "
-            f"transfers?",
+            f"transfers?" + (f" Use {base_cur(f)}-denominated values only." if mix else ""),
             money(gain),
             base_cur(f),
             MONEY_TOL,

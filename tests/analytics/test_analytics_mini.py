@@ -112,6 +112,9 @@ def test_exposure_by_asset_class(mini_conn: psycopg.Connection) -> None:
     assert usd["total"] == D("6226.00")
     assert next(g for g in usd["groups"] if g["key"] == "equity")["percent"] == D("19.27")
     assert by_cur(e["by_currency"])["EUR"]["total"] == D("50.00")
+    cad = by_cur(e["by_currency"])["CAD"]
+    assert [(g["key"], g["value"]) for g in cad["groups"]] == [("equity", D("100.00"))]
+    assert cad["total"] == D("100.00")
 
 
 def test_exposure_rejects_unknown_dimension(mini_conn: psycopg.Connection) -> None:
@@ -192,12 +195,14 @@ def test_no_total_mixes_currencies(mini_conn: psycopg.Connection) -> None:
             if any(k in d for k in ("total", "securities_value", "gain", "amount_sum")):
                 assert isinstance(d.get("currency"), str), d
     cur = by_cur(an.exposure(mini_conn, "currency", on)["by_currency"])
-    assert set(cur) == {"USD", "EUR"}
+    assert set(cur) == {"USD", "EUR", "CAD"}
+    assert cur["CAD"]["total"] == D("100.00")  # XCAN, never folded into USD
     assert cur["EUR"]["total"] == D("50.00")
 
 
 def test_jsonable_uses_decimal_strings(mini_conn: psycopg.Connection) -> None:
     j = an.to_jsonable(an.account_values(mini_conn, date(2026, 3, 31)))
     mb = next(v for v in j if v["account_number"] == "MB-1")
-    assert mb["by_currency"][0]["total"] == "6026.50"
+    usd = next(c for c in mb["by_currency"] if c["currency"] == "USD")
+    assert usd["total"] == "6026.50"
     assert mb["date"] == "2026-03-31"

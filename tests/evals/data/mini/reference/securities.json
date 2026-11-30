@@ -28,5 +28,11 @@
     "name": "Cardano",
     "asset_class": "crypto",
     "currency": "USD"
+  },
+  {
+    "symbol": "XCAN",
+    "name": "Canadian Co",
+    "asset_class": "equity",
+    "currency": "USD"
   }
 ]

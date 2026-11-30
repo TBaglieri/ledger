@@ -53,7 +53,9 @@ def test_questions_mini_aggregation(mini: list[dict]) -> None:
     assert val(find(mini, "total USD dividends")) == Decimal("12.50")
     assert val(find(mini, "per-trade fees", "MB-1")) == Decimal("1.00")
     assert val(find(mini, "How many transaction rows", "CR-1")) == 8
-    assert val(find(mini, "total market value of the securities", "MB-1")) == Decimal("1310.00")
+    assert val(
+        find(mini, "total market value of the USD-denominated securities", "MB-1")
+    ) == Decimal("1310.00")
     assert val(find(mini, "how many buy transactions")) == 5
 
 
@@ -66,8 +68,8 @@ def test_questions_mini_derived_positions(mini: list[dict]) -> None:
 
 
 def test_questions_mini_multi_step(mini: list[dict]) -> None:
-    assert val(find(mini, "What was the total value", "securities plus cash")) == Decimal("6026.50")
-    assert val(find(mini, "market value of securities", "change")) == Decimal("260.00")
+    assert val(find(mini, "What was the total USD value", "MB-1")) == Decimal("6026.50")
+    assert val(find(mini, "By how much did", "MB-1")) == Decimal("260.00")
     assert find(mini, "split ratio")["expected"]["value"] == "3:1"
     assert val(find(mini, "additional ACME shares")) == 20
     assert find(mini, "arrive in the receiving")["expected"] == {
@@ -100,8 +102,11 @@ def test_questions_mini_unknown(mini: list[dict]) -> None:
     assert "market value of my ADA position" in texts  # D-15: unpriced, never 0
     assert "sell of BTC for 30.00" in texts  # missing date
     assert "asset class is QQQZ" in texts
-    # QQQZ has no cost_basis but was bought in-period, so cost basis is NOT unknown.
-    assert "cost basis" not in texts
+    # BUG-011 / D-14: the 03-31 snapshot mixes USD and CAD -> no single-currency total.
+    assert "single USD figure" in texts
+    # XCAN: no cost_basis and never bought -> unknown. QQQZ has no cost_basis either but
+    # was bought in-period, so its cost basis is NOT generated as unknown.
+    assert "cost basis of XCAN" in texts and "cost basis of QQQZ" not in texts
 
 
 def test_questions_ids_unique_and_parse(mini: list[dict]) -> None:
@@ -146,3 +151,14 @@ def test_questions_mini_performance(mini: list[dict]) -> None:
 
 def test_questions_flag_llm_only_records(mini: list[dict]) -> None:
     assert not any(q.get("needs_llm_extraction") for q in mini)  # mini has no llm records
+
+
+def test_questions_bug011_cad_holding_never_summed_into_usd(mini: list[dict]) -> None:
+    # XCAN (CAD 100.00) sits in the 03-31 snapshot; every USD figure must ignore it.
+    assert val(find(mini, "total market value of the USD-denominated securities")) == D_("1310.00")
+    assert val(find(mini, "What was the total USD value", "MB-1")) == D_("6026.50")
+    assert val(find(mini, "By how much did", "MB-1")) == D_("260.00")
+    assert val(find(mini, "How many units of ACME")) == 30  # ranked within USD holdings
+
+
+D_ = Decimal

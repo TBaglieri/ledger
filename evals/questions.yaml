@@ -804,6 +804,15 @@ questions:
   - fixtures/truth/cascade_2026_mar_may.json
 - id: Q069
   category: unknown
+  question: What is the cost basis of BWTM in Harbor Point Investments account HP-88-310572 as of 2026-06-30?
+  expected:
+    kind: unknown
+  derivation: fixtures/truth/harborpoint_2026Q2.json hp-h004 has no cost_basis and was already held in
+    the opening snapshot, so it was bought before the data.
+  sources:
+  - fixtures/truth/harborpoint_2026Q2.json
+- id: Q070
+  category: unknown
   question: What asset class is FLRB (equity, ETF, bond, or crypto)?
   expected:
     kind: unknown
