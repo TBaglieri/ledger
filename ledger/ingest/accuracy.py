@@ -276,9 +276,13 @@ def _fmt(v: Any) -> str:
     return "`" + s.replace("\n", "⏎").replace("|", "\\|").replace("`", "'") + "`"
 
 
-def render_report(cells: list[Cell], *, files: Sequence[str], notes: Sequence[str] = ()) -> str:
-    fm = sorted(field_metrics(cells), key=lambda m: (m.kind, m.field))
-    mm = method_metrics(cells)
+def render_report(
+    cells: list[Cell],
+    *,
+    files: Sequence[str],
+    notes: Sequence[str] = (),
+    llm_measured: bool = True,
+) -> str:
     lines = [
         "# Extraction accuracy",
         "",
@@ -303,20 +307,47 @@ def render_report(cells: list[Cell], *, files: Sequence[str], notes: Sequence[st
         lines.append(f"> {n}")
     if notes:
         lines.append("")
-    lines += [
+    return "\n".join(lines) + "\n" + render_body(cells, files, llm_measured=llm_measured)
+
+
+NOT_MEASURED = "not measured (no API key)"
+
+
+def render_body(cells: list[Cell], files: Sequence[str], *, llm_measured: bool = True) -> str:
+    """Per-method, per-field, per-file tables and the mismatch list (## headings)."""
+    fm = sorted(field_metrics(cells), key=lambda m: (m.kind, m.field))
+    mm = method_metrics(cells)
+    lines: list[str] = [
         "## Per method",
         "",
         "| Method | Records parsed | Record precision | Truth records | Record recall "
         "| Field precision | Field recall |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
+    unmeasured: list[str] = []
     for m in mm:
+        if m.method == "llm" and not llm_measured and m.records_parsed == 0:
+            unmeasured = sorted(
+                {f"`{Path(c.source_file).name}` {c.record}" for c in cells if c.truth_hint == "llm"}
+            )
+            lines.append(
+                f"| llm | 0 | {NOT_MEASURED} | {m.records_truth} | {NOT_MEASURED} | "
+                f"{NOT_MEASURED} | {NOT_MEASURED} |"
+            )
+            continue
         lines.append(
             f"| {m.method} | {m.records_parsed} | {_pct(m.record_precision)} "
             f"({m.records_correct}/{m.records_parsed}) | {m.records_truth} | "
             f"{_pct(m.record_recall)} ({m.truth_correct}/{m.records_truth}) | "
             f"{_pct(m.field_precision)} | {_pct(m.field_recall)} |"
         )
+    if unmeasured:
+        lines += [
+            "",
+            "The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so "
+            "llm-method accuracy is not measured. Records needing it, reported as "
+            "`llm_unavailable` instead of being guessed: " + ", ".join(unmeasured) + ".",
+        ]
     lines += [
         "",
         "## Per field",
@@ -405,18 +436,158 @@ def render_report(cells: list[Cell], *, files: Sequence[str], notes: Sequence[st
     return "\n".join(lines) + "\n"
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    from ledger.ingest.llm_fallback import LLMFallback
+FROZEN_START = "<!-- holdout-first-run:start (frozen by I-10/D-24: never edit or regenerate) -->"
+FROZEN_END = "<!-- holdout-first-run:end -->"
+
+
+def _demote(md: str) -> str:
+    """Push every heading one level down (## → ###) to nest a body under a section."""
+    return "\n".join("#" + ln if ln.startswith("##") else ln for ln in md.split("\n"))
+
+
+def _counts(cells: list[Cell], files: Sequence[str]) -> str:
+    t = len({(c.source_file, c.kind, c.record) for c in cells if c.truth_hint})
+    p = len({(c.source_file, c.kind, c.record) for c in cells if c.parsed_method})
+    return f"Files compared: {len(files)}. Truth records: {t}. Parsed records: {p}."
+
+
+def extract_frozen_block(report: str) -> str | None:
+    start, end = report.find(FROZEN_START), report.find(FROZEN_END)
+    if start < 0 or end < 0:
+        return None
+    return report[start : end + len(FROZEN_END)]
+
+
+Evaluation = tuple[list[Cell], list[str], list[str]]  # cells, files, parse errors
+
+
+def render_full(
+    dev_cells: list[Cell],
+    dev_files: Sequence[str],
+    notes: Sequence[str],
+    *,
+    holdout: Evaluation | None,
+    frozen: str | None,
+    commit: str,
+    run_date: str,
+    llm_measured: bool = True,
+) -> str:
+    """Dev report, then the held-out section: the frozen first-run block (created from this
+    run's held-out results only when none exists yet) and the current held-out results."""
+    out = render_report(dev_cells, files=dev_files, notes=notes, llm_measured=llm_measured)
+    if holdout is None and frozen is None:
+        return out
+    parts = [
+        "",
+        "## Held-out set (D-24)",
+        "",
+        "Statements in `fixtures/holdout/` use the same institution layouts as the dev set but "
+        "were never used to develop the parsers. The first-run block below was recorded the "
+        "first time the parsers saw these files and is never overwritten; later results "
+        "appear under *Current*.",
+        "",
+    ]
+    if frozen is None:
+        assert holdout is not None
+        cells, files, errors = holdout
+        err = "".join(f"> Parse error: {e}\n" for e in errors)
+        body = _demote(render_body(cells, files, llm_measured=llm_measured))
+        frozen = (
+            f"{FROZEN_START}\n### First run (frozen): code commit `{commit}`, {run_date}\n\n"
+            f"{_counts(cells, files)}\n\n{err}{body}{FROZEN_END}"
+        )
+    parts.append(frozen)
+    if holdout is not None:
+        cells, files, errors = holdout
+        err = "".join(f"> Parse error: {e}\n" for e in errors)
+        parts += [
+            "",
+            f"### Current (after fixes): code commit `{commit}`, {run_date}",
+            "",
+            _counts(cells, files),
+            "",
+            err + _demote(render_body(cells, files, llm_measured=llm_measured)),
+        ]
+    else:
+        parts += ["", "_Run with `--holdout` for current held-out numbers._", ""]
+    return out + "\n".join(parts)
+
+
+def _empty_statement(src: str) -> ParsedStatement:
+    from ledger.ingest.models import ParsedAccount
+
+    return ParsedStatement(
+        source_file=src,
+        file_type="pdf",
+        institution="",
+        parser="none",
+        account=ParsedAccount("?", "?", "USD", "brokerage"),
+        period_start=None,
+        period_end=None,
+        timezone=None,
+    )
+
+
+def evaluate(truth_dir: Path, llm: Any) -> Evaluation:
+    """Parse every statement that has a truth file in `truth_dir` and compare. A file that
+    fails to parse counts as entirely missed (and is listed), it never aborts the report."""
     from ledger.ingest.loader import parse_file
     from ledger.ingest.registry import default_registry
 
     registry = default_registry()
-    llm = LLMFallback.from_env()
-    truth_files = sorted(
-        p for p in (REPO_ROOT / "fixtures" / "truth").glob("*.json") if p.name != "schema.json"
-    )
     cells: list[Cell] = []
     files: list[str] = []
+    errors: list[str] = []
+    for tf in sorted(p for p in truth_dir.glob("*.json") if p.name != "schema.json"):
+        truth = json.loads(tf.read_text())
+        src = truth["source_file"]
+        files.append(src)
+        path = REPO_ROOT / src
+        if not path.exists():  # truth may name the dev-style path; look next to truth_dir
+            path = truth_dir.parent / "statements" / Path(src).name
+        try:
+            stmt = parse_file(path, registry, llm)
+        except Exception as e:
+            errors.append(f"{path.name}: {type(e).__name__}: {e}")
+            stmt = _empty_statement(src)
+        cells += compare_statement(truth, stmt)
+    return cells, files, errors
+
+
+def _git_commit() -> str:
+    import subprocess
+
+    try:
+        sha = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", "ledger/ingest"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        return sha + ("+uncommitted-ingest-changes" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    from datetime import date as _date
+
+    from ledger.ingest.llm_fallback import LLMFallback
+
+    ap = argparse.ArgumentParser(prog="python -m ledger.ingest.accuracy")
+    ap.add_argument("--holdout", action="store_true", help="also evaluate fixtures/holdout/")
+    args = ap.parse_args(argv)
+
+    llm = LLMFallback.from_env()
     notes: list[str] = []
     if llm.client is None:
         notes.append(
@@ -428,19 +599,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         "human summary, so an LLM description rarely matches it word for word; judge llm "
         "records on the numeric and date fields."
     )
-    for tf in truth_files:
-        truth = json.loads(tf.read_text())
-        src = truth["source_file"]
-        files.append(src)
-        stmt = parse_file(REPO_ROOT / src, registry, llm)
-        cells += compare_statement(truth, stmt)
+    dev_cells, dev_files, dev_errors = evaluate(REPO_ROOT / "fixtures" / "truth", llm)
+    notes += [f"Parse error: {e}" for e in dev_errors]
     out = REPO_ROOT / "reports" / "extraction_accuracy.md"
-    out.write_text(render_report(cells, files=files, notes=notes))
-    for m in method_metrics(cells):
-        print(
-            f"{m.method}: record precision {_pct(m.record_precision)}, "
-            f"record recall {_pct(m.record_recall)}"
+    frozen = extract_frozen_block(out.read_text()) if out.exists() else None
+    holdout = evaluate(REPO_ROOT / "fixtures" / "holdout" / "truth", llm) if args.holdout else None
+    out.write_text(
+        render_full(
+            dev_cells,
+            dev_files,
+            notes,
+            holdout=holdout,
+            frozen=frozen,
+            commit=_git_commit(),
+            run_date=_date.today().isoformat(),
+            llm_measured=llm.client is not None,
         )
+    )
+    for label, cells in (("dev", dev_cells), ("holdout", holdout[0] if holdout else None)):
+        if cells is None:
+            continue
+        for m in method_metrics(cells):
+            print(
+                f"{label} {m.method}: record precision {_pct(m.record_precision)}, "
+                f"record recall {_pct(m.record_recall)}"
+            )
+    if holdout and frozen is None:
+        print("held-out first run recorded (frozen from now on)")
     print(f"wrote {out.relative_to(REPO_ROOT)}")
     return 0
 

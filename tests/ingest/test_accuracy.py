@@ -115,3 +115,84 @@ def test_accuracy_report_lists_each_kind_of_mismatch() -> None:
     assert "| t-t003 | transaction | llm |" in md  # missed llm record
     assert "| t-t002 | amount | rule | rule | `-10.00` | `-11` |" in md
     assert "## Per method" in md and "## Per field" in md
+
+
+def test_accuracy_holdout_first_run_block_is_frozen() -> None:
+    """I-10: the first-run held-out block is written once and carried forward verbatim."""
+    from ledger.ingest.accuracy import extract_frozen_block, render_full
+
+    cells = compare_statement(TRUTH, STMT)
+    first = render_full(
+        cells,
+        [SRC],
+        [],
+        holdout=(cells, [SRC], []),
+        frozen=None,
+        commit="abc1234",
+        run_date="2026-11-30",
+    )
+    block = extract_frozen_block(first)
+    assert block is not None and "abc1234" in block and "2026-11-30" in block
+    assert "First run" in block and "Per method" in block
+
+    # a later run with better numbers keeps the first-run block byte for byte
+    perfect = compare_statement(TRUTH, ParsedStatement(**{**STMT.__dict__, "transactions": []}))
+    later = render_full(
+        cells,
+        [SRC],
+        [],
+        holdout=(perfect, [SRC], []),
+        frozen=block,
+        commit="def5678",
+        run_date="2026-12-01",
+    )
+    assert extract_frozen_block(later) == block
+    assert "def5678" in later.split(block)[1]  # current section names the new commit
+
+
+def test_accuracy_frozen_block_survives_dev_only_run() -> None:
+    from ledger.ingest.accuracy import extract_frozen_block, render_full
+
+    cells = compare_statement(TRUTH, STMT)
+    first = render_full(
+        cells,
+        [SRC],
+        [],
+        holdout=(cells, [SRC], []),
+        frozen=None,
+        commit="abc1234",
+        run_date="2026-11-30",
+    )
+    block = extract_frozen_block(first)
+    dev_only = render_full(cells, [SRC], [], holdout=None, frozen=block, commit="x", run_date="y")
+    assert extract_frozen_block(dev_only) == block
+
+
+def test_accuracy_evaluate_counts_unparseable_file_as_missed(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from ledger.ingest.accuracy import evaluate
+
+    truth_dir = tmp_path / "truth"
+    truth_dir.mkdir()
+    (tmp_path / "statements").mkdir()
+    (tmp_path / "statements" / "t.pdf").write_bytes(b"not a pdf")
+    (truth_dir / "t.json").write_text(json.dumps({**TRUTH, "file_type": "pdf"}))
+    cells, files, errors = evaluate(truth_dir, llm=None)
+    assert files == [SRC]
+    assert len(errors) == 1 and "t.pdf" in errors[0]
+    assert cells and not any(c.correct for c in cells)
+    assert all(c.parsed_method is None for c in cells)
+
+
+def test_accuracy_llm_not_measured_without_key() -> None:
+    """Without an API key the llm row says 'not measured (no API key)', not 0% or n/a,
+    and names the affected truth records."""
+    from ledger.ingest.accuracy import render_report
+
+    md = render_report(compare_statement(TRUTH, STMT), files=[SRC], llm_measured=False)
+    llm_row = next(ln for ln in md.splitlines() if ln.startswith("| llm |"))
+    assert "not measured (no API key)" in llm_row and "0.0%" not in llm_row
+    assert "t-t003" in md.split("## Per field")[0]
+    measured = render_report(compare_statement(TRUTH, STMT), files=[SRC])
+    assert "not measured" not in measured
