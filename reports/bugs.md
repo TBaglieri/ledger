@@ -6,34 +6,6 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
-### BUG-001 · analyst · high · eval scorer drops the sign of "-$500.00"
-- Commit: 195c23b (`evals/scoring.py`, `parse_number`)
-- Steps: `uv run python -c "from evals.scoring import *; print(score(Expected('number','500.00'), Submission('-\$500.00')))"`
-- Expected: wrong_value (answer is -500, expected +500). Also `Expected('number','-500.00')` with `'-$500.00'` should be correct.
-- Actual: `-$500.00` parses as `+500.00`, so a wrong-sign answer scores **correct** and a right answer scores wrong. `_NUMBER_RE` only allows the minus directly before a digit; currency symbols between them break it. Same for `-€`, `- 500`.
-- Status: open
-
-### BUG-002 · analyst · medium · "unknown" detection matches phrases inside concrete answers
-- Commit: 195c23b (`evals/scoring.py`, `_UNKNOWN_RE` / `says_unknown`)
-- Steps: `score(Expected('unknown'), Submission('The balance was 1,250.00 USD; there is no data issue'))` and `score(Expected('number','3'), Submission('3 - no holdings went negative'))`
-- Expected: first is `hallucinated` (it gives a concrete number), second is correct.
-- Actual: first scores **correct** ("correctly answered unknown"), second scores `false_unknown`. Patterns like `\bno (data|holdings?|transactions?)\b` and `does not include` match anywhere in the text, so hallucinations on "I don't know" questions are graded correct, inflating accuracy. Suggest: trust `is_unknown` from the submit tool, and only fall back to the regex when no number/date/value is present.
-- Status: open
-
-### BUG-003 · ingest · medium · ParserRegistry crashes if any parser's can_parse raises
-- Commit: 2df7fa3 (`ledger/ingest/registry.py`, `parser_for`)
-- Steps: register a parser whose `can_parse` does `path.read_text()` and call `parser_for` on a binary PDF (`b'%PDF\xff\xfe'`).
-- Expected: that parser counts as "no match"; the right parser (or `UnknownFormatError`) is returned.
-- Actual: `UnicodeDecodeError` escapes and aborts the whole load. The "must not raise on foreign files" rule is only a docstring; once there are 3 PDF + 3 CSV parsers, one careless sniff breaks every file. Suggest catching exceptions per parser in `parser_for` (and a test with a raising parser).
-- Status: open
-
-### BUG-005 · ingest · low · provenance rows can be shared across tables / disagree with source_files.path
-- Commit: a4af069 (`migrations/versions/0001_initial_schema.py`)
-- Steps: insert one provenance row, then a transaction and a holding both pointing at it; both inserts succeed. Also `provenance.source_file` can differ from `source_files.path` for the same `source_file_id`.
-- Expected: one provenance row per record across transactions/holdings/statement balances; denormalized path consistent.
-- Actual: UNIQUE is per table only; no check on the denormalized column. Low risk while the loader is the only writer; worth a loader test (I-06) asserting every provenance row is referenced exactly once.
-- Status: open
-
 ### BUG-006 · web · medium · API enums are narrower than the truth contract and DB schema
 - Commit: bb2f5f4 (`api/models.py`)
 - Steps: `uv run python -c "from pydantic import TypeAdapter; from api import models as m; TypeAdapter(m.AssetClass).validate_python('etf')"` (likewise `TransactionType` with `'reward'`, `Severity` with `'info'`)
@@ -55,33 +27,26 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
 - Status: open
 
-### BUG-009 · ingest · medium · a corrupt or partial LLM cache file crashes extraction
-- Commit: 7513e34 (`ledger/ingest/llm_fallback.py`, `LLMFallback.extract` cache-hit path; cache written with plain `write_text`)
-- Steps: create `<cache_dir>/<cache_key>.json` containing `{"model":` (what an interrupted write leaves), then call `LLMFallback(client=None, cache_dir=...).extract(section)`. Same with a cached output that has an extra top-level key.
-- Expected: the bad cache entry is treated as a miss (or an `llm_invalid_output` issue), never a crash.
-- Actual: `JSONDecodeError` / `InvalidOutputError` escape from the cache path (only the live-API path catches them). The write isn't atomic, so one interrupted run breaks every later load of that PDF. Suggest temp file + `os.replace`, and the same try/except on the cache path.
+### BUG-015 · lead · low · two decisions numbered D-25
+- Commit: 837c856 (ingest "D-25 · Unmatched PDF lines become unparsed sections") and 57498fb (analyst "D-25 · No values outside an account's coverage")
+- Steps: grep -n "## D-25" DECISIONS.md
+- Expected: unique D-NN ids (references like "D-25" in code and reports must be unambiguous).
+- Actual: two different D-25 entries.
 - Status: open
 
-### BUG-010 · ingest · medium · with server-side fallback, the wrong text block is read and llm_model can be mislabeled
-- Commit: 7513e34 (`AnthropicLLMClient.extract_json`, uses `fallbacks="default"`)
-- Steps: read the code against the SDK types (`anthropic/types/beta/beta_fallback_block.py`). When the requested model declines mid-turn, `content` is `[text (declined model), fallback block, text (fallback model)]`.
-- Expected: parse the text after the last fallback block, and record the model that actually produced the values (fallback block `to.model`, or `usage.iterations`) in `Provenance.llm_model` and the cache entry.
-- Actual: `next(b.text ...)` takes the first text block (the declined model's partial output), and provenance always says `self.model` even when another model produced the values. Traceability gap: an LLM-labeled value could name the wrong model.
-- Status: open
+## Fixed
 
-### BUG-011 · analyst · medium · expected answers add holdings and cash across currencies (violates D-14)
-- Commit: 92feadd (`evals/build_expected.py`: `gen_aggregation` "total market value ... excluding cash", `gen_multi_step` "securities plus cash" and "change between snapshots")
-- Steps: read the code. `sum(D(h["market_value"]) for h in hs)` ignores `h["currency"]`, `+ D(cb["amount"])` ignores `cb["currency"]`, and the answer is labeled `base_cur(f)`. (The dividend and fee generators do filter by currency.)
-- Expected: per D-14, sum only same-currency values; if a snapshot mixes currencies, either ask per currency or make the question an "unknown (no FX rates)" one.
-- Actual: if any PDF holding or balance isn't in the base currency (fixtures include a currency-mismatch case), the expected answer itself is wrong, and a correct MCP answer would be scored as a failure.
-- Status: open
+### BUG-016 · qa · high · CI red: oracle tests depended on analyst's mutable mini truth
+- Commit: 167b04d (tests/e2e/test_truth_oracle.py read tests/evals/data/mini/truth); broke when 5b81365 added a CAD holding there.
+- Steps: uv run pytest tests/e2e -q at 5b81365 -> 2 failed.
+- Status: **fixed in ca04416** (frozen copy in tests/e2e/data/oracle_truth/)
 
-### BUG-012 · ingest · low · a DB error while storing one file aborts the whole load
-- Commit: d3d23b3 (`ledger/ingest/loader.py`, `load_directory`)
-- Steps: read the code. Only `parse_file` is inside `try/except`; `store_statement` isn't. Any constraint violation (e.g. a parsed `base_currency` of `usd` fails `^[A-Z]{3,5}$`, or a `split_ratio` like `3-for-1`) raises out of `load_directory`.
-- Expected: that file's transaction rolls back, the error goes into `summary.errors`, and the other files still load. The CLI exits 1 with the summary printed.
-- Actual: files before it are committed, files after it aren't loaded, and no summary is printed. `init.sh` hides this behind "WARNING: fixture load failed".
-- Status: open
+### BUG-014 · ingest · low · negative_holding re-flags later dips; truth flags only the first
+- Commit: 164f9fa (same function)
+- Steps: same script, second print: positions 10 -> -5 -> 15 -> -5.
+- Expected (SCHEMA.md "Flagged on the row where it first goes negative"): one issue (txn 1).
+- Actual: `[1, 3]`. The docstring says this is deliberate, but it diverges from the truth contract, so I-08 precision will drop if a fixture recovers and dips again. Align with truth, or get fixtures to change the contract.
+- Status: **fixed in 837c856 (verified: flagged once, D-27)**
 
 ### BUG-013 · ingest · medium · negative_holding starts from the sum of *every* snapshot before period end
 - Commit: 164f9fa (`ledger/validate/checks.py`, `check_negative_holdings`)
@@ -100,16 +65,63 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
   Opening snapshot 01-01 holds 10 ACME, mid-statement snapshot 01-31 also 10, then a sell of 15 on 02-01.
 - Expected: `['negative_holding']` (10 - 15 = -5). SCHEMA.md: start "from the opening snapshot/zero in a PDF".
 - Actual: `[]`. Every snapshot with `as_of < period_end` is added into the opening position (here 20), so a statement with an opening snapshot and a mid-period snapshot (SCHEMA.md: "A PDF may contain more than one snapshot") hides real negatives. Use only the earliest snapshot (as_of <= first transaction / == period_start).
-- Status: open
+- Status: **fixed in 837c856 (verified: repro now flags the sell)**
 
-### BUG-014 · ingest · low · negative_holding re-flags later dips; truth flags only the first
-- Commit: 164f9fa (same function)
-- Steps: same script, second print: positions 10 -> -5 -> 15 -> -5.
-- Expected (SCHEMA.md "Flagged on the row where it first goes negative"): one issue (txn 1).
-- Actual: `[1, 3]`. The docstring says this is deliberate, but it diverges from the truth contract, so I-08 precision will drop if a fixture recovers and dips again. Align with truth, or get fixtures to change the contract.
-- Status: open
+### BUG-012 · ingest · low · a DB error while storing one file aborts the whole load
+- Commit: d3d23b3 (`ledger/ingest/loader.py`, `load_directory`)
+- Steps: read the code. Only `parse_file` is inside `try/except`; `store_statement` isn't. Any constraint violation (e.g. a parsed `base_currency` of `usd` fails `^[A-Z]{3,5}$`, or a `split_ratio` like `3-for-1`) raises out of `load_directory`.
+- Expected: that file's transaction rolls back, the error goes into `summary.errors`, and the other files still load. The CLI exits 1 with the summary printed.
+- Actual: files before it are committed, files after it aren't loaded, and no summary is printed. `init.sh` hides this behind "WARNING: fixture load failed".
+- Status: **fixed in f616b75 (store errors caught per file, loader.py)**
 
-## Fixed
+### BUG-011 · analyst · medium · expected answers add holdings and cash across currencies (violates D-14)
+- Commit: 92feadd (`evals/build_expected.py`: `gen_aggregation` "total market value ... excluding cash", `gen_multi_step` "securities plus cash" and "change between snapshots")
+- Steps: read the code. `sum(D(h["market_value"]) for h in hs)` ignores `h["currency"]`, `+ D(cb["amount"])` ignores `cb["currency"]`, and the answer is labeled `base_cur(f)`. (The dividend and fee generators do filter by currency.)
+- Expected: per D-14, sum only same-currency values; if a snapshot mixes currencies, either ask per currency or make the question an "unknown (no FX rates)" one.
+- Actual: if any PDF holding or balance isn't in the base currency (fixtures include a currency-mismatch case), the expected answer itself is wrong, and a correct MCP answer would be scored as a failure.
+- Status: **fixed in 5b81365 (base-currency-only sums; mixed snapshots become unknown questions)**
+
+### BUG-010 · ingest · medium · with server-side fallback, the wrong text block is read and llm_model can be mislabeled
+- Commit: 7513e34 (`AnthropicLLMClient.extract_json`, uses `fallbacks="default"`)
+- Steps: read the code against the SDK types (`anthropic/types/beta/beta_fallback_block.py`). When the requested model declines mid-turn, `content` is `[text (declined model), fallback block, text (fallback model)]`.
+- Expected: parse the text after the last fallback block, and record the model that actually produced the values (fallback block `to.model`, or `usage.iterations`) in `Provenance.llm_model` and the cache entry.
+- Actual: `next(b.text ...)` takes the first text block (the declined model's partial output), and provenance always says `self.model` even when another model produced the values. Traceability gap: an LLM-labeled value could name the wrong model.
+- Status: **fixed in f616b75 (verified by reading: text after last fallback block, response.model recorded as llm_model)**
+
+### BUG-009 · ingest · medium · a corrupt or partial LLM cache file crashes extraction
+- Commit: 7513e34 (`ledger/ingest/llm_fallback.py`, `LLMFallback.extract` cache-hit path; cache written with plain `write_text`)
+- Steps: create `<cache_dir>/<cache_key>.json` containing `{"model":` (what an interrupted write leaves), then call `LLMFallback(client=None, cache_dir=...).extract(section)`. Same with a cached output that has an extra top-level key.
+- Expected: the bad cache entry is treated as a miss (or an `llm_invalid_output` issue), never a crash.
+- Actual: `JSONDecodeError` / `InvalidOutputError` escape from the cache path (only the live-API path catches them). The write isn't atomic, so one interrupted run breaks every later load of that PDF. Suggest temp file + `os.replace`, and the same try/except on the cache path.
+- Status: **fixed in f616b75 (verified: corrupt cache file treated as a miss -> llm_unavailable, no crash)**
+
+### BUG-005 · ingest · low · provenance rows can be shared across tables / disagree with source_files.path
+- Commit: a4af069 (`migrations/versions/0001_initial_schema.py`)
+- Steps: insert one provenance row, then a transaction and a holding both pointing at it; both inserts succeed. Also `provenance.source_file` can differ from `source_files.path` for the same `source_file_id`.
+- Expected: one provenance row per record across transactions/holdings/statement balances; denormalized path consistent.
+- Actual: UNIQUE is per table only; no check on the denormalized column. Low risk while the loader is the only writer; worth a loader test (I-06) asserting every provenance row is referenced exactly once.
+- Status: **fixed in f616b75 guard test (verified independently on dev DB: 0 provenance rows used != once, 0 path mismatches)**
+
+### BUG-003 · ingest · medium · ParserRegistry crashes if any parser's can_parse raises
+- Commit: 2df7fa3 (`ledger/ingest/registry.py`, `parser_for`)
+- Steps: register a parser whose `can_parse` does `path.read_text()` and call `parser_for` on a binary PDF (`b'%PDF\xff\xfe'`).
+- Expected: that parser counts as "no match"; the right parser (or `UnknownFormatError`) is returned.
+- Actual: `UnicodeDecodeError` escapes and aborts the whole load. The "must not raise on foreign files" rule is only a docstring; once there are 3 PDF + 3 CSV parsers, one careless sniff breaks every file. Suggest catching exceptions per parser in `parser_for` (and a test with a raising parser).
+- Status: **fixed in f616b75 (verified: raising can_parse on a binary file gives UnknownFormatError)**
+
+### BUG-002 · analyst · medium · "unknown" detection matches phrases inside concrete answers
+- Commit: 195c23b (`evals/scoring.py`, `_UNKNOWN_RE` / `says_unknown`)
+- Steps: `score(Expected('unknown'), Submission('The balance was 1,250.00 USD; there is no data issue'))` and `score(Expected('number','3'), Submission('3 - no holdings went negative'))`
+- Expected: first is `hallucinated` (it gives a concrete number), second is correct.
+- Actual: first scores **correct** ("correctly answered unknown"), second scores `false_unknown`. Patterns like `\bno (data|holdings?|transactions?)\b` and `does not include` match anywhere in the text, so hallucinations on "I don't know" questions are graded correct, inflating accuracy. Suggest: trust `is_unknown` from the submit tool, and only fall back to the regex when no number/date/value is present.
+- Status: **fixed in 50222e9 (verified: hallucinated number on unknown question now scores wrong; "3 - no holdings..." scores correct)**
+
+### BUG-001 · analyst · high · eval scorer drops the sign of "-$500.00"
+- Commit: 195c23b (`evals/scoring.py`, `parse_number`)
+- Steps: `uv run python -c "from evals.scoring import *; print(score(Expected('number','500.00'), Submission('-\$500.00')))"`
+- Expected: wrong_value (answer is -500, expected +500). Also `Expected('number','-500.00')` with `'-$500.00'` should be correct.
+- Actual: `-$500.00` parses as `+500.00`, so a wrong-sign answer scores **correct** and a right answer scores wrong. `_NUMBER_RE` only allows the minus directly before a digit; currency symbols between them break it. Same for `-€`, `- 500`.
+- Status: **fixed in 50222e9 (verified: -$500.00 now parses as -500 both ways)**
 
 ### BUG-004 · lead · low · jsonschema is used but not a declared dependency
 - Commit: cb64d9f (`tests/fixtures/test_schema.py` imports `jsonschema`)
@@ -128,7 +140,35 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | 7513e34..d71c798 (I-05 LLM fallback) | ruff clean; I-05 steps re-run: `-k llm` 15 passed, and 15 passed with ANTHROPIC_API_KEY unset (llm_unavailable recorded) → I-05 confirmed. BUG-009, BUG-010 filed. Note: qa commit b14894b only moved BUG-004 to Fixed; BUG-006..008 landed in d71c798 under the same message. |
 | 2026-11-30 | d3d23b3, 5a1290e, 92feadd (loader + CLI, D-14..D-17, eval question builder) | Committed HEAD 92feadd: ruff clean, 132 passed / 3 skipped; CI green through d3d23b3. Loader reviewed (I-06 not flipped yet; its truth-count step needs fixtures). BUG-011, BUG-012 filed. |
 | 2026-11-30 | 164f9fa, 9b77d96, cd39be4 (validation engine + master, eval D-14/15 questions, D-18..D-20) | tests/validate 14 passed. Validator checked against SCHEMA.md definitions: duplicate/date/unknown/currency/reconciliation match; BUG-013, BUG-014 filed. QA oracle (tests/e2e/truth_oracle.py) matches D-19/D-20. |
+| 2026-11-30 | 3cfc246..8308112 (fixtures F-01..F-07, I-03, I-04, AN-01, W-02..W-04, I-06..I-09, bug fixes) | All flipped items re-run (see Phase A audit; W-02 npm typecheck/lint/build/test 32 passed in clean checkout; W-03/W-04 browser checks pass via tests/e2e/test_dashboard.py). 10 bugs verified fixed. BUG-015 filed. CI was red at 5b81365 because of QA test coupling (BUG-016), fixed in ca04416. Earlier red runs (ffcf3de..b90fbfb) were the missing evals/questions.yaml, fixed by eeaa3bb. |
 
 ## Phase audits
 
-_(Q-04: a dated section per phase listing each item checked and its result.)_
+
+### Phase A audit · 2026-11-30 (HEAD 8308112, clean worktree checkout, dev DB via ./init.sh)
+
+Every Phase A item marked `passes: true` was re-run step by step. Independent checks don't use the author's comparison code.
+
+| Item | Result | How verified |
+|---|---|---|
+| L-01 | pass | init.sh exit 0, ruff clean, CI green |
+| F-01 | pass | `-k schema` 10 passed; schema test now fails on zero files (4d447b9), so no vacuous pass |
+| F-02 | pass | generate.py twice in a clean checkout → `git status --porcelain fixtures/` empty; `-k determinism` 2 passed |
+| F-03 | pass | 3 PDFs; `-k pdf` 33 passed |
+| F-04 | pass | 3 CSVs; `-k csv` 13 passed |
+| F-05 | pass | README lists all 7 deliberate problems with file + page/line; `-k issues` 6 passed |
+| F-06 | pass | `-k provenance` 13, `-k arithmetic` 15 passed. **Independent:** own pdfplumber/CSV script, 94/94 raw_text found at stated page/line, every CSV data line covered, reconciliation off by exactly 45.00 only on Harbor Point, all market_value = qty×price |
+| F-07 | pass | determinism clean; `-k holdout` 77 passed; README has held-out section. **Independent:** 78/78 held-out raw_text found, all 3 PDFs reconcile |
+| I-01 | pass | (earlier pass) downgrade/upgrade, tests/db incl. concurrent runs |
+| I-02 | pass | `-k interface` 12 passed |
+| I-03 | pass | `-k csv` 9 passed. **Independent:** own field-by-field compare of registry output vs truth (all 14 txn fields, location, raw_text) → 0 mismatches |
+| I-04 | pass | `-k pdf` 13 passed; hp-t013 (llm) reported as unparsed section p3 lines 6-9. **Independent:** same compare, 87 rule records + 6 balances → 0 mismatches, no spurious records |
+| I-05 | pass | `-k llm` 15 passed with and without key |
+| I-06 | pass | init.sh exit 0 (loads 6 files); reload → identical counts in all 8 tables (accounts 6, securities 12, txns 70, holdings 17, provenance 97, statements 6, issues 8, source_files 6); `-k loader` 13 passed. **Independent SQL:** 0 provenance rows referenced ≠ once, 0 path mismatches |
+| I-07 | pass | tests/validate 20 passed (incl. no-modification test). **Independent SQL:** dev DB issues = exactly the 7 expected (check, file, page, line all match fixtures/README) + 1 `llm_unavailable` (explained by D-02/D-26) |
+| I-08 | pass | report written; per-method + per-field tables; `-k accuracy` 4 passed; rule 93/93 matches my independent compare |
+| I-09 | pass | SCHEMA.md covers all 8 tables; its 4 example queries return rows (14, 1, 10, 8); progress entry present |
+| AN-01 | pass (Phase B item, checked early) | build_expected regenerates with no diff; `-k questions` 12 passed; 69 questions, ≥9 per category; spot-checked NB-4471-2093 value 20384.20 against QA oracle |
+
+Not yet passing in Phase A: I-10 (held-out accuracy), Q-04 (this audit; flips once open bugs have owners and statuses, which they do).
+Items set back to false: none.
