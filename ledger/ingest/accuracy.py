@@ -1,0 +1,403 @@
+"""Extraction accuracy: parsed output vs fixtures/truth (I-08).
+
+Matching: a parsed record matches the truth record of the same kind at the same location
+(page, line_or_row); balances match by role (opening/closing). Each (record, field) pair is
+one cell:
+- precision(field) = correct cells / parsed records   (wrong values and spurious records hurt)
+- recall(field)    = correct cells / truth records    (wrong values and missed records hurt)
+Per method: precision groups by the parsed record's extraction_method, recall by the truth
+record's extraction_hint. A record is correct when every compared field is correct.
+
+Run: `uv run python -m ledger.ingest.accuracy` → reports/extraction_accuracy.md
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+from ledger.ingest.models import ParsedBalance, ParsedHolding, ParsedStatement, ParsedTransaction
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+TXN_FIELDS = (
+    "date",
+    "date_raw",
+    "timestamp_utc",
+    "timestamp_raw",
+    "type",
+    "symbol",
+    "description",
+    "quantity",
+    "price",
+    "amount",
+    "currency",
+    "fee",
+    "fee_currency",
+    "counterparty_account_id",
+    "split_ratio",
+    "raw_text",
+)
+HOLDING_FIELDS = (
+    "as_of",
+    "symbol",
+    "description",
+    "quantity",
+    "price",
+    "market_value",
+    "cost_basis",
+    "currency",
+    "asset_class",
+    "raw_text",
+)
+BALANCE_FIELDS = ("amount", "currency", "as_of", "raw_text")
+DECIMAL_FIELDS = {"quantity", "price", "amount", "fee", "market_value", "cost_basis"}
+
+
+@dataclass(frozen=True)
+class Cell:
+    source_file: str
+    kind: str  # transaction | holding | balance
+    record: str  # truth id, balance role, or "parsed@page:line" for spurious records
+    location: tuple[int | None, int]
+    field: str
+    truth_hint: str | None  # None: parsed record with no truth counterpart
+    parsed_method: str | None  # None: truth record that was not parsed
+    expected: Any
+    got: Any
+    correct: bool
+
+
+def _shape(value: Any) -> Any:
+    """Parsed value → the truth JSON representation."""
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, datetime):
+        return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
+
+
+def _equal(field: str, expected: Any, got: Any) -> bool:
+    if expected is None or got is None:
+        return expected is None and got is None
+    if field in DECIMAL_FIELDS:
+        try:
+            return Decimal(str(expected)) == Decimal(str(got))
+        except InvalidOperation:
+            return False
+    return expected == got
+
+
+def _parsed_value(rec: ParsedTransaction | ParsedHolding | ParsedBalance, field: str) -> Any:
+    if field == "raw_text":
+        return rec.provenance.raw_text
+    return _shape(getattr(rec, field, None))
+
+
+def _loc(rec: Any) -> tuple[int | None, int]:
+    return (rec.provenance.page, rec.provenance.line_or_row)
+
+
+def _compare(
+    src: str,
+    kind: str,
+    fields: Sequence[str],
+    truth: dict[Any, dict],
+    parsed: dict[Any, Any],
+) -> list[Cell]:
+    cells = []
+    for key in list(truth) + [k for k in parsed if k not in truth]:
+        t, p = truth.get(key), parsed.get(key)
+        if t is not None:
+            loc_d = t["location"]
+            loc = (loc_d["page"], loc_d["line_or_row"])
+            name = t.get("id", str(key))
+        else:
+            loc = _loc(p)
+            name = f"parsed@{loc[0]}:{loc[1]}"
+        for f in fields:
+            exp = t.get(f) if t is not None else None
+            got = _parsed_value(p, f) if p is not None else None
+            cells.append(
+                Cell(
+                    src,
+                    kind,
+                    name,
+                    loc,
+                    f,
+                    t["extraction_hint"] if t is not None else None,
+                    p.provenance.extraction_method if p is not None else None,
+                    exp,
+                    got,
+                    t is not None and p is not None and _equal(f, exp, got),
+                )
+            )
+    return cells
+
+
+def compare_statement(truth: dict, stmt: ParsedStatement) -> list[Cell]:
+    src = truth["source_file"]
+
+    def by_loc(records: Iterable[dict]) -> dict[Any, dict]:
+        return {(r["location"]["page"], r["location"]["line_or_row"]): r for r in records}
+
+    cells = _compare(
+        src,
+        "transaction",
+        TXN_FIELDS,
+        by_loc(truth["transactions"]),
+        {_loc(t): t for t in stmt.transactions},
+    )
+    cells += _compare(
+        src,
+        "holding",
+        HOLDING_FIELDS,
+        by_loc(truth["holdings"]),
+        {_loc(h): h for h in stmt.holdings},
+    )
+    tb = {k: truth[k] for k in ("opening_balance", "closing_balance") if truth.get(k)}
+    pb = {
+        k: v
+        for k, v in (
+            ("opening_balance", stmt.opening_balance),
+            ("closing_balance", stmt.closing_balance),
+        )
+        if v is not None
+    }
+    cells += _compare(src, "balance", BALANCE_FIELDS, tb, pb)
+    return cells
+
+
+def _ratio(n: int, d: int) -> Decimal | None:
+    return Decimal(n) / Decimal(d) if d else None
+
+
+@dataclass(frozen=True)
+class FieldMetric:
+    kind: str
+    field: str
+    correct: int
+    parsed: int
+    truth: int
+
+    @property
+    def precision(self) -> Decimal | None:
+        return _ratio(self.correct, self.parsed)
+
+    @property
+    def recall(self) -> Decimal | None:
+        return _ratio(self.correct, self.truth)
+
+
+def field_metrics(cells: Iterable[Cell]) -> list[FieldMetric]:
+    acc: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0])
+    for c in cells:
+        a = acc[(c.kind, c.field)]
+        a[0] += c.correct
+        a[1] += c.parsed_method is not None
+        a[2] += c.truth_hint is not None
+    return [FieldMetric(k, f, *v) for (k, f), v in acc.items()]
+
+
+@dataclass(frozen=True)
+class MethodMetric:
+    method: str
+    records_parsed: int  # parsed records with this extraction_method
+    records_correct: int  # ... of which fully correct
+    records_truth: int  # truth records with this extraction_hint
+    truth_correct: int  # ... of which fully correct
+    cells_parsed: int
+    cells_parsed_correct: int
+    cells_truth: int
+    cells_truth_correct: int
+
+    @property
+    def record_precision(self) -> Decimal | None:
+        return _ratio(self.records_correct, self.records_parsed)
+
+    @property
+    def record_recall(self) -> Decimal | None:
+        return _ratio(self.truth_correct, self.records_truth)
+
+    @property
+    def field_precision(self) -> Decimal | None:
+        return _ratio(self.cells_parsed_correct, self.cells_parsed)
+
+    @property
+    def field_recall(self) -> Decimal | None:
+        return _ratio(self.cells_truth_correct, self.cells_truth)
+
+
+def method_metrics(cells: Iterable[Cell]) -> list[MethodMetric]:
+    records: dict[tuple[str, str, str], list[Cell]] = defaultdict(list)
+    cells = list(cells)
+    for c in cells:
+        records[(c.source_file, c.kind, c.record)].append(c)
+    out = []
+    for m in ("rule", "llm"):
+        rp = [r for r in records.values() if r[0].parsed_method == m]
+        rt = [r for r in records.values() if r[0].truth_hint == m]
+        cp = [c for c in cells if c.parsed_method == m]
+        ct = [c for c in cells if c.truth_hint == m]
+        out.append(
+            MethodMetric(
+                m,
+                len(rp),
+                sum(all(c.correct for c in r) for r in rp),
+                len(rt),
+                sum(all(c.correct for c in r) for r in rt),
+                len(cp),
+                sum(c.correct for c in cp),
+                len(ct),
+                sum(c.correct for c in ct),
+            )
+        )
+    return out
+
+
+# ---------------------------------------------------------------- report
+
+
+def _pct(x: Decimal | None) -> str:
+    return "n/a" if x is None else f"{(x * 100).quantize(Decimal('0.1'))}%"
+
+
+def _fmt(v: Any) -> str:
+    s = "∅" if v is None else str(v)
+    return "`" + s.replace("\n", "⏎").replace("|", "\\|").replace("`", "'") + "`"
+
+
+def render_report(cells: list[Cell], *, files: Sequence[str], notes: Sequence[str] = ()) -> str:
+    fm = sorted(field_metrics(cells), key=lambda m: (m.kind, m.field))
+    mm = method_metrics(cells)
+    lines = [
+        "# Extraction accuracy",
+        "",
+        "Generated by `uv run python -m ledger.ingest.accuracy` (do not edit by hand). Parsed "
+        "output of every statement in `fixtures/statements/` is compared field by field with "
+        "`fixtures/truth/`. Records are matched by location (page, line); balances by role.",
+        "",
+        "- **Precision** = correct values / values the parser produced "
+        "(wrong values and spurious records count against it).",
+        "- **Recall** = correct values / values in the truth "
+        "(wrong values and missed records count against it).",
+        "- Per method: precision groups by the parsed record's `extraction_method`, recall by "
+        "the truth record's `extraction_hint`.",
+        "",
+        f"Files compared: {len(files)}. Truth records: "
+        f"{len({(c.source_file, c.kind, c.record) for c in cells if c.truth_hint})}. "
+        f"Parsed records: "
+        f"{len({(c.source_file, c.kind, c.record) for c in cells if c.parsed_method})}.",
+        "",
+    ]
+    for n in notes:
+        lines.append(f"> {n}")
+    if notes:
+        lines.append("")
+    lines += [
+        "## Per method",
+        "",
+        "| Method | Records parsed | Record precision | Truth records | Record recall "
+        "| Field precision | Field recall |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for m in mm:
+        lines.append(
+            f"| {m.method} | {m.records_parsed} | {_pct(m.record_precision)} "
+            f"({m.records_correct}/{m.records_parsed}) | {m.records_truth} | "
+            f"{_pct(m.record_recall)} ({m.truth_correct}/{m.records_truth}) | "
+            f"{_pct(m.field_precision)} | {_pct(m.field_recall)} |"
+        )
+    lines += [
+        "",
+        "## Per field",
+        "",
+        "| Kind | Field | Correct | Parsed | Truth | Precision | Recall |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for f in fm:
+        lines.append(
+            f"| {f.kind} | {f.field} | {f.correct} | {f.parsed} | {f.truth} | "
+            f"{_pct(f.precision)} | {_pct(f.recall)} |"
+        )
+    lines += [
+        "",
+        "## Per file",
+        "",
+        "| File | Truth records | Parsed records | Fully correct |",
+        "|---|---:|---:|---:|",
+    ]
+    recs: dict[tuple[str, str, str], list[Cell]] = defaultdict(list)
+    for c in cells:
+        recs[(c.source_file, c.kind, c.record)].append(c)
+    for f in files:
+        rs = [r for k, r in recs.items() if k[0] == f]
+        lines.append(
+            f"| `{f}` | {sum(1 for r in rs if r[0].truth_hint)} | "
+            f"{sum(1 for r in rs if r[0].parsed_method)} | "
+            f"{sum(all(c.correct for c in r) for r in rs)} |"
+        )
+    bad = [c for c in cells if not c.correct]
+    lines += ["", f"## Mismatches ({len(bad)})", ""]
+    if not bad:
+        lines.append("None: every value matches the truth.")
+    else:
+        lines += [
+            "| File | Page | Line | Record | Field | Hint | Method | Expected | Got |",
+            "|---|---:|---:|---|---|---|---|---|---|",
+        ]
+        for c in sorted(bad, key=lambda c: (c.source_file, c.location[0] or 0, c.location[1])):
+            lines.append(
+                f"| `{Path(c.source_file).name}` | {c.location[0] or ''} | {c.location[1]} | "
+                f"{c.record} | {c.field} | {c.truth_hint or '-'} | {c.parsed_method or '-'} | "
+                f"{_fmt(c.expected)} | {_fmt(c.got)} |"
+            )
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    from ledger.ingest.llm_fallback import LLMFallback
+    from ledger.ingest.loader import parse_file
+    from ledger.ingest.registry import default_registry
+
+    registry = default_registry()
+    llm = LLMFallback.from_env()
+    truth_files = sorted(
+        p for p in (REPO_ROOT / "fixtures" / "truth").glob("*.json") if p.name != "schema.json"
+    )
+    cells: list[Cell] = []
+    files: list[str] = []
+    notes: list[str] = []
+    if llm.client is None:
+        notes.append(
+            "ANTHROPIC_API_KEY is not set: sections needing the LLM fallback were only "
+            "extracted if cached in `.cache/llm/`; the rest count as recall misses (D-02)."
+        )
+    for tf in truth_files:
+        truth = json.loads(tf.read_text())
+        src = truth["source_file"]
+        files.append(src)
+        stmt = parse_file(REPO_ROOT / src, registry, llm)
+        cells += compare_statement(truth, stmt)
+    out = REPO_ROOT / "reports" / "extraction_accuracy.md"
+    out.write_text(render_report(cells, files=files, notes=notes))
+    for m in method_metrics(cells):
+        print(
+            f"{m.method}: record precision {_pct(m.record_precision)}, "
+            f"record recall {_pct(m.record_recall)}"
+        )
+    print(f"wrote {out.relative_to(REPO_ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

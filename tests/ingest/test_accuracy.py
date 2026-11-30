@@ -1,0 +1,107 @@
+"""I-08: precision/recall math on a tiny hand-made example.
+
+Truth: T1 (rule, line 5), T2 (rule, line 6), T3 (llm, line 9).
+Parsed: P1 == T1 exactly; P2 at line 6 with a wrong amount; P4 spurious at line 7 (rule).
+By hand:
+  amount: correct 1 (P1). precision 1/3 (3 parsed), recall 1/3 (3 truth).
+  type:   correct 2 (P1, P2). precision 2/3, recall 2/3.
+  records fully correct: 1 (P1). rule precision 1/3, rule recall 1/2, llm recall 0/1,
+  llm precision undefined (no llm-parsed records).
+"""
+
+from datetime import date
+from decimal import Decimal
+
+from ledger.ingest.accuracy import compare_statement, field_metrics, method_metrics
+from ledger.ingest.models import ParsedAccount, ParsedStatement, ParsedTransaction, Provenance
+
+SRC = "fixtures/statements/t.pdf"
+
+
+def truth_txn(i: int, line: int, hint: str, amount: str = "-10.00") -> dict:
+    return {
+        "id": f"t-t{i:03d}",
+        "date": "2026-01-05",
+        "date_raw": "01/05/2026",
+        "timestamp_utc": None,
+        "timestamp_raw": None,
+        "type": "buy",
+        "symbol": "ACME",
+        "description": "Buy ACME",
+        "quantity": "1",
+        "price": "10.00",
+        "amount": amount,
+        "currency": "USD",
+        "fee": None,
+        "fee_currency": None,
+        "location": {"page": 1, "line_or_row": line},
+        "raw_text": f"line {line}",
+        "extraction_hint": hint,
+    }
+
+
+def parsed_txn(line: int, amount: str = "-10") -> ParsedTransaction:
+    return ParsedTransaction(
+        date(2026, 1, 5),
+        "01/05/2026",
+        None,
+        None,
+        "buy",
+        "ACME",
+        "Buy ACME",
+        Decimal("1"),
+        Decimal("10"),
+        Decimal(amount),
+        "USD",
+        None,
+        None,
+        Provenance(SRC, 1, line, f"line {line}"),
+    )
+
+
+TRUTH = {
+    "source_file": SRC,
+    "transactions": [truth_txn(1, 5, "rule"), truth_txn(2, 6, "rule"), truth_txn(3, 9, "llm")],
+    "holdings": [],
+    "opening_balance": None,
+    "closing_balance": None,
+}
+STMT = ParsedStatement(
+    source_file=SRC,
+    file_type="pdf",
+    institution="T",
+    parser="t",
+    account=ParsedAccount("A", "A", "USD", "brokerage"),
+    period_start=None,
+    period_end=None,
+    timezone=None,
+    transactions=[parsed_txn(5), parsed_txn(6, "-11"), parsed_txn(7)],
+)
+
+
+def test_accuracy_field_metrics_by_hand() -> None:
+    cells = compare_statement(TRUTH, STMT)
+    fm = {(r.kind, r.field): r for r in field_metrics(cells)}
+    amt = fm[("transaction", "amount")]
+    assert (amt.correct, amt.parsed, amt.truth) == (1, 3, 3)
+    assert amt.precision == Decimal(1) / 3 and amt.recall == Decimal(1) / 3
+    typ = fm[("transaction", "type")]
+    assert (typ.correct, typ.parsed, typ.truth) == (2, 3, 3)
+
+
+def test_accuracy_method_metrics_by_hand() -> None:
+    cells = compare_statement(TRUTH, STMT)
+    mm = {r.method: r for r in method_metrics(cells)}
+    assert (mm["rule"].records_correct, mm["rule"].records_parsed) == (1, 3)
+    assert (mm["rule"].truth_correct, mm["rule"].records_truth) == (1, 2)
+    assert mm["rule"].record_precision == Decimal(1) / 3
+    assert mm["rule"].record_recall == Decimal(1) / 2
+    assert (mm["llm"].truth_correct, mm["llm"].records_truth) == (0, 1)
+    assert mm["llm"].record_recall == 0
+    assert mm["llm"].record_precision is None
+
+
+def test_accuracy_decimal_equality_ignores_trailing_zeros() -> None:
+    cells = compare_statement(TRUTH, STMT)
+    price = [c for c in cells if c.field == "price" and c.location == (1, 5)]
+    assert all(c.correct for c in price)
