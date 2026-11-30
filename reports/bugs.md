@@ -27,6 +27,13 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
 - Status: open
 
+### BUG-018 · web · low · the API does some portfolio arithmetic itself instead of in ledger.analytics (D-16)
+- Commit: e90a90b (`api/service.py` `_portfolio_totals`; `api/backend.py` RecordedBackend transaction `totals_by_currency`)
+- Steps: `grep -n "sum(" api/service.py api/backend.py`
+- Expected (D-16): every number shown is computed once, in ledger.analytics, so the MCP tools and the dashboard can't disagree.
+- Actual: the cross-account per-currency portfolio total is summed in the API layer (the MCP server has no matching figure to cross-check). The recorded backend re-sums transaction amounts per currency and treats a missing amount as 0 (`t["amount"] or Decimal(0)`), which in the recorded/offline path quietly turns a missing value into zero. Neither path is wrong today on fixtures, but they can drift. Suggest moving the portfolio total into analytics and returning null/flag for missing amounts.
+- Status: open
+
 ## Fixed
 
 ### BUG-015 · lead · low · two decisions numbered D-25
@@ -148,6 +155,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | d3d23b3, 5a1290e, 92feadd (loader + CLI, D-14..D-17, eval question builder) | Committed HEAD 92feadd: ruff clean, 132 passed / 3 skipped; CI green through d3d23b3. Loader reviewed (I-06 not flipped yet; its truth-count step needs fixtures). BUG-011, BUG-012 filed. |
 | 2026-11-30 | 164f9fa, 9b77d96, cd39be4 (validation engine + master, eval D-14/15 questions, D-18..D-20) | tests/validate 14 passed. Validator checked against SCHEMA.md definitions: duplicate/date/unknown/currency/reconciliation match; BUG-013, BUG-014 filed. QA oracle (tests/e2e/truth_oracle.py) matches D-19/D-20. |
 | 2026-11-30 | 3cfc246..8308112 (fixtures F-01..F-07, I-03, I-04, AN-01, W-02..W-04, I-06..I-09, bug fixes) | All flipped items re-run (see Phase A audit; W-02 npm typecheck/lint/build/test 32 passed in clean checkout; W-03/W-04 browser checks pass via tests/e2e/test_dashboard.py). 10 bugs verified fixed. BUG-015 filed. CI was red at 5b81365 because of QA test coupling (BUG-016), fixed in ca04416. Earlier red runs (ffcf3de..b90fbfb) were the missing evals/questions.yaml, fixed by eeaa3bb. |
+| 2026-11-30 | 7ce496b..e90a90b (D-28 renumber, AN-02..04/AN-07 flips, API over analytics) | ruff clean; tests/api 34 passed + 1 strict xfail (file-level issue without source_file, tracked). BUG-006/007/008 addressed in code (per-currency totals, cash not a holding, enums pass through); re-verify on Postgres pending. BUG-018 filed. Default LEDGER_API_BACKEND=recorded flagged to web for W-05. AN-02..04/AN-07 verification blocked: Docker/Postgres down after disk-full. |
 
 ## Phase audits
 
