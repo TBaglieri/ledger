@@ -31,7 +31,14 @@ def test_oracle_pdf_points_only_where_cash_is_stated() -> None:
 
 def test_oracle_csv_derived_points() -> None:
     pts = {p.as_of: p for p in account_points(_by_file()["CR-1"])}
-    assert sorted(pts) == [date(2026, 2, 28), date(2026, 3, 31), date(2026, 4, 1)]
+    assert sorted(pts) == [
+        date(2026, 2, 15),
+        date(2026, 2, 28),
+        date(2026, 3, 31),
+        date(2026, 4, 1),
+    ]
+    # First day: only the 200.00 transfer in
+    assert pts[date(2026, 2, 15)].value == Decimal("200.00")
     # Feb: cash 200-100 = 100; BTC 0.002-0.00001 fee = 0.00199 @ 50000 = 99.50
     assert pts[date(2026, 2, 28)].value == Decimal("199.50")
     # Mar: cash -80 (both ETH buys count, duplicate included); ETH 0.06 @ 3000 = 180;

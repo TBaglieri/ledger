@@ -9,8 +9,9 @@ D-15 as implemented here (interpretations marked [I] are confirmed with the lead
   balance (opening or closing) with the same `as_of` [I]; a snapshot without a stated cash
   balance has unknown cash, so it yields no point. Per currency: sum(market_value of holdings
   in that currency) + the balance if its currency matches.
-- CSV (transaction-only) accounts: one point per month-end within the data range, plus the
-  period end. Positions = cumulative signed quantity per symbol over dated rows with
+- CSV (transaction-only) accounts: one point on the first day of the data range, one per
+  month-end within it, and one on the period end (end-of-day, as in ledger.analytics).
+  Positions = cumulative signed quantity per symbol over dated rows with
   date <= point. An other-asset fee reduces the fee_currency position. Cash per currency =
   cumulative amount. Each position is valued at the last buy/sell price for that symbol in
   this account on or before the point [I]; no price means value None ("unpriced").
@@ -63,15 +64,17 @@ class Point:
 
 
 def _month_ends(start: date, end: date) -> list[date]:
-    out = []
+    out = [start]
     y, m = start.year, start.month
     while True:
         d = date(y, m, calendar.monthrange(y, m)[1])
         if d >= end:
             break
-        out.append(d)
+        if d > start:
+            out.append(d)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    out.append(end)
+    if end > start:
+        out.append(end)
     return out
 
 
