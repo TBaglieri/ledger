@@ -1,4 +1,4 @@
-"""Hand-checked tests for the Q-03 truth oracle, using analyst's mini truth files.
+"""Hand-checked tests for the Q-03 truth oracle, on a frozen copy of analyst's mini truth.
 
 Runs in the default (non-e2e) suite. Expected values were computed by hand.
 """
@@ -11,7 +11,9 @@ from pathlib import Path
 
 from tests.e2e.truth_oracle import account_points, load_truths
 
-MINI = Path(__file__).resolve().parents[1] / "evals" / "data" / "mini" / "truth"
+# Frozen copy of analyst's mini truth (as of 5b81365~1) so their test-data edits cannot
+# silently change these hand-computed expectations.
+MINI = Path(__file__).resolve().parent / "data" / "oracle_truth"
 
 
 def _by_file() -> dict[str, dict]:
