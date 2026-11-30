@@ -530,7 +530,7 @@
       "steps": [
         "Run `uv run pytest -m e2e -q -k trace`; it passes."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "Q-03",
