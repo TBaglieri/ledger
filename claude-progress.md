@@ -35,3 +35,9 @@ Format:
 - Files: docker-compose.yml, alembic.ini, migrations/, ledger/db/__init__.py, ledger/db/testing.py, tests/db/
 - Tests: ./init.sh → exit 0 (with PGPASSWORD=ledger; reported the init.sh password bug to the lead); alembic downgrade base && upgrade head → OK; uv run pytest tests/db -q → 10 passed; two concurrent runs → both 10 passed.
 - Problems / notes: init.sh psql needs PGPASSWORD under Docker (lead's file, reported). Preliminary schema sent to web; asked the lead to forward it to analyst.
+
+## 2026-11-30 · fixtures · F-01 · partial (contract published)
+- What: Published the ground-truth contract fixtures/truth/SCHEMA.md + fixtures/truth/schema.json. **ingest and analyst were notified** via SendMessage (commit cb64d9f).
+- Files: fixtures/truth/SCHEMA.md, fixtures/truth/schema.json, tests/fixtures/conftest.py, tests/fixtures/test_schema.py
+- Tests: uv run pytest tests/fixtures -q -k schema → 3 passed, 1 skipped (no truth files yet)
+- Problems / notes: passes flips once generated truth files validate (F-02).
