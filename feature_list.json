@@ -232,7 +232,7 @@
         "Run the loader again; row counts in every table are unchanged.",
         "Run `uv run pytest tests/ingest -q -k loader`; tests confirm zero transactions or holdings without a provenance row and that counts per file equal the truth counts."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-07",
