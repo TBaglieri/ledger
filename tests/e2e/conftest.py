@@ -122,7 +122,12 @@ def api_url(e2e_database_url: str | None) -> Iterator[str]:
         pytest.skip("api/main.py not built yet (W-01)")
     port = free_port()
     base = f"http://127.0.0.1:{port}"
-    env = {"DATABASE_URL": e2e_database_url} if e2e_database_url else {}
+    # Real data whenever a loaded throwaway DB exists (W-05); the recorded backend otherwise.
+    env = (
+        {"DATABASE_URL": e2e_database_url, "LEDGER_API_BACKEND": "postgres"}
+        if e2e_database_url
+        else {}
+    )
     cmd = [sys.executable, "-m", "uvicorn", "api.main:app", "--port", str(port)]
     with run_server(cmd, f"{base}/api/health", env):
         yield base
