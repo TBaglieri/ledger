@@ -121,7 +121,7 @@
         "Run `uv run pytest tests/db -q`; tests confirm all six tables exist, extraction_method rejects values other than rule/llm, and a transaction cannot be inserted without provenance.",
         "Run the same test command twice concurrently in two shells; both pass (throwaway databases)."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-02",
