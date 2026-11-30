@@ -11,7 +11,7 @@ Rules (DECISIONS.md):
         means value None ("unpriced"), never 0.
   D-17  performance = end - start - net external flows, per account and currency.
   D-19  derived positions skip undated rows (listed in `excluded_undated`).
-  D-20  dates outside an account's statement coverage return status "out_of_coverage" and
+  D-25  dates outside an account's statement coverage return status "out_of_coverage" and
         no values; nothing is carried forward past the data.
 
 Every number comes with refs ("transaction:12", "holding:7", "provenance:40") that

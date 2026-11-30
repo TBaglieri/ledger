@@ -213,15 +213,21 @@ def _statement_positions(conn: psycopg.Connection, account_id: int, on: date) ->
                     "refs": [f"holding:{h['id']}"],
                 }
             )
+    # D-20: cash counts only when stated on the snapshot's own as_of; a mid-statement snapshot
+    # has unknown cash. (An account with no snapshots at all uses its latest stated cash.)
+    has_any_snapshot = bool(
+        _q(conn, "select 1 from holdings_snapshots where account_id = %s limit 1", (account_id,))
+    )
     bal = _q(
         conn,
         """
         select closing_balance, currency, closing_as_of, closing_provenance_id
         from statements
-        where account_id = %s and closing_balance is not null and closing_as_of <= %s
+        where account_id = %(acct)s and closing_balance is not null and closing_as_of <= %(on)s
+          and (%(snap)s::date is null and not %(has_snap)s or closing_as_of = %(snap)s::date)
         order by closing_as_of desc, id desc limit 1
         """,
-        (account_id, on),
+        {"acct": account_id, "on": on, "snap": snap, "has_snap": has_any_snapshot},
     )
     cash = [
         {
@@ -236,7 +242,7 @@ def _statement_positions(conn: psycopg.Connection, account_id: int, on: date) ->
 
 
 def holdings_on(conn: psycopg.Connection, on: date, account_id: int | None = None) -> list[Row]:
-    """Positions and cash per account as of `on` (D-15, D-20)."""
+    """Positions and cash per account as of `on` (D-15, D-20, D-25)."""
     out = []
     for a in accounts(conn, account_id):
         row: Row = {

@@ -43,13 +43,22 @@ def test_statement_holdings_on_snapshot_date(mini_conn: psycopg.Connection) -> N
     assert h["cash"][0]["amount"] == D("4716.50")
 
 
+def test_d20_snapshot_without_same_day_cash_has_no_account_value(
+    mini_conn: psycopg.Connection,
+) -> None:
+    [v] = an.account_values(mini_conn, date(2026, 1, 31), acct_id(mini_conn, "MB-1"))
+    usd = by_cur(v["by_currency"])["USD"]
+    assert usd["securities_value"] == D("1050.00")
+    assert usd["cash"] is None and usd["total"] is None
+
+
 def test_statement_holdings_between_snapshots_uses_latest_before(
     mini_conn: psycopg.Connection,
 ) -> None:
     [h] = an.holdings_on(mini_conn, date(2026, 2, 15), acct_id(mini_conn, "MB-1"))
     assert h["snapshot_as_of"] == date(2026, 1, 31)
     assert [(p["symbol"], p["value"]) for p in h["positions"]] == [("ACME", D("1050.00"))]
-    assert h["cash"] == []  # no closing balance on or before 02-15
+    assert h["cash"] == []  # D-20: no cash stated on the 01-31 snapshot date
     [v] = an.account_values(mini_conn, date(2026, 2, 15), acct_id(mini_conn, "MB-1"))
     usd = by_cur(v["by_currency"])["USD"]
     assert usd["securities_value"] == D("1050.00") and usd["cash"] is None

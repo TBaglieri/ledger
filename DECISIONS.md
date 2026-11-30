@@ -134,3 +134,7 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 - `duplicate` compares within an account across files in file order (source file, page, line), so overlapping statements of one account are caught too.
 - Validation replaces only its own issue rows on each run. Ingest issues (`llm_unavailable`, `llm_invalid_output`) stay, and no data table is ever written (tested).
 **Not chosen:** Flagging holdings currency mismatches (no truth basis); re-flagging every dip below zero (truth flags the first).
+
+## D-25 · No values outside an account's coverage (analyst)
+**Decision:** `ledger.analytics` returns `status: "out_of_coverage"` and no positions, cash or value for a date outside an account's statement coverage (min `period_start` .. max `period_end`). Nothing is carried forward past the last statement or back before the first. Inside coverage, a statement account uses its latest snapshot on or before the date, with cash only when stated on that same `as_of` (D-20). The opening valuation point used by performance (D-17) is the start-of-day opening balance plus the latest snapshot on or before it, or zero positions if there is none (the truth contract's "opening snapshot or zero"). Flows dated on an opening point's date count inside the period.
+**Not chosen:** Carrying the last snapshot forward indefinitely. "What was it worth in 2027?" would get a confident, stale number instead of "unknown".

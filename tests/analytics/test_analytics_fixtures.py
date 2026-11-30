@@ -85,7 +85,7 @@ def test_statement_holdings_match_truth(conn: psycopg.Connection, path: Path) ->
     for as_of, hs in bx.snapshots(f).items():
         d = date.fromisoformat(as_of)
         if not (a["coverage_start"] <= d <= a["coverage_end"]):
-            continue  # e.g. an opening snapshot dated the day before the period (D-20)
+            continue  # e.g. an opening snapshot dated the day before the period (D-25)
         [h] = an.holdings_on(conn, d, a["account_id"])
         got = {(p["symbol"], p["quantity"], p["value"]) for p in h["positions"]}
         want = {(x["symbol"], Decimal(x["quantity"]), Decimal(x["market_value"])) for x in hs}
