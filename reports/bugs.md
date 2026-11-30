@@ -34,6 +34,27 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: UNIQUE is per table only; no check on the denormalized column. Low risk while the loader is the only writer; worth a loader test (I-06) asserting every provenance row is referenced exactly once.
 - Status: open
 
+### BUG-006 · web · medium · API enums are narrower than the truth contract and DB schema
+- Commit: bb2f5f4 (`api/models.py`)
+- Steps: `uv run python -c "from pydantic import TypeAdapter; from api import models as m; TypeAdapter(m.AssetClass).validate_python('etf')"` (likewise `TransactionType` with `'reward'`, `Severity` with `'info'`)
+- Expected: accepted. `fixtures/truth/schema.json` allows `asset_class` in equity/etf/bond/crypto/cash/null and txn type `reward`; the DB allows severity `info` (migration 0001).
+- Actual: all three rejected. Once W-05 serves real rows, any ETF holding, crypto reward or info-level issue fails response validation → HTTP 500. `ASSET_CLASS_LABELS[h.asset_class]` in `api/service.py` would also KeyError on `etf`/None.
+- Status: open
+
+### BUG-007 · web · medium · totals sum market values across currencies and label them USD
+- Commit: bb2f5f4 (`api/service.py`: `holdings_as_of`, `value_over_time`, `exposure`)
+- Steps: read the code: `sum(h.market_value ...)` ignores `h.currency`, and responses always say `currency="USD"`. The mock has only USD holdings, so tests can't catch it.
+- Expected: convert explicitly, or exclude and report non-base-currency values (as missing values already are).
+- Actual: an EUR/SGD value would be added as if it were USD. Fixtures include a currency-mismatch case.
+- Status: open
+
+### BUG-008 · web · medium · portfolio value assumes cash is a holding row; truth puts cash in closing_balance
+- Commit: bb2f5f4 (`api/service.py`; `api/mock_repository.py` models cash as `symbol="USD", asset_class="cash"` holdings)
+- Steps: compare with `fixtures/truth/SCHEMA.md`: "Cash is reported through `closing_balance`, not as a holding line, so account value = sum(holdings.market_value at as_of) + closing_balance.amount"; CSV files have no holdings at all.
+- Expected: totals include statement cash balances; CSV-only accounts get a value or an explicit "not computable" flag.
+- Actual: with real data (W-05) totals will omit all cash and the three CSV accounts entirely, so Q-03 totals can't match truth. Cheaper to fix in the repository interface now.
+- Status: open
+
 ## Fixed
 
 ### BUG-004 · lead · low · jsonschema is used but not a declared dependency
@@ -49,6 +70,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 |---|---|---|
 | 2026-11-30 | e15c675..49cc1cc (harness) | ruff clean, smoke 2 passed, CI green. No bugs. |
 | 2026-11-30 | 911ff87..bd3b677 (docker-compose, init retry, I-01, 0002, I-02, F-01 contract, evals scorer/runner) | Committed HEAD: ruff clean, 59 passed / 1 skipped, CI green. I-01 steps re-run (init.sh, downgrade base/upgrade head, tests/db, two concurrent runs, no leftover ledger_t_ DBs) → confirmed. I-02 step re-run → confirmed. BUG-001..005 filed. Note: working tree has uncommitted WIP that fails ruff/collection; not counted against anyone. |
+| 2026-11-30 | bb2f5f4..03ab29b (W-01 API, BUG-004 fix) | ruff clean; W-01 steps re-run: tests/api 34 passed (404 and 422 covered), uvicorn on :8000 /api/health returns status ok (source mock) → W-01 confirmed. BUG-004 fixed. BUG-006..008 filed (contract gaps that bite at W-05). |
 
 ## Phase audits
 
