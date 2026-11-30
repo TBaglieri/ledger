@@ -67,7 +67,10 @@ def accounts(conn: psycopg.Connection, account_id: int | None = None) -> list[Ro
         """
         select a.id as account_id, a.institution, a.account_number, a.account_name,
                a.account_type, a.base_currency,
-               min(s.period_start) as coverage_start, max(s.period_end) as coverage_end,
+               least(min(s.period_start),
+                     (select min(h.as_of) from holdings_snapshots h where h.account_id = a.id))
+                 as coverage_start,
+               max(s.period_end) as coverage_end,
                (exists (select 1 from holdings_snapshots h where h.account_id = a.id)
                  or coalesce(bool_or(s.closing_balance is not null), false)) as is_statement,
                (select count(*) from transactions t where t.account_id = a.id)
@@ -489,6 +492,14 @@ def performance(
             for d, totals in _opening_point(conn, a["account_id"]):
                 points[d] = totals
                 opening.add(d)
+            for r in _q(
+                conn,
+                "select distinct as_of from holdings_snapshots where account_id = %s",
+                (a["account_id"],),
+            ):
+                if r["as_of"] not in points:
+                    v = account_values(conn, r["as_of"], a["account_id"])[0]
+                    points[r["as_of"]] = v["by_currency"]
         for d in _valuation_dates(conn, a):
             v = account_values(conn, d, a["account_id"])[0]
             points[d] = v["by_currency"]
@@ -655,11 +666,13 @@ def transactions(
     start: date | None = None,
     end: date | None = None,
     flagged_only: bool = False,
+    kind: str | None = None,
     limit: int = 200,
 ) -> Row:
     """Filtered transactions plus SQL-computed totals over ALL matches (not just the page).
 
-    Date filters drop undated rows; their count is reported as `undated_excluded`.
+    `kind` keeps accounts of that kind ('statement' | 'transaction_only'). Date filters drop
+    undated rows; their count is reported as `undated_excluded`.
     """
     where = ["true"]
     params: dict[str, Any] = {}
@@ -680,6 +693,15 @@ def transactions(
         params["end"] = end
     if flagged_only:
         where.append("exists (select 1 from validation_issues v where v.transaction_id = t.id)")
+    if kind is not None:
+        if kind not in ("statement", "transaction_only"):
+            raise ValueError("kind must be 'statement' or 'transaction_only'")
+        is_statement = (
+            "(exists (select 1 from holdings_snapshots h where h.account_id = t.account_id)"
+            " or exists (select 1 from statements st where st.account_id = t.account_id"
+            " and st.closing_balance is not null))"
+        )
+        where.append(is_statement if kind == "statement" else f"not {is_statement}")
     cond = " and ".join(where)
     base = _TXN_SELECT + " where " + cond
     rows = _q(
@@ -717,6 +739,15 @@ def transactions(
         """,
         params,
     )
+    months = _q(
+        conn,
+        f"""
+        with m as ({base})
+        select to_char(txn_date, 'YYYY-MM') as month, count(*) as n from m
+        where txn_date is not null group by 1 order by 1
+        """,
+        params,
+    )
     undated = 0
     if start or end:
         undated_where = [w for w in where if "txn_date" not in w] + ["t.txn_date is null"]
@@ -732,6 +763,7 @@ def transactions(
         "totals_by_currency": totals,
         "fees_by_currency": fees,
         "quantity_by_symbol": qty,
+        "count_by_month": months,
         "undated_excluded": undated,
         "transactions": rows,
     }

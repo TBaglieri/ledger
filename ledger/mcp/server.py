@@ -102,8 +102,9 @@ def create_server(url: str | None = None) -> MCPServer:
             return _dump(accts)
 
     @server.tool()
-    def get_holdings(date: str, account: str | None = None) -> str:
-        """Positions, cash and value per currency on a date (ISO YYYY-MM-DD).
+    def get_holdings(date: str | None = None, account: str | None = None) -> str:
+        """Positions, cash and value per currency on a date (ISO YYYY-MM-DD). Omit date to
+        see each account at its own latest date (each row's `date` says which).
 
         Statement accounts use the latest holdings snapshot on or before the date; cash and
         a total are given only when cash is stated on that snapshot date (otherwise the
@@ -111,7 +112,7 @@ def create_server(url: str | None = None) -> MCPServer:
         accounts show positions derived from transactions, valued at the last trade price
         (value null = unpriced). status 'out_of_coverage' means no data for that date.
         `account` is an account number or institution name; omit for all accounts."""
-        on = _date(date, "date")
+        on = _date(date, "date") if date else None
         with connect() as conn:
             acct = resolve_account(conn, account)
             holdings = an.holdings_on(conn, on, acct)
@@ -130,17 +131,22 @@ def create_server(url: str | None = None) -> MCPServer:
         start_date: str | None = None,
         end_date: str | None = None,
         flagged_only: bool = False,
+        account_kind: str | None = None,
         limit: int = 100,
     ) -> str:
         """Transactions matching all given filters, oldest first, plus totals computed in
         SQL over ALL matches: count, sum of amount per currency, sum of fee per fee
-        currency, and sum of quantity per symbol. Use these totals instead of adding rows.
+        currency, sum of quantity per symbol, and count of dated rows per month. Use these
+        totals instead of adding rows. account_kind 'transaction_only' keeps exchange
+        accounts, 'statement' keeps brokerage statement accounts.
         type is one of: buy, sell, dividend, interest, deposit, withdrawal, fee,
         transfer_in, transfer_out, split, reward. Dates are inclusive ISO dates; date
         filters drop undated rows (counted in undated_excluded). flagged_only keeps rows
         with validation issues. Each row lists its issues and its source location."""
         if type is not None and type not in TXN_TYPES:
             raise ToolError(f"type must be one of {', '.join(TXN_TYPES)}")
+        if account_kind not in (None, "statement", "transaction_only"):
+            raise ToolError("account_kind must be 'statement' or 'transaction_only'")
         start = _date(start_date, "start_date") if start_date else None
         end = _date(end_date, "end_date") if end_date else None
         with connect() as conn:
@@ -153,6 +159,7 @@ def create_server(url: str | None = None) -> MCPServer:
                     start=start,
                     end=end,
                     flagged_only=flagged_only,
+                    kind=account_kind,
                     limit=max(1, min(limit, 500)),
                 )
             )
@@ -172,14 +179,15 @@ def create_server(url: str | None = None) -> MCPServer:
             return _dump(an.performance(conn, start, end, resolve_account(conn, account)))
 
     @server.tool()
-    def get_exposure(by: str, date: str) -> str:
+    def get_exposure(by: str, date: str | None = None) -> str:
         """Breakdown of all priced positions and cash on a date, grouped by 'asset_class',
         'security', 'account' or 'currency', separately per currency, with each group's
         value and percent of that currency's total. Unpriced positions and accounts with no
-        data on that date are listed separately."""
+        data on that date are listed separately. Omit date to use each account's own
+        latest date (dates_used lists them)."""
         if by not in an.EXPOSURE_DIMENSIONS:
             raise ToolError(f"by must be one of {', '.join(an.EXPOSURE_DIMENSIONS)}")
-        on = _date(date, "date")
+        on = _date(date, "date") if date else None
         with connect() as conn:
             return _dump(an.exposure(conn, by, on))
 

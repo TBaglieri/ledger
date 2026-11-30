@@ -189,7 +189,9 @@ def _truth_value_on(f: dict[str, Any], on: date) -> dict[str, Decimal]:
     the latest snapshot on or before `on` plus cash only if stated on that snapshot's date
     (D-15, D-20); derived positions at last trade price plus derived cash for exchange
     accounts; nothing outside coverage (D-28)."""
-    if not (f["period"]["start"] <= on.isoformat() <= f["period"]["end"]):
+    # Coverage = statement period plus any holdings snapshot dates (D-28).
+    start = min([f["period"]["start"], *(h["as_of"] for h in f["holdings"])])
+    if not (start <= on.isoformat() <= f["period"]["end"]):
         return {}
     out: dict[str, Decimal] = {}
     if f["file_type"] == "pdf":
