@@ -35,9 +35,12 @@ E2E_DIR = Path(__file__).resolve().parent
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    # Every test in tests/e2e is an e2e test, even if its author forgot the marker.
+    # Any test here that starts servers or a browser is e2e, even if the marker was forgotten.
+    # Pure helpers (e.g. test_truth_oracle.py) stay in the default run so CI checks them.
+    browser = {"page", "dashboard", "base_url", "api_url", "web_dist", "e2e_database_url"}
     for item in items:
-        if E2E_DIR in Path(str(item.fspath)).resolve().parents:
+        in_dir = E2E_DIR in Path(str(item.fspath)).resolve().parents
+        if in_dir and browser & set(getattr(item, "fixturenames", ())):
             item.add_marker(pytest.mark.e2e)
 
 
