@@ -416,7 +416,7 @@
         "Run `uv run python -m evals.run` with no API key; it exits 0 and reports/eval_results.md explains how to run it.",
         "If ANTHROPIC_API_KEY is available: run it for real; reports/eval_results.md has the accuracy table and failure analysis."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "W-01",
