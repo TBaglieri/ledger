@@ -83,3 +83,25 @@ Format:
 - Files: fixtures/generate.py, fixtures/holdout/**, fixtures/README.md, fixtures/truth/schema.json, fixtures/truth/SCHEMA.md, tests/fixtures/conftest.py, tests/fixtures/test_holdout.py, tests/fixtures/test_{schema,provenance,arithmetic,csv,issues,determinism}.py
 - Tests: generate.py run twice → git status --porcelain fixtures/ empty; uv run pytest tests/fixtures -q -k holdout → 77 passed; tests/fixtures → 165 passed; ruff clean on my paths. Subtotals and closing cash hand-checked (NB 3120.31, CB 1334.23, HP 4990.37).
 - Problems / notes: ingest's loader only scans fixtures/statements/ and qa's oracle only fixtures/truth/*.json, so neither picks up the held-out files. The full suite currently has 6 failures outside my area (CAD/mini data in analytics/evals/e2e oracle), not caused by fixtures. Fixed a test assumption (llm prose quantity can be negative).
+
+## 2026-11-30 · ingest · I-02, I-05 · done
+- What: BaseStatementParser + ParserRegistry (clear UnknownFormatError / AmbiguousFormatError), truth-aligned dataclasses with validated Provenance. LLM fallback: unparsed sections only, structured JSON output validated again in code, .cache/llm/ keyed by sha256(model, prompt version, system, prompt), llm_unavailable without a key, server-side refusal fallback with the serving model recorded.
+- Files: ledger/ingest/{base,models,registry,llm_fallback}.py, tests/ingest/test_interface.py, tests/ingest/test_llm_fallback.py
+- Tests: uv run pytest tests/ingest -q -k interface → pass; -k llm (with and without ANTHROPIC_API_KEY) → pass
+
+## 2026-11-30 · ingest · I-03, I-04 · done
+- What: CSV parsers (pandas, physical-line provenance, refuses row/line drift) for Bluefin (offset tz, embedded fee), Tidewater (naive UTC+8, fee in TDC), Kestrel (Z, separate fee). Rule-based PDF parsers for Northbridge, Cascade and Harbor Point on a shared engine: explicit boilerplate patterns; unmatched lines become UnparsedSections (D-25).
+- Files: ledger/ingest/parsers/*, tests/ingest/test_csv_parsers.py, tests/ingest/test_pdf_parsers.py, tests/ingest/truth_helpers.py
+- Tests: -k csv → 9 passed (all fields exact incl. timestamp_utc, fee, location, raw_text); -k pdf → 13 passed; Harbor Point corporate-actions prose reported as unparsed p3 lines 6-9.
+
+## 2026-11-30 · ingest · I-06, I-07 · done
+- What: loader CLI `python -m ledger.ingest load <dir>` (reads <dir>/statements only, never holdout/ per D-24; per-file replace; per-file error isolation; runs validation). Validation engine: 7 checks as pure functions + DB runner that only replaces its own rows.
+- Files: ledger/ingest/{loader,__main__}.py, ledger/validate/*, migrations/versions/0003_*, tests/ingest/test_loader*.py, tests/validate/*
+- Tests: ./init.sh → exit 0; second load → identical counts in all 8 tables; -k loader → 13 passed; tests/validate → 20 passed. Validation finds exactly the 7 truth expected_issues at their locations, plus 1 llm_unavailable (D-26).
+- Problems / notes: fixed QA BUG-003/005/009/010/012/013/014 (tests/ingest/test_bugfixes.py). Decisions D-25..D-27.
+
+## 2026-11-30 · ingest · I-08, I-09 · done
+- What: accuracy report (per field, per method, missed/spurious/wrong lists). Rule extraction is 93/93 records exact; llm recall 0/1 without a key. LLM schema gained split_ratio/counterparty_account_id. ledger/db/SCHEMA.md documents every table plus tested example SQL.
+- Files: ledger/ingest/accuracy.py, reports/extraction_accuracy.md, ledger/db/SCHEMA.md
+- Tests: uv run python -m ledger.ingest.accuracy → report written; -k accuracy → 4 passed (hand-computed example). Example queries run on the dev DB → rows.
+- Announcement: schema STABLE, sent to web and to the lead (lead forwards to analyst, who isn't addressable from ingest).
