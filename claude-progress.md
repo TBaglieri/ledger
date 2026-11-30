@@ -166,3 +166,4 @@ Format:
 - Files: tests/e2e/test_dashboard.py, tests/e2e/_static_proxy.py, tests/e2e/conftest.py, tests/e2e/truth_oracle.py, reports/bugs.md, DECISIONS.md (D-30), feature_list.json (Q-01..Q-04)
 - Tests: uv run pytest -q → 566 passed; uv run pytest -m e2e -q → 9 passed; ruff clean; CI green
 - Problems / notes: 21 bugs filed over the night (incl. BUG-016/017 that were QA's own), all fixed. Worktree and test cluster removed; 0 leftover ledger_t_ DBs; disk ~1.5 GiB free.
+- Correction to the entry above: 20 bugs were filed (BUG-001..BUG-020), not 21; all fixed.
