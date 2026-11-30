@@ -513,7 +513,7 @@
       "steps": [
         "Run `uv run playwright install chromium` once, then `uv run pytest -m e2e -q -k smoke`; the dashboard loads with no console errors."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "Q-02",
