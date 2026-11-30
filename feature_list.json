@@ -175,7 +175,7 @@
         "Run `uv run pytest tests/ingest -q -k llm`; tests with a fake Anthropic client confirm: only unparsed sections are sent, output is schema-validated, a second call hits the cache with no API call, and values are labeled llm.",
         "Run the same tests with ANTHROPIC_API_KEY unset; the no-key path records llm_unavailable instead of raising or guessing."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-06",
