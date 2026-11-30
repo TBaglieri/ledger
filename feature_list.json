@@ -336,7 +336,7 @@
         "Confirm by test that no function returns a total mixing two currencies, and that an unpriced derived position has value null (not 0).",
         "Confirm by grep that ledger/mcp/ and api/ import ledger.analytics for these numbers rather than re-implementing them."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-02",

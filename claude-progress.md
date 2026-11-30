@@ -117,3 +117,6 @@ Format:
 - Files: ledger/mcp/__init__.py, __main__.py, server.py; tests/mcp/test_server.py
 - Tests: uv run pytest tests/mcp -q -k 'accounts or holdings' → 13 passed (incl. a write through the server connection → ReadOnlySqlTransaction); -k 'transactions or performance or exposure' → 18 passed; -k 'issues or trace' → 10 passed; stdio subprocess test → passed. Expected values come from fixtures/truth via build_expected helpers.
 - Problems / notes: LLM-only truth rows (the VTRB split, hp-t013) are absent without an API key; count tests assert rule rows ⊆ stored ⊆ truth.
+
+## 2026-11-30 · analyst · AN-07 · done
+- Tests: uv run pytest tests/analytics -q → 32 passed; currency-mixing and unpriced=null tests pass; grep shows ledger/mcp/server.py and api/{backend,service,main,models}.py use ledger.analytics (api/service.py only sums analytics' per-currency account totals within one currency).
