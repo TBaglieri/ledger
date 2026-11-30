@@ -25,3 +25,17 @@ class McpExecutor:
         if not parts and result.structured_content is not None:
             parts = [json.dumps(result.structured_content)]
         return "\n".join(parts), bool(result.is_error)
+
+
+def server_tool_names() -> list[str]:
+    """The Ledger MCP server's tool names, asked of the server itself (no DB connection is
+    opened to list tools), so reports never hardcode the tool list."""
+    import asyncio
+
+    from ledger.mcp.server import create_server
+
+    async def go() -> list[str]:
+        async with Client(create_server("postgresql://localhost/unused")) as c:
+            return [t.name for t in (await c.list_tools()).tools]
+
+    return asyncio.run(go())

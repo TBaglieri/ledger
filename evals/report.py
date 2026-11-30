@@ -47,9 +47,9 @@ Regenerate the questions after fixture changes with `uv run python evals/build_e
 
 SCORING = """## How answers are scored
 
-Claude gets the question, a system prompt and the read-only Ledger MCP tools, and must
-finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`, `explanation`). The
-scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
+Claude gets the question, a system prompt and the read-only Ledger MCP tools ({tools}),
+and must finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`,
+`explanation`). The scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
 
 - **number**: exactly one number is read from `answer` (handles `$`, commas, `(1.00)`, `-$5`)
   and compared as a Decimal within the question's stated tolerance (money: 0.005).
@@ -59,6 +59,13 @@ scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
   I-don't-know phrase. A concrete value given to an unknown question is a `hallucinated`
   failure.
 """
+
+
+def _scoring() -> str:
+    from evals.mcp_tools import server_tool_names
+
+    names = server_tool_names()
+    return SCORING.format(tools=f"{len(names)}: " + ", ".join(f"`{n}`" for n in names))
 
 
 def _gap_text(qs: list[Question]) -> str:
@@ -111,7 +118,7 @@ def render_not_run(reason: str, questions: list[Question]) -> str:
             "",
             *table,
             "",
-            SCORING,
+            _scoring(),
             _gap_text(questions),
             HOW_TO_RUN,
         ]
@@ -181,7 +188,7 @@ def render_results(results: list[QuestionResult], *, model: str, started: str) -
         *_analysis(results),
         "",
         _gap_text([r.question for r in results]),
-        SCORING,
+        _scoring(),
         HOW_TO_RUN,
     ]
     return "\n".join(lines)

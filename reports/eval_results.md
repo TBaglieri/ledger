@@ -21,9 +21,9 @@ What is verified without a key:
 
 ## How answers are scored
 
-Claude gets the question, a system prompt and the read-only Ledger MCP tools, and must
-finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`, `explanation`). The
-scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
+Claude gets the question, a system prompt and the read-only Ledger MCP tools (8: `list_accounts`, `get_holdings`, `get_transactions`, `get_performance`, `get_exposure`, `get_portfolio_totals`, `get_validation_issues`, `trace_value`),
+and must finish by calling a `submit_answer` tool (`answer`, `unit`, `is_unknown`,
+`explanation`). The scorer (`evals/scoring.py`) is deterministic, with no LLM judge:
 
 - **number**: exactly one number is read from `answer` (handles `$`, commas, `(1.00)`, `-$5`)
   and compared as a Decimal within the question's stated tolerance (money: 0.005).

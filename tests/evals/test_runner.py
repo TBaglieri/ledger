@@ -306,3 +306,13 @@ def test_runner_end_to_end_over_stdio_with_fake_model(loaded_db_url: str) -> Non
     assert res.score.correct, res.score.detail
     assert res.outcome.tool_calls == ["list_accounts"]
     assert any(t["name"] == "get_holdings" for t in llm.calls[0]["tools"])
+
+
+def test_runner_report_lists_the_servers_real_tools() -> None:
+    from evals.mcp_tools import server_tool_names
+
+    names = server_tool_names()
+    assert "get_portfolio_totals" in names and "trace_value" in names
+    md = render_not_run("x", [q("number", "1")])
+    assert f"({len(names)}: " in md
+    assert all(f"`{n}`" in md for n in names)
