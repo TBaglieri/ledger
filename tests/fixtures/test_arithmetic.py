@@ -5,7 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
 
-from tests.fixtures.conftest import load_truths, pdf_lines, pdf_truths
+from tests.fixtures.conftest import every_pdf_truth, every_truth, load_truths, pdf_lines
 
 CENT = Decimal("0.01")
 
@@ -14,7 +14,7 @@ def _c(x: Decimal) -> Decimal:
     return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-@pytest.mark.parametrize("truth", pdf_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_pdf_truth(), ids=lambda t: t["source_file"])
 def test_arithmetic_cash_reconciles_except_documented_failure(truth):
     ob, cb = truth["opening_balance"], truth["closing_balance"]
     computed = Decimal(ob["amount"]) + sum(
@@ -37,13 +37,13 @@ def test_arithmetic_exactly_one_reconciliation_failure_overall():
     assert len(recon) == 1
 
 
-@pytest.mark.parametrize("truth", pdf_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_pdf_truth(), ids=lambda t: t["source_file"])
 def test_arithmetic_holding_market_values(truth):
     for h in truth["holdings"]:
         assert Decimal(h["market_value"]) == _c(Decimal(h["quantity"]) * Decimal(h["price"]))
 
 
-@pytest.mark.parametrize("truth", pdf_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_pdf_truth(), ids=lambda t: t["source_file"])
 def test_arithmetic_snapshot_totals_printed_in_pdf(truth):
     text = "\n".join(ln for page in pdf_lines(truth) for ln in page)
     by_date: dict[str, Decimal] = defaultdict(Decimal)
@@ -53,7 +53,7 @@ def test_arithmetic_snapshot_totals_printed_in_pdf(truth):
         assert f"{total:,.2f}" in text
 
 
-@pytest.mark.parametrize("truth", pdf_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_pdf_truth(), ids=lambda t: t["source_file"])
 def test_arithmetic_closing_positions_follow_from_transactions(truth):
     start, end = truth["period"]["start"], truth["period"]["end"]
     opening = defaultdict(Decimal)
@@ -71,8 +71,9 @@ def test_arithmetic_closing_positions_follow_from_transactions(truth):
     assert expected == dict(closing)
 
 
-def test_arithmetic_trade_amounts():
-    for truth in load_truths():
+@pytest.mark.parametrize("truth", every_truth(), ids=lambda t: t["source_file"])
+def test_arithmetic_trade_amounts(truth):
+    if True:
         for t in truth["transactions"]:
             if t["type"] not in ("buy", "sell"):
                 continue
@@ -82,8 +83,9 @@ def test_arithmetic_trade_amounts():
             assert Decimal(t["amount"]) == _c(-(q * p) - fee), t["id"]
 
 
-def test_arithmetic_non_trade_amount_signs():
-    for truth in load_truths():
+@pytest.mark.parametrize("truth", every_truth(), ids=lambda t: t["source_file"])
+def test_arithmetic_non_trade_amount_signs(truth):
+    if True:
         for t in truth["transactions"]:
             a = Decimal(t["amount"])
             if t["type"] in ("deposit", "transfer_in", "dividend", "interest"):

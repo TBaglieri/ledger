@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tests.fixtures.conftest import FIXTURES, ROOT
 
-GENERATED = ["statements", "truth", "reference", "README.md"]
+GENERATED = ["statements", "truth", "reference", "holdout", "README.md"]
 
 
 def _tree(root: Path) -> dict[str, bytes]:

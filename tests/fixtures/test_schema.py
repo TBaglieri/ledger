@@ -5,7 +5,13 @@ import json
 import jsonschema
 import pytest
 
-from tests.fixtures.conftest import TRUTH_DIR, truth_paths
+from tests.fixtures.conftest import (
+    ROOT,
+    TRUTH_DIR,
+    every_truth,
+    holdout_truth_paths,
+    truth_paths,
+)
 
 REQUIRED_DOC_FIELDS = [
     "source_file",
@@ -37,13 +43,16 @@ def test_schema_doc_mentions_every_contract_field():
     assert not missing, missing
 
 
-@pytest.mark.parametrize("path", truth_paths(), ids=lambda p: p.name)
+@pytest.mark.parametrize(
+    "path", truth_paths() + holdout_truth_paths(), ids=lambda p: p.relative_to(ROOT).as_posix()
+)
 def test_schema_truth_file_validates(path, schema):
     jsonschema.Draft202012Validator(schema).validate(json.loads(path.read_text()))
 
 
-def test_schema_ids_unique_and_issue_refs_resolve(truths):
-    for t in truths:
+@pytest.mark.parametrize("t", every_truth(), ids=lambda t: t["source_file"])
+def test_schema_ids_unique_and_issue_refs_resolve(t):
+    if True:
         ids = [r["id"] for r in t["transactions"] + t["holdings"]]
         assert len(ids) == len(set(ids)), t["source_file"]
         known = set(ids) | {"closing_balance", "opening_balance"}

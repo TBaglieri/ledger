@@ -29,6 +29,30 @@ def schema() -> dict:
     return json.loads((TRUTH_DIR / "schema.json").read_text())
 
 
+HOLDOUT_TRUTH_DIR = FIXTURES / "holdout" / "truth"
+
+
+def holdout_truth_paths() -> list[Path]:
+    return sorted(HOLDOUT_TRUTH_DIR.glob("*.json"))
+
+
+def holdout_truths() -> list[dict]:
+    return [json.loads(p.read_text()) for p in holdout_truth_paths()]
+
+
+def every_truth() -> list[dict]:
+    """Dev + held-out truth (for per-file checks; parametrize ids contain 'holdout')."""
+    return load_truths() + holdout_truths()
+
+
+def every_pdf_truth() -> list[dict]:
+    return [t for t in every_truth() if t["file_type"] == "pdf"]
+
+
+def every_csv_truth() -> list[dict]:
+    return [t for t in every_truth() if t["file_type"] == "csv"]
+
+
 def pdf_truths() -> list[dict]:
     return [t for t in load_truths() if t["file_type"] == "pdf"]
 

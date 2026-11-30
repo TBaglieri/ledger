@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from tests.fixtures.conftest import STATEMENTS_DIR, csv_lines, csv_truths
+from tests.fixtures.conftest import STATEMENTS_DIR, csv_lines, csv_truths, every_csv_truth
 
 
 def test_csv_at_least_three_from_three_exchanges():
@@ -24,7 +24,7 @@ def test_csv_timezone_conventions_and_fee_formats():
     assert {t["fee_format"] for t in ts} >= {"separate_column", "embedded_in_amount", "other_asset"}
 
 
-@pytest.mark.parametrize("truth", csv_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_csv_truth(), ids=lambda t: t["source_file"])
 def test_csv_every_record_has_timestamp_utc_matching_its_raw_timestamp(truth):
     zone = ZoneInfo(truth["timezone"])
     for t in truth["transactions"]:

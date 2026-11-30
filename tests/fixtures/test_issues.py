@@ -5,7 +5,9 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from tests.fixtures.conftest import FIXTURES, load_truths
+import pytest
+
+from tests.fixtures.conftest import FIXTURES, every_truth, load_truths
 
 REQUIRED = {"duplicate", "missing_date", "reconciliation", "unknown_security", "currency_mismatch"}
 
@@ -65,8 +67,9 @@ def _recompute(truth: dict) -> set[tuple[str, str]]:
     return found
 
 
-def test_issues_expected_list_matches_independent_recomputation():
-    for t in load_truths():
+@pytest.mark.parametrize("t", every_truth(), ids=lambda t: t["source_file"])
+def test_issues_expected_list_matches_independent_recomputation(t):
+    if True:
         expected = {(i["check"], i["record_id"]) for i in t["expected_issues"]}
         assert _recompute(t) == expected, t["source_file"]
 

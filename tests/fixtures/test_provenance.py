@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation
 
 import pytest
 
-from tests.fixtures.conftest import all_records, csv_lines, load_truths, pdf_lines
+from tests.fixtures.conftest import all_records, csv_lines, every_truth, pdf_lines
 
 NUM = re.compile(r"\(?-?\$?[0-9][0-9,]*(?:\.[0-9]+)?\)?-?")
 
@@ -34,7 +34,7 @@ def _text_at(truth: dict, loc: dict, n_lines: int) -> str:
     return csv_lines(truth)[loc["line_or_row"] - 1]
 
 
-@pytest.mark.parametrize("truth", load_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_truth(), ids=lambda t: t["source_file"])
 def test_provenance_raw_text_found_at_location(truth):
     recs = all_records(truth)
     if truth["account"].get("location"):
@@ -44,7 +44,7 @@ def test_provenance_raw_text_found_at_location(truth):
         assert _text_at(truth, r["location"], n) == r["raw_text"], (r.get("id"), r["location"])
 
 
-@pytest.mark.parametrize("truth", load_truths(), ids=lambda t: t["source_file"])
+@pytest.mark.parametrize("truth", every_truth(), ids=lambda t: t["source_file"])
 def test_provenance_values_visible_in_raw_text(truth):
     for r in truth["transactions"]:
         if r["extraction_hint"] != "rule":
@@ -74,10 +74,16 @@ def test_provenance_values_visible_in_raw_text(truth):
 
 
 def test_provenance_llm_record_text_states_its_values():
-    for truth in load_truths():
+    for truth in every_truth():
         for r in truth["transactions"]:
             if r["extraction_hint"] == "llm":
                 text = r["raw_text"]
                 assert r["symbol"] in text
-                assert Decimal(r["quantity"]) in _numbers(text)
+                nums = _numbers(text)
+                assert abs(Decimal(r["quantity"])) in nums, r["id"]
+                for f in ("price", "fee"):
+                    if r[f] is not None:
+                        assert Decimal(r[f]) in nums, (r["id"], f)
+                if Decimal(r["amount"]) != 0:
+                    assert abs(Decimal(r["amount"])) in nums, r["id"]
                 assert r["date_raw"] in text
