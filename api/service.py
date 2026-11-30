@@ -3,7 +3,8 @@
 No portfolio math lives here (D-16): values, totals, valuation and exposure come from analytics.
 This layer selects which dates to ask for, adds labels, and annotates refs with how they were
 extracted and which validation issues touch them. The one exception is ``_portfolio_totals``:
-a per-currency sum of account totals that analytics computed, never across currencies (D-14).
+on a single as-of date, a per-currency sum of the account totals analytics computed. It never
+crosses currencies (D-14) or dates (D-33).
 """
 
 from __future__ import annotations
@@ -154,7 +155,8 @@ def _account_holdings(h: Row, v: Row, meta: dict[str, Row]) -> AccountHoldings:
     )
 
 
-def _portfolio_totals(accts: list[AccountHoldings]) -> list[PortfolioTotal]:
+def _portfolio_totals(accts: list[AccountHoldings], on: date) -> list[PortfolioTotal]:
+    """Per-currency sum of account totals on one date. Only called in as_of mode (D-33)."""
     by_cur: dict[str, list[tuple[AccountHoldings, Decimal | None]]] = defaultdict(list)
     for a in accts:
         if a.status != "ok":
@@ -174,8 +176,7 @@ def _portfolio_totals(accts: list[AccountHoldings]) -> list[PortfolioTotal]:
                 complete=not incomplete,
                 account_ids=sorted({a.account_id for a, _ in entries}),
                 incomplete_account_ids=incomplete,
-                date_min=min(a.date for a, _ in entries),
-                date_max=max(a.date for a, _ in entries),
+                date=on,
             )
         )
     return out
@@ -209,7 +210,9 @@ def holdings(backend: Backend, on: date | None, account_id: int | None) -> Holdi
         mode="latest" if on is None else "as_of",
         date=on,
         accounts=accts,
-        totals=_portfolio_totals(accts),
+        totals=[] if on is None else _portfolio_totals(accts, on),
+        accounts_with_data=sum(1 for a in accts if a.status == "ok"),
+        account_count=len(accts),
     )
 
 

@@ -131,29 +131,31 @@ def test_holdings_as_of_marks_out_of_coverage(client: TestClient) -> None:
             assert a["positions"] == [] and a["cash"] == [] and a["totals"] == []
 
 
-def test_portfolio_totals_are_per_currency(client: TestClient) -> None:
+def test_latest_mode_has_no_cross_date_total(client: TestClient) -> None:
+    """Latest mode values each account on its own date, so there is no portfolio total (D-33)."""
     body = client.get("/api/holdings").json()
+    assert body["totals"] == []
+    assert body["accounts_with_data"] == body["account_count"] == 6
+
+
+def test_as_of_totals_are_per_currency_over_accounts_with_data(client: TestClient) -> None:
+    body = client.get("/api/holdings", params={"date": "2026-07-30"}).json()
+    ok = [a for a in body["accounts"] if a["status"] == "ok"]
+    assert body["accounts_with_data"] == len(ok) < body["account_count"]
     totals = {t["currency"]: t for t in body["totals"]}
-    assert "USD" in totals
+    # Kestrel's EUR row gives a separate EUR figure; it is never added into USD (D-14).
+    assert set(totals) == {"USD", "EUR"}
     for cur, t in totals.items():
+        assert t["date"] == "2026-07-30"
         parts = [
             dec(x["total"])
-            for a in body["accounts"]
+            for a in ok
             for x in a["totals"]
-            if x["currency"] == cur and x["total"] is not None and a["status"] == "ok"
+            if x["currency"] == cur and x["total"] is not None
         ]
         assert dec(t["total"]) == sum(parts, Decimal(0))
-        assert t["date_min"] <= t["date_max"]
-    # Kestrel's EUR row produces a separate EUR figure; it is never added into USD.
-    assert "EUR" in totals
-
-
-def test_portfolio_total_incomplete_when_an_account_is(client: TestClient) -> None:
-    body = client.get("/api/holdings").json()
-    usd = next(t for t in body["totals"] if t["currency"] == "USD")
-    incomplete = {a["account_id"] for a in body["accounts"] if not a["complete"]}
-    assert set(usd["incomplete_account_ids"]) <= incomplete | set(usd["account_ids"])
-    assert usd["complete"] == (not usd["incomplete_account_ids"])
+        assert set(t["account_ids"]) <= {a["account_id"] for a in ok}
+        assert t["complete"] == (not t["incomplete_account_ids"])
 
 
 def test_positions_carry_extraction_and_issue_meta(client: TestClient) -> None:
@@ -305,11 +307,6 @@ def test_validation_issues(client: TestClient) -> None:
         assert client.get(f"/api/provenance/{kind}/{rid}").status_code == 200
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="analytics.validation_issues doesn't join source_files for issues without a "
-    "provenance row (reported to analyst); re-record when fixed",
-)
 def test_file_level_issues_name_their_file(client: TestClient) -> None:
     """Issues without a record (llm_unavailable with no API key, D-02) must still say which
     file they are about."""

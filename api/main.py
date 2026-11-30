@@ -33,7 +33,7 @@ MAX_TRANSACTIONS = 1000
 
 
 def default_backend() -> Backend:
-    choice = os.environ.get("LEDGER_API_BACKEND", "recorded")
+    choice = os.environ.get("LEDGER_API_BACKEND", "postgres")
     if choice == "postgres":
         return PostgresBackend()
     if choice == "recorded":

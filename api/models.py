@@ -131,15 +131,18 @@ class PortfolioTotal(_Model):
     complete: bool  # False if any account in this currency has an unknown total or unpriced pos.
     account_ids: list[int]
     incomplete_account_ids: list[int]
-    date_min: date
-    date_max: date
+    date: date
 
 
 class HoldingsResponse(_Model):
     mode: Literal["latest", "as_of"]
     date: date | None  # requested date (as_of mode); None in latest mode
     accounts: list[AccountHoldings]
+    # Per-currency totals, only in as_of mode and only over accounts with data on that date.
+    # Latest mode values accounts on different dates, so it has no totals (D-33).
     totals: list[PortfolioTotal]
+    accounts_with_data: int  # accounts whose status is "ok"
+    account_count: int
 
 
 class SeriesPoint(_Model):

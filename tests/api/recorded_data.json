@@ -579,15 +579,31 @@
 {
 "account_id": 3,
 "account_number": "HP-88-310572",
-"by_currency": [],
+"by_currency": [
+{
+"cash": null,
+"currency": "USD",
+"refs": [
+"holding:5",
+"holding:6",
+"holding:7"
+],
+"securities_value": {
+"$dec": "12833.10"
+},
+"total": null
+}
+],
 "complete": false,
 "date": {
 "$date": "2026-03-31"
 },
 "institution": "Harbor Point Investments",
 "kind": "statement",
-"snapshot_as_of": null,
-"status": "out_of_coverage",
+"snapshot_as_of": {
+"$date": "2026-03-31"
+},
+"status": "ok",
 "unpriced": []
 },
 {
@@ -825,7 +841,7 @@
 "total": null
 }
 ],
-"complete": true,
+"complete": false,
 "date": {
 "$date": "2026-04-28"
 },
@@ -960,7 +976,7 @@
 "total": null
 }
 ],
-"complete": true,
+"complete": false,
 "date": {
 "$date": "2026-04-30"
 },
@@ -1155,7 +1171,7 @@
 "total": null
 }
 ],
-"complete": true,
+"complete": false,
 "date": {
 "$date": "2026-05-31"
 },
@@ -1293,7 +1309,7 @@
 "total": null
 }
 ],
-"complete": true,
+"complete": false,
 "date": {
 "$date": "2026-06-01"
 },
@@ -2208,7 +2224,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "institution": "Harbor Point Investments",
 "kind": "statement",
@@ -2270,6 +2286,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
 "$dec": "100.00"
@@ -2290,6 +2307,11 @@
 "date": {
 "$date": "2026-01-05"
 },
+"dates_used": [
+{
+"$date": "2026-01-05"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -2297,6 +2319,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"account\", \"2026-01-31\"], {}]": {
@@ -2306,6 +2329,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
 "$dec": "100.00"
@@ -2332,6 +2356,11 @@
 "date": {
 "$date": "2026-01-31"
 },
+"dates_used": [
+{
+"$date": "2026-01-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -2339,6 +2368,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"account\", \"2026-02-03\"], {}]": {
@@ -2348,6 +2378,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
 "$dec": "62.12"
@@ -2369,6 +2400,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "37.88"
@@ -2392,12 +2424,18 @@
 "date": {
 "$date": "2026-02-03"
 },
+"dates_used": [
+{
+"$date": "2026-02-03"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"account\", \"2026-02-28\"], {}]": {
@@ -2407,6 +2445,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
 "$dec": "53.36"
@@ -2430,6 +2469,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "46.64"
@@ -2457,12 +2497,18 @@
 "date": {
 "$date": "2026-02-28"
 },
+"dates_used": [
+{
+"$date": "2026-02-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"account\", \"2026-03-31\"], {}]": {
@@ -2472,9 +2518,10 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 5,
 "key": "Northbridge Securities LLC NB-4471-2093",
 "percent": {
-"$dec": "62.18"
+"$dec": "44.69"
 },
 "refs": [
 "holding:13",
@@ -2489,9 +2536,25 @@
 }
 },
 {
+"account_id": 3,
+"key": "Harbor Point Investments HP-88-310572",
+"percent": {
+"$dec": "28.13"
+},
+"refs": [
+"holding:5",
+"holding:6",
+"holding:7"
+],
+"value": {
+"$dec": "12833.10"
+}
+},
+{
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
-"$dec": "19.53"
+"$dec": "14.04"
 },
 "refs": [
 "transaction:2",
@@ -2518,9 +2581,10 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
-"$dec": "18.29"
+"$dec": "13.14"
 },
 "refs": [
 "transaction:63",
@@ -2545,17 +2609,37 @@
 }
 ],
 "total": {
-"$dec": "32784.14"
+"$dec": "45617.24"
 }
 }
 ],
 "date": {
 "$date": "2026-03-31"
 },
+"dates_used": [
+{
+"$date": "2026-03-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
-"Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": []
 },
@@ -2566,6 +2650,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 3,
 "key": "Harbor Point Investments HP-88-310572",
 "percent": {
 "$dec": "59.45"
@@ -2580,6 +2665,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "27.78"
@@ -2607,6 +2693,7 @@
 }
 },
 {
+"account_id": 1,
 "key": "Bluefin Markets BFN-77219",
 "percent": {
 "$dec": "12.77"
@@ -2649,10 +2736,24 @@
 "date": {
 "$date": "2026-04-28"
 },
+"dates_used": [
+{
+"$date": "2026-04-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -2671,6 +2772,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 3,
 "key": "Harbor Point Investments HP-88-310572",
 "percent": {
 "$dec": "68.15"
@@ -2685,6 +2787,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "31.85"
@@ -2720,11 +2823,25 @@
 "date": {
 "$date": "2026-04-30"
 },
+"dates_used": [
+{
+"$date": "2026-04-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -2743,6 +2860,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 3,
 "key": "Harbor Point Investments HP-88-310572",
 "percent": {
 "$dec": "49.75"
@@ -2757,6 +2875,7 @@
 }
 },
 {
+"account_id": 2,
 "key": "Cascade Brokerage Services CB-5520-117",
 "percent": {
 "$dec": "25.65"
@@ -2773,6 +2892,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "24.59"
@@ -2811,10 +2931,31 @@
 "date": {
 "$date": "2026-05-31"
 },
+"dates_used": [
+{
+"$date": "2026-05-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -2833,6 +2974,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 3,
 "key": "Harbor Point Investments HP-88-310572",
 "percent": {
 "$dec": "47.25"
@@ -2847,6 +2989,7 @@
 }
 },
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "29.39"
@@ -2862,6 +3005,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "23.36"
@@ -2900,10 +3044,24 @@
 "date": {
 "$date": "2026-06-01"
 },
+"dates_used": [
+{
+"$date": "2026-06-01"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -2922,6 +3080,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 3,
 "key": "Harbor Point Investments HP-88-310572",
 "percent": {
 "$dec": "56.36"
@@ -2939,6 +3098,7 @@
 }
 },
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "24.30"
@@ -2957,6 +3117,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "19.33"
@@ -2999,10 +3160,24 @@
 "date": {
 "$date": "2026-06-30"
 },
+"dates_used": [
+{
+"$date": "2026-06-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+}
 ],
 "unpriced": [
 {
@@ -3021,6 +3196,7 @@
 "currency": "EUR",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "100.00"
@@ -3043,6 +3219,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "61.61"
@@ -3063,6 +3240,7 @@
 }
 },
 {
+"account_id": 6,
 "key": "Tidewater Coin Pte (fictional) TDW-6620",
 "percent": {
 "$dec": "38.39"
@@ -3109,12 +3287,18 @@
 "date": {
 "$date": "2026-07-30"
 },
+"dates_used": [
+{
+"$date": "2026-07-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": [
 {
 "account": "Tidewater Coin Pte (fictional) TDW-6620",
@@ -3132,6 +3316,7 @@
 "currency": "EUR",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "100.00"
@@ -3154,6 +3339,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "100.00"
@@ -3182,6 +3368,11 @@
 "date": {
 "$date": "2026-07-31"
 },
+"dates_used": [
+{
+"$date": "2026-07-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -3189,6 +3380,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"account\", \"2026-08-31\"], {}]": {
@@ -3198,6 +3390,7 @@
 "currency": "EUR",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "100.00"
@@ -3218,6 +3411,7 @@
 "currency": "USD",
 "groups": [
 {
+"account_id": 4,
 "key": "Kestrel Exchange KES-30418",
 "percent": {
 "$dec": "100.00"
@@ -3253,6 +3447,11 @@
 "date": {
 "$date": "2026-08-31"
 },
+"dates_used": [
+{
+"$date": "2026-08-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -3260,6 +3459,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-01-05\"], {}]": {
@@ -3289,6 +3489,11 @@
 "date": {
 "$date": "2026-01-05"
 },
+"dates_used": [
+{
+"$date": "2026-01-05"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -3296,6 +3501,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-01-31\"], {}]": {
@@ -3342,6 +3548,11 @@
 "date": {
 "$date": "2026-01-31"
 },
+"dates_used": [
+{
+"$date": "2026-01-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -3349,6 +3560,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-02-03\"], {}]": {
@@ -3402,12 +3614,18 @@
 "date": {
 "$date": "2026-02-03"
 },
+"dates_used": [
+{
+"$date": "2026-02-03"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-02-28\"], {}]": {
@@ -3467,12 +3685,18 @@
 "date": {
 "$date": "2026-02-28"
 },
+"dates_used": [
+{
+"$date": "2026-02-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-03-31\"], {}]": {
@@ -3482,9 +3706,25 @@
 "currency": "USD",
 "groups": [
 {
+"key": "equity",
+"percent": {
+"$dec": "35.13"
+},
+"refs": [
+"holding:6",
+"holding:7",
+"holding:14",
+"holding:15",
+"holding:16"
+],
+"value": {
+"$dec": "16025.85"
+}
+},
+{
 "key": "crypto",
 "percent": {
-"$dec": "34.12"
+"$dec": "24.52"
 },
 "refs": [
 "transaction:2",
@@ -3513,35 +3753,22 @@
 }
 },
 {
-"key": "equity",
-"percent": {
-"$dec": "19.84"
-},
-"refs": [
-"holding:14",
-"holding:15",
-"holding:16"
-],
-"value": {
-"$dec": "6505.35"
-}
-},
-{
 "key": "etf",
 "percent": {
-"$dec": "18.52"
+"$dec": "20.57"
 },
 "refs": [
+"holding:5",
 "holding:13"
 ],
 "value": {
-"$dec": "6073.10"
+"$dec": "9385.70"
 }
 },
 {
 "key": "bond",
 "percent": {
-"$dec": "15.21"
+"$dec": "10.93"
 },
 "refs": [
 "holding:17"
@@ -3553,7 +3780,7 @@
 {
 "key": "cash",
 "percent": {
-"$dec": "12.31"
+"$dec": "8.84"
 },
 "refs": [
 "transaction:1",
@@ -3577,17 +3804,37 @@
 }
 ],
 "total": {
-"$dec": "32784.14"
+"$dec": "45617.24"
 }
 }
 ],
 "date": {
 "$date": "2026-03-31"
 },
+"dates_used": [
+{
+"$date": "2026-03-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
-"Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": []
 },
@@ -3692,10 +3939,24 @@
 "date": {
 "$date": "2026-04-28"
 },
+"dates_used": [
+{
+"$date": "2026-04-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -3785,11 +4046,25 @@
 "date": {
 "$date": "2026-04-30"
 },
+"dates_used": [
+{
+"$date": "2026-04-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -3887,10 +4162,31 @@
 "date": {
 "$date": "2026-05-31"
 },
+"dates_used": [
+{
+"$date": "2026-05-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -3987,10 +4283,24 @@
 "date": {
 "$date": "2026-06-01"
 },
+"dates_used": [
+{
+"$date": "2026-06-01"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -4097,10 +4407,24 @@
 "date": {
 "$date": "2026-06-30"
 },
+"dates_used": [
+{
+"$date": "2026-06-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+}
 ],
 "unpriced": [
 {
@@ -4218,12 +4542,18 @@
 "date": {
 "$date": "2026-07-30"
 },
+"dates_used": [
+{
+"$date": "2026-07-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": [
 {
 "account": "Tidewater Coin Pte (fictional) TDW-6620",
@@ -4313,6 +4643,11 @@
 "date": {
 "$date": "2026-07-31"
 },
+"dates_used": [
+{
+"$date": "2026-07-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -4320,6 +4655,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"asset_class\", \"2026-08-31\"], {}]": {
@@ -4395,6 +4731,11 @@
 "date": {
 "$date": "2026-08-31"
 },
+"dates_used": [
+{
+"$date": "2026-08-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -4402,6 +4743,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-01-05\"], {}]": {
@@ -4431,6 +4773,11 @@
 "date": {
 "$date": "2026-01-05"
 },
+"dates_used": [
+{
+"$date": "2026-01-05"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -4438,6 +4785,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-01-31\"], {}]": {
@@ -4473,6 +4821,11 @@
 "date": {
 "$date": "2026-01-31"
 },
+"dates_used": [
+{
+"$date": "2026-01-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -4480,6 +4833,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-02-03\"], {}]": {
@@ -4522,12 +4876,18 @@
 "date": {
 "$date": "2026-02-03"
 },
+"dates_used": [
+{
+"$date": "2026-02-03"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-02-28\"], {}]": {
@@ -4576,12 +4936,18 @@
 "date": {
 "$date": "2026-02-28"
 },
+"dates_used": [
+{
+"$date": "2026-02-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-03-31\"], {}]": {
@@ -4614,6 +4980,9 @@
 "transaction:6",
 "transaction:7",
 "transaction:8",
+"holding:5",
+"holding:6",
+"holding:7",
 "holding:13",
 "holding:14",
 "holding:15",
@@ -4637,22 +5006,42 @@
 "transaction:65"
 ],
 "value": {
-"$dec": "32784.14"
+"$dec": "45617.24"
 }
 }
 ],
 "total": {
-"$dec": "32784.14"
+"$dec": "45617.24"
 }
 }
 ],
 "date": {
 "$date": "2026-03-31"
 },
+"dates_used": [
+{
+"$date": "2026-03-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
-"Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": []
 },
@@ -4724,10 +5113,24 @@
 "date": {
 "$date": "2026-04-28"
 },
+"dates_used": [
+{
+"$date": "2026-04-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -4784,11 +5187,25 @@
 "date": {
 "$date": "2026-04-30"
 },
+"dates_used": [
+{
+"$date": "2026-04-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -4853,10 +5270,31 @@
 "date": {
 "$date": "2026-05-31"
 },
+"dates_used": [
+{
+"$date": "2026-05-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -4920,10 +5358,24 @@
 "date": {
 "$date": "2026-06-01"
 },
+"dates_used": [
+{
+"$date": "2026-06-01"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -4997,10 +5449,24 @@
 "date": {
 "$date": "2026-06-30"
 },
+"dates_used": [
+{
+"$date": "2026-06-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+}
 ],
 "unpriced": [
 {
@@ -5096,12 +5562,18 @@
 "date": {
 "$date": "2026-07-30"
 },
+"dates_used": [
+{
+"$date": "2026-07-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": [
 {
 "account": "Tidewater Coin Pte (fictional) TDW-6620",
@@ -5169,6 +5641,11 @@
 "date": {
 "$date": "2026-07-31"
 },
+"dates_used": [
+{
+"$date": "2026-07-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -5176,6 +5653,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"currency\", \"2026-08-31\"], {}]": {
@@ -5240,6 +5718,11 @@
 "date": {
 "$date": "2026-08-31"
 },
+"dates_used": [
+{
+"$date": "2026-08-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -5247,6 +5730,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-01-05\"], {}]": {
@@ -5276,6 +5760,11 @@
 "date": {
 "$date": "2026-01-05"
 },
+"dates_used": [
+{
+"$date": "2026-01-05"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -5283,6 +5772,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-01-31\"], {}]": {
@@ -5340,6 +5830,11 @@
 "date": {
 "$date": "2026-01-31"
 },
+"dates_used": [
+{
+"$date": "2026-01-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
@@ -5347,6 +5842,7 @@
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-02-03\"], {}]": {
@@ -5433,12 +5929,18 @@
 "date": {
 "$date": "2026-02-03"
 },
+"dates_used": [
+{
+"$date": "2026-02-03"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-02-28\"], {}]": {
@@ -5531,12 +6033,18 @@
 "date": {
 "$date": "2026-02-28"
 },
+"dates_used": [
+{
+"$date": "2026-02-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (no_data_yet)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-03-31\"], {}]": {
@@ -5548,19 +6056,32 @@
 {
 "key": "BWTM",
 "percent": {
-"$dec": "18.52"
+"$dec": "20.57"
 },
 "refs": [
+"holding:5",
 "holding:13"
 ],
 "value": {
-"$dec": "6073.10"
+"$dec": "9385.70"
+}
+},
+{
+"key": "VTRB",
+"percent": {
+"$dec": "13.00"
+},
+"refs": [
+"holding:7"
+],
+"value": {
+"$dec": "5928.00"
 }
 },
 {
 "key": "BTC",
 "percent": {
-"$dec": "16.46"
+"$dec": "11.83"
 },
 "refs": [
 "transaction:2",
@@ -5574,9 +6095,22 @@
 }
 },
 {
+"key": "SLTE",
+"percent": {
+"$dec": "11.02"
+},
+"refs": [
+"holding:6",
+"holding:16"
+],
+"value": {
+"$dec": "5026.50"
+}
+},
+{
 "key": "UST27",
 "percent": {
-"$dec": "15.21"
+"$dec": "10.93"
 },
 "refs": [
 "holding:17"
@@ -5588,7 +6122,7 @@
 {
 "key": "ETH",
 "percent": {
-"$dec": "12.50"
+"$dec": "8.98"
 },
 "refs": [
 "transaction:3",
@@ -5605,7 +6139,7 @@
 {
 "key": "cash",
 "percent": {
-"$dec": "12.31"
+"$dec": "8.84"
 },
 "refs": [
 "transaction:1",
@@ -5630,7 +6164,7 @@
 {
 "key": "MPLW",
 "percent": {
-"$dec": "9.16"
+"$dec": "6.58"
 },
 "refs": [
 "holding:14"
@@ -5642,7 +6176,7 @@
 {
 "key": "ORNX",
 "percent": {
-"$dec": "6.31"
+"$dec": "4.53"
 },
 "refs": [
 "holding:15"
@@ -5652,21 +6186,9 @@
 }
 },
 {
-"key": "SLTE",
-"percent": {
-"$dec": "4.37"
-},
-"refs": [
-"holding:16"
-],
-"value": {
-"$dec": "1434.00"
-}
-},
-{
 "key": "SOL",
 "percent": {
-"$dec": "3.87"
+"$dec": "2.78"
 },
 "refs": [
 "transaction:4",
@@ -5681,7 +6203,7 @@
 {
 "key": "TDC",
 "percent": {
-"$dec": "1.28"
+"$dec": "0.92"
 },
 "refs": [
 "transaction:62",
@@ -5696,17 +6218,37 @@
 }
 ],
 "total": {
-"$dec": "32784.14"
+"$dec": "45617.24"
 }
 }
 ],
 "date": {
 "$date": "2026-03-31"
 },
+"dates_used": [
+{
+"$date": "2026-03-31"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
-"Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+},
+{
+"account": "Northbridge Securities LLC NB-4471-2093",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": []
 },
@@ -5855,10 +6397,24 @@
 "date": {
 "$date": "2026-04-28"
 },
+"dates_used": [
+{
+"$date": "2026-04-28"
+}
+],
 "excluded_accounts": [
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -5981,11 +6537,25 @@
 "date": {
 "$date": "2026-04-30"
 },
+"dates_used": [
+{
+"$date": "2026-04-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (no_data_yet)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -6149,10 +6719,31 @@
 "date": {
 "$date": "2026-05-31"
 },
+"dates_used": [
+{
+"$date": "2026-05-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Kestrel Exchange KES-30418 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Cascade Brokerage Services CB-5520-117",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-05-31"
+}
+},
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -6282,10 +6873,24 @@
 "date": {
 "$date": "2026-06-01"
 },
+"dates_used": [
+{
+"$date": "2026-06-01"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": false,
+"snapshot_as_of": {
+"$date": "2026-03-31"
+}
+}
 ],
 "unpriced": [
 {
@@ -6458,10 +7063,24 @@
 "date": {
 "$date": "2026-06-30"
 },
+"dates_used": [
+{
+"$date": "2026-06-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
+],
+"snapshots": [
+{
+"account": "Harbor Point Investments HP-88-310572",
+"cash_included": true,
+"snapshot_as_of": {
+"$date": "2026-06-30"
+}
+}
 ],
 "unpriced": [
 {
@@ -6612,12 +7231,18 @@
 "date": {
 "$date": "2026-07-30"
 },
+"dates_used": [
+{
+"$date": "2026-07-30"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
 "Harbor Point Investments HP-88-310572 (out_of_coverage)",
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": [
 {
 "account": "Tidewater Coin Pte (fictional) TDW-6620",
@@ -6718,6 +7343,11 @@
 "date": {
 "$date": "2026-07-31"
 },
+"dates_used": [
+{
+"$date": "2026-07-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -6725,6 +7355,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"exposure\", [\"security\", \"2026-08-31\"], {}]": {
@@ -6822,6 +7453,11 @@
 "date": {
 "$date": "2026-08-31"
 },
+"dates_used": [
+{
+"$date": "2026-08-31"
+}
+],
 "excluded_accounts": [
 "Bluefin Markets BFN-77219 (out_of_coverage)",
 "Cascade Brokerage Services CB-5520-117 (out_of_coverage)",
@@ -6829,6 +7465,7 @@
 "Northbridge Securities LLC NB-4471-2093 (out_of_coverage)",
 "Tidewater Coin Pte (fictional) TDW-6620 (out_of_coverage)"
 ],
+"snapshots": [],
 "unpriced": []
 },
 "[\"holdings_on\", [\"2026-01-05\", null], {}]": [
@@ -6896,7 +7533,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-01-05"
@@ -7082,7 +7719,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-01-31"
@@ -7292,7 +7929,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-02-03"
@@ -7543,7 +8180,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-02-28"
@@ -7965,15 +8602,79 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-03-31"
 },
 "institution": "Harbor Point Investments",
 "kind": "statement",
-"positions": [],
-"status": "out_of_coverage"
+"positions": [
+{
+"asset_class": "etf",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "110.42"
+},
+"quantity": {
+"$dec": "30"
+},
+"refs": [
+"holding:5"
+],
+"status": "priced",
+"symbol": "BWTM",
+"valuation_method": "statement",
+"value": {
+"$dec": "3312.60"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "23.95"
+},
+"quantity": {
+"$dec": "150"
+},
+"refs": [
+"holding:6"
+],
+"status": "priced",
+"symbol": "SLTE",
+"valuation_method": "statement",
+"value": {
+"$dec": "3592.50"
+}
+},
+{
+"asset_class": "equity",
+"cost_basis": null,
+"currency": "USD",
+"price": {
+"$dec": "148.20"
+},
+"quantity": {
+"$dec": "40"
+},
+"refs": [
+"holding:7"
+],
+"status": "priced",
+"symbol": "VTRB",
+"valuation_method": "statement",
+"value": {
+"$dec": "5928.00"
+}
+}
+],
+"snapshot_as_of": {
+"$date": "2026-03-31"
+},
+"status": "ok"
 },
 {
 "account_id": 4,
@@ -8519,7 +9220,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-04-28"
@@ -8816,7 +9517,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-04-30"
@@ -9328,7 +10029,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-05-31"
@@ -9627,7 +10328,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-06-01"
@@ -9938,7 +10639,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-06-30"
@@ -10117,7 +10818,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-06-30"
@@ -10708,7 +11409,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-07-30"
@@ -11072,7 +11773,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-07-31"
@@ -11421,7 +12122,7 @@
 "$date": "2026-06-30"
 },
 "coverage_start": {
-"$date": "2026-04-01"
+"$date": "2026-03-31"
 },
 "date": {
 "$date": "2026-08-31"
@@ -13053,6 +13754,40 @@
 },
 "[\"transactions\", [], {\"account_id\": null, \"end\": null, \"flagged_only\": false, \"limit\": 1000, \"start\": null, \"symbol\": null, \"txn_type\": null}]": {
 "count": 70,
+"count_by_month": [
+{
+"month": "2026-01",
+"n": 9
+},
+{
+"month": "2026-02",
+"n": 9
+},
+{
+"month": "2026-03",
+"n": 14
+},
+{
+"month": "2026-04",
+"n": 11
+},
+{
+"month": "2026-05",
+"n": 9
+},
+{
+"month": "2026-06",
+"n": 9
+},
+{
+"month": "2026-07",
+"n": 4
+},
+{
+"month": "2026-08",
+"n": 3
+}
+],
 "fees_by_currency": [
 {
 "currency": "EUR",
@@ -13190,7 +13925,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-01-05T15:15:00+00:00"
+"$dt": "2026-01-05T10:15:00-05:00"
 },
 "txn_date": {
 "$date": "2026-01-05"
@@ -13328,7 +14063,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-01-07T19:02:11+00:00"
+"$dt": "2026-01-07T14:02:11-05:00"
 },
 "txn_date": {
 "$date": "2026-01-07"
@@ -13402,7 +14137,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-01-20T14:45:30+00:00"
+"$dt": "2026-01-20T09:45:30-05:00"
 },
 "txn_date": {
 "$date": "2026-01-20"
@@ -13498,7 +14233,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-02-03T01:12:44+00:00"
+"$dt": "2026-02-02T20:12:44-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -13534,7 +14269,7 @@
 "split_ratio": null,
 "symbol": "TDC",
 "timestamp_utc": {
-"$dt": "2026-02-03T01:30:02+00:00"
+"$dt": "2026-02-02T20:30:02-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -13572,7 +14307,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-02-03T02:30:00+00:00"
+"$dt": "2026-02-02T21:30:00-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -13646,7 +14381,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-02-11T07:47:19+00:00"
+"$dt": "2026-02-11T02:47:19-05:00"
 },
 "txn_date": {
 "$date": "2026-02-11"
@@ -13710,7 +14445,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-02-14T16:00:00+00:00"
+"$dt": "2026-02-14T11:00:00-05:00"
 },
 "txn_date": {
 "$date": "2026-02-14"
@@ -13814,7 +14549,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-03-01T23:05:00+00:00"
+"$dt": "2026-03-01T18:05:00-05:00"
 },
 "txn_date": {
 "$date": "2026-03-01"
@@ -13854,7 +14589,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-03-01T23:05:00+00:00"
+"$dt": "2026-03-01T18:05:00-05:00"
 },
 "txn_date": {
 "$date": "2026-03-01"
@@ -13922,7 +14657,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-03-03T21:20:45+00:00"
+"$dt": "2026-03-03T16:20:45-05:00"
 },
 "txn_date": {
 "$date": "2026-03-03"
@@ -13960,7 +14695,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-03-09T14:05:00+00:00"
+"$dt": "2026-03-09T10:05:00-04:00"
 },
 "txn_date": {
 "$date": "2026-03-09"
@@ -14158,7 +14893,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-03-22T02:40:10+00:00"
+"$dt": "2026-03-21T22:40:10-04:00"
 },
 "txn_date": {
 "$date": "2026-03-22"
@@ -14394,7 +15129,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-04-06T12:30:00+00:00"
+"$dt": "2026-04-06T08:30:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-06"
@@ -14430,7 +15165,7 @@
 "split_ratio": null,
 "symbol": "FLRB",
 "timestamp_utc": {
-"$dt": "2026-04-08T04:00:00+00:00"
+"$dt": "2026-04-08T00:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-08"
@@ -14528,7 +15263,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-04-15T17:12:00+00:00"
+"$dt": "2026-04-15T13:12:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-15"
@@ -14598,7 +15333,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-04-28T23:55:00+00:00"
+"$dt": "2026-04-28T19:55:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-28"
@@ -14798,7 +15533,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-05-19T10:22:31+00:00"
+"$dt": "2026-05-19T06:22:31-04:00"
 },
 "txn_date": {
 "$date": "2026-05-19"
@@ -14956,7 +15691,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-06-01T12:00:00+00:00"
+"$dt": "2026-06-01T08:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-06-01"
@@ -14994,7 +15729,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-06-01T12:30:15+00:00"
+"$dt": "2026-06-01T08:30:15-04:00"
 },
 "txn_date": {
 "$date": "2026-06-01"
@@ -15032,7 +15767,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-06-02T02:10:10+00:00"
+"$dt": "2026-06-01T22:10:10-04:00"
 },
 "txn_date": {
 "$date": "2026-06-02"
@@ -15136,7 +15871,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-06-15T03:14:59+00:00"
+"$dt": "2026-06-14T23:14:59-04:00"
 },
 "txn_date": {
 "$date": "2026-06-15"
@@ -15266,7 +16001,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-07-02T18:45:00+00:00"
+"$dt": "2026-07-02T14:45:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-02"
@@ -15304,7 +16039,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-07-14T12:45:00+00:00"
+"$dt": "2026-07-14T08:45:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-14"
@@ -15342,7 +16077,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-07-20T09:00:00+00:00"
+"$dt": "2026-07-20T05:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-20"
@@ -15374,7 +16109,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-07-30T00:00:00+00:00"
+"$dt": "2026-07-29T20:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-30"
@@ -15408,7 +16143,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-08-03T14:20:00+00:00"
+"$dt": "2026-08-03T10:20:00-04:00"
 },
 "txn_date": {
 "$date": "2026-08-03"
@@ -15446,7 +16181,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-08-18T22:10:05+00:00"
+"$dt": "2026-08-18T18:10:05-04:00"
 },
 "txn_date": {
 "$date": "2026-08-18"
@@ -15478,7 +16213,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-08-31T23:59:59+00:00"
+"$dt": "2026-08-31T19:59:59-04:00"
 },
 "txn_date": {
 "$date": "2026-08-31"
@@ -15550,6 +16285,40 @@
 },
 "[\"transactions\", [], {\"limit\": 10000}]": {
 "count": 70,
+"count_by_month": [
+{
+"month": "2026-01",
+"n": 9
+},
+{
+"month": "2026-02",
+"n": 9
+},
+{
+"month": "2026-03",
+"n": 14
+},
+{
+"month": "2026-04",
+"n": 11
+},
+{
+"month": "2026-05",
+"n": 9
+},
+{
+"month": "2026-06",
+"n": 9
+},
+{
+"month": "2026-07",
+"n": 4
+},
+{
+"month": "2026-08",
+"n": 3
+}
+],
 "fees_by_currency": [
 {
 "currency": "EUR",
@@ -15687,7 +16456,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-01-05T15:15:00+00:00"
+"$dt": "2026-01-05T10:15:00-05:00"
 },
 "txn_date": {
 "$date": "2026-01-05"
@@ -15825,7 +16594,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-01-07T19:02:11+00:00"
+"$dt": "2026-01-07T14:02:11-05:00"
 },
 "txn_date": {
 "$date": "2026-01-07"
@@ -15899,7 +16668,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-01-20T14:45:30+00:00"
+"$dt": "2026-01-20T09:45:30-05:00"
 },
 "txn_date": {
 "$date": "2026-01-20"
@@ -15995,7 +16764,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-02-03T01:12:44+00:00"
+"$dt": "2026-02-02T20:12:44-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -16031,7 +16800,7 @@
 "split_ratio": null,
 "symbol": "TDC",
 "timestamp_utc": {
-"$dt": "2026-02-03T01:30:02+00:00"
+"$dt": "2026-02-02T20:30:02-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -16069,7 +16838,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-02-03T02:30:00+00:00"
+"$dt": "2026-02-02T21:30:00-05:00"
 },
 "txn_date": {
 "$date": "2026-02-03"
@@ -16143,7 +16912,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-02-11T07:47:19+00:00"
+"$dt": "2026-02-11T02:47:19-05:00"
 },
 "txn_date": {
 "$date": "2026-02-11"
@@ -16207,7 +16976,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-02-14T16:00:00+00:00"
+"$dt": "2026-02-14T11:00:00-05:00"
 },
 "txn_date": {
 "$date": "2026-02-14"
@@ -16311,7 +17080,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-03-01T23:05:00+00:00"
+"$dt": "2026-03-01T18:05:00-05:00"
 },
 "txn_date": {
 "$date": "2026-03-01"
@@ -16351,7 +17120,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-03-01T23:05:00+00:00"
+"$dt": "2026-03-01T18:05:00-05:00"
 },
 "txn_date": {
 "$date": "2026-03-01"
@@ -16419,7 +17188,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-03-03T21:20:45+00:00"
+"$dt": "2026-03-03T16:20:45-05:00"
 },
 "txn_date": {
 "$date": "2026-03-03"
@@ -16457,7 +17226,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-03-09T14:05:00+00:00"
+"$dt": "2026-03-09T10:05:00-04:00"
 },
 "txn_date": {
 "$date": "2026-03-09"
@@ -16655,7 +17424,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-03-22T02:40:10+00:00"
+"$dt": "2026-03-21T22:40:10-04:00"
 },
 "txn_date": {
 "$date": "2026-03-22"
@@ -16891,7 +17660,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-04-06T12:30:00+00:00"
+"$dt": "2026-04-06T08:30:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-06"
@@ -16927,7 +17696,7 @@
 "split_ratio": null,
 "symbol": "FLRB",
 "timestamp_utc": {
-"$dt": "2026-04-08T04:00:00+00:00"
+"$dt": "2026-04-08T00:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-08"
@@ -17025,7 +17794,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-04-15T17:12:00+00:00"
+"$dt": "2026-04-15T13:12:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-15"
@@ -17095,7 +17864,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-04-28T23:55:00+00:00"
+"$dt": "2026-04-28T19:55:00-04:00"
 },
 "txn_date": {
 "$date": "2026-04-28"
@@ -17295,7 +18064,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-05-19T10:22:31+00:00"
+"$dt": "2026-05-19T06:22:31-04:00"
 },
 "txn_date": {
 "$date": "2026-05-19"
@@ -17453,7 +18222,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-06-01T12:00:00+00:00"
+"$dt": "2026-06-01T08:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-06-01"
@@ -17491,7 +18260,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-06-01T12:30:15+00:00"
+"$dt": "2026-06-01T08:30:15-04:00"
 },
 "txn_date": {
 "$date": "2026-06-01"
@@ -17529,7 +18298,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-06-02T02:10:10+00:00"
+"$dt": "2026-06-01T22:10:10-04:00"
 },
 "txn_date": {
 "$date": "2026-06-02"
@@ -17633,7 +18402,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-06-15T03:14:59+00:00"
+"$dt": "2026-06-14T23:14:59-04:00"
 },
 "txn_date": {
 "$date": "2026-06-15"
@@ -17763,7 +18532,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-07-02T18:45:00+00:00"
+"$dt": "2026-07-02T14:45:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-02"
@@ -17801,7 +18570,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-07-14T12:45:00+00:00"
+"$dt": "2026-07-14T08:45:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-14"
@@ -17839,7 +18608,7 @@
 "split_ratio": null,
 "symbol": "BTC",
 "timestamp_utc": {
-"$dt": "2026-07-20T09:00:00+00:00"
+"$dt": "2026-07-20T05:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-20"
@@ -17871,7 +18640,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-07-30T00:00:00+00:00"
+"$dt": "2026-07-29T20:00:00-04:00"
 },
 "txn_date": {
 "$date": "2026-07-30"
@@ -17905,7 +18674,7 @@
 "split_ratio": null,
 "symbol": "ETH",
 "timestamp_utc": {
-"$dt": "2026-08-03T14:20:00+00:00"
+"$dt": "2026-08-03T10:20:00-04:00"
 },
 "txn_date": {
 "$date": "2026-08-03"
@@ -17943,7 +18712,7 @@
 "split_ratio": null,
 "symbol": "SOL",
 "timestamp_utc": {
-"$dt": "2026-08-18T22:10:05+00:00"
+"$dt": "2026-08-18T18:10:05-04:00"
 },
 "txn_date": {
 "$date": "2026-08-18"
@@ -17975,7 +18744,7 @@
 "split_ratio": null,
 "symbol": null,
 "timestamp_utc": {
-"$dt": "2026-08-31T23:59:59+00:00"
+"$dt": "2026-08-31T19:59:59-04:00"
 },
 "txn_date": {
 "$date": "2026-08-31"
@@ -18123,14 +18892,14 @@
 "holding_id": null,
 "id": 1,
 "institution": "Harbor Point Investments",
-"line_or_row": null,
+"line_or_row": 6,
 "message": "Section on page 3 needs LLM extraction (prose section 'corporate_actions') but ANTHROPIC_API_KEY is not set and no cached result exists; its records were not extracted.",
-"page": null,
+"page": 3,
 "provenance_id": null,
-"raw_text": null,
+"raw_text": "On 15-May-2026 Vantor Robotics Inc (VTRB) completed a three-for-one forward stock split.\nYour position of 40 shares held on the record date was adjusted to 120 shares, and the\n80 additional shares were credited to your account at no cost. No cash was paid or\nreceived, and your cost basis per share was divided by three.",
 "ref": null,
 "severity": "warning",
-"source_file": null,
+"source_file": "fixtures/statements/harborpoint_2026Q2.pdf",
 "transaction_id": null
 },
 {
