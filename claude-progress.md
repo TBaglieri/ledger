@@ -53,3 +53,9 @@ Format:
 - Files: reports/bugs.md, tests/e2e/conftest.py, tests/e2e/truth_oracle.py, tests/e2e/test_truth_oracle.py
 - Tests: committed HEAD f443e80 → ruff clean, 150 passed / 3 skipped; CI green.
 - Problems / notes: Q-01 blocked on W-02 (web/package.json not committed). F-01 treated as not passing until truth JSONs exist (agreed with lead).
+
+## 2026-11-30 · fixtures · F-01..F-06 · done
+- What: Contract (SCHEMA.md/schema.json) + deterministic generator producing 3 brokerage PDFs (Northbridge Q1, Cascade Mar-May, Harbor Point Q2) and 3 crypto CSVs (Bluefin NY offsets/embedded fee, Tidewater naive SGT/fee in TDC, Kestrel UTC/separate fee), truth JSON per file, securities master, generated README with every deliberate problem + location. Coverage 2026-01-05..2026-08-31. Issues: missing_date, invalid_date (Cascade), reconciliation +45.00 (Harbor), negative_holding (Bluefin), duplicate + unknown_security FLRB (Tidewater), currency_mismatch EUR (Kestrel). Split VTRB 3:1 in Harbor prose (llm); transfer Northbridge -> Cascade 5000.00. ingest and analyst notified of contract (F-01) and of the files/quirks.
+- Files: fixtures/generate.py, fixtures/statements/*, fixtures/truth/*.json, fixtures/reference/securities.json, fixtures/README.md, tests/fixtures/*
+- Tests: uv run pytest tests/fixtures -q → 67 passed; each item's -k step (schema/determinism/pdf/csv/issues/provenance/arithmetic) passes; generate.py run twice → git status --porcelain fixtures/ empty; ruff clean. Mutation check (wrong line, wrong amount in truth) → 6 tests fail as expected.
+- Problems / notes: pdfplumber collapses runs of spaces to one, so printed lines use single spaces between words. D-21..D-23 logged.

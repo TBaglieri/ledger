@@ -101,3 +101,15 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 1. **"Last trade price"** comes only from `buy`/`sell` rows with a non-null `price` for that symbol in that account, dated on or before the valuation date (D-19: undated rows don't count), in that row's `currency`. `reward`, `deposit`, `withdrawal`, `transfer_*` and `split` rows never set a price. If two qualifying trades share the latest timestamp, the one with the later source line wins (deterministic and traceable).
 2. **A PDF holdings snapshot with no stated cash balance on the same `as_of`** (e.g. a mid-statement snapshot) produces **no account-value point**, because cash on that date is unknown. The snapshot is still returned by `holdings_on(date)`, and its holdings market value can be reported as "holdings value (excludes cash)". It is never presented as account value.
 **Not chosen:** Deriving mid-period cash as opening balance + transactions to date. It mixes stated and derived values in one number, and it's unreliable around the deliberate reconciliation failure and undated rows.
+
+## D-21 · Fixture values are hand-written literals, no RNG (fixtures)
+**Decision:** `fixtures/generate.py` contains every value as a literal (no random numbers), and reportlab runs with `invariant=1`. Determinism is trivially guaranteed and every number can be checked by hand; `tests/fixtures/test_determinism.py` also checks that the committed files are byte-identical to fresh output.
+**Not chosen:** A seeded RNG. It would make data look more varied but harder to verify by hand, and it would tie output to the RNG implementation.
+
+## D-22 · Truth sign conventions and CSV dates (fixtures)
+**Decision:** `quantity` is the signed position change and `amount` the signed net cash effect (it includes the fee when the fee is in the same currency). Cash lives in opening/closing balances, not in holdings. A CSV row's `date` is the **UTC** date of its timestamp. A fee paid in another asset (Tidewater TDC) reduces that asset's position and is not a currency mismatch. `unknown_security` means "not in `fixtures/reference/securities.json`".
+**Not chosen:** Unsigned quantities with direction implied by type (easy to get wrong in sums); local-time dates for CSVs (ambiguous across three timezone conventions).
+
+## D-23 · Deliberate problems isolated from each other (fixtures)
+**Decision:** Each deliberate problem sits where it can't trigger a second, undocumented issue. The duplicate and the currency mismatch are in CSVs, which state no balances, so neither breaks a reconciliation. The single reconciliation failure is in a PDF with otherwise clean rows. The negative holding is the last ETH row in its file. `tests/fixtures/test_issues.py` recomputes every check independently and requires its result to equal `expected_issues` exactly.
+**Not chosen:** Stacking problems in one file. That is more realistic, but then a validator's correct output depends on the order of its checks, and the truth becomes ambiguous.
