@@ -83,6 +83,32 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: files before it are committed, files after it aren't loaded, and no summary is printed. `init.sh` hides this behind "WARNING: fixture load failed".
 - Status: open
 
+### BUG-013 · ingest · medium · negative_holding starts from the sum of *every* snapshot before period end
+- Commit: 164f9fa (`ledger/validate/checks.py`, `check_negative_holdings`)
+- Steps: run with `PYTHONPATH=. uv run python -` (no DB needed):
+  ```python
+  from datetime import date
+  from decimal import Decimal as D
+  from ledger.validate.checks import HoldingRow, StatementRow, TxnRow, check_negative_holdings
+  st = StatementRow(1, 1, "USD", D(0), D(0), None, date(2026, 1, 1), date(2026, 3, 31))
+  def H(i, d, q): return HoldingRow(i, 1, 1, 100 + i, ("f.pdf", 1, i), d, "ACME", D(q), "USD", "USD")
+  def T(i, q): return TxnRow(i, 1, 1, 200 + i, ("f.pdf", 2, i), date(2026, 2, 1), "02/01/2026", None, None, "sell", "ACME", D(q), D(1), D(1), "USD", None, None, "USD")
+  hs = [H(1, date(2026, 1, 1), "10"), H(2, date(2026, 1, 31), "10"), H(3, date(2026, 3, 31), "0")]
+  print("sell 15 with 10 held ->", [i.check for i in check_negative_holdings([T(1, "-15")], hs, [st])])
+  print("flagged txn ids ->", [i.transaction_id for i in check_negative_holdings([T(1, "-15"), T(2, "20"), T(3, "-20")], hs[:1], [st])])
+  ```
+  Opening snapshot 01-01 holds 10 ACME, mid-statement snapshot 01-31 also 10, then a sell of 15 on 02-01.
+- Expected: `['negative_holding']` (10 - 15 = -5). SCHEMA.md: start "from the opening snapshot/zero in a PDF".
+- Actual: `[]`. Every snapshot with `as_of < period_end` is added into the opening position (here 20), so a statement with an opening snapshot and a mid-period snapshot (SCHEMA.md: "A PDF may contain more than one snapshot") hides real negatives. Use only the earliest snapshot (as_of <= first transaction / == period_start).
+- Status: open
+
+### BUG-014 · ingest · low · negative_holding re-flags later dips; truth flags only the first
+- Commit: 164f9fa (same function)
+- Steps: same script, second print: positions 10 -> -5 -> 15 -> -5.
+- Expected (SCHEMA.md "Flagged on the row where it first goes negative"): one issue (txn 1).
+- Actual: `[1, 3]`. The docstring says this is deliberate, but it diverges from the truth contract, so I-08 precision will drop if a fixture recovers and dips again. Align with truth, or get fixtures to change the contract.
+- Status: open
+
 ## Fixed
 
 ### BUG-004 · lead · low · jsonschema is used but not a declared dependency
@@ -101,6 +127,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | bb2f5f4..03ab29b (W-01 API, BUG-004 fix) | ruff clean; W-01 steps re-run: tests/api 34 passed (404 and 422 covered), uvicorn on :8000 /api/health returns status ok (source mock) → W-01 confirmed. BUG-004 fixed. BUG-006..008 filed (contract gaps that bite at W-05). |
 | 2026-11-30 | 7513e34..d71c798 (I-05 LLM fallback) | ruff clean; I-05 steps re-run: `-k llm` 15 passed, and 15 passed with ANTHROPIC_API_KEY unset (llm_unavailable recorded) → I-05 confirmed. BUG-009, BUG-010 filed. Note: qa commit b14894b only moved BUG-004 to Fixed; BUG-006..008 landed in d71c798 under the same message. |
 | 2026-11-30 | d3d23b3, 5a1290e, 92feadd (loader + CLI, D-14..D-17, eval question builder) | Committed HEAD 92feadd: ruff clean, 132 passed / 3 skipped; CI green through d3d23b3. Loader reviewed (I-06 not flipped yet; its truth-count step needs fixtures). BUG-011, BUG-012 filed. |
+| 2026-11-30 | 164f9fa, 9b77d96, cd39be4 (validation engine + master, eval D-14/15 questions, D-18..D-20) | tests/validate 14 passed. Validator checked against SCHEMA.md definitions: duplicate/date/unknown/currency/reconciliation match; BUG-013, BUG-014 filed. QA oracle (tests/e2e/truth_oracle.py) matches D-19/D-20. |
 
 ## Phase audits
 
