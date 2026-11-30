@@ -497,7 +497,7 @@
         "Run `uv run pytest tests/api -q`; tests against the loaded throwaway DB compare holdings, transactions and provenance to fixtures/truth.",
         "Run ./init.sh, start the API and `curl localhost:8000/api/transactions`; the response contains fixture data from Postgres."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "Q-01",
