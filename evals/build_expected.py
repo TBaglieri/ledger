@@ -624,18 +624,28 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
             f"{after} is after every statement period (latest {t.max_date()}).",
             [rel(f)],
         )
+    # D-15: a derived position with no trade price on or before the date is unpriced (null).
     for f in t.csvs:
-        coins = {x["symbol"] for x in f["transactions"] if x["symbol"] and x["type"] == "buy"}
-        if coins and not f["holdings"]:
-            sym = sorted(coins)[0]
-            end = f["period"]["end"]
-            yield unknown_q(
-                f"What was the USD market value of my {sym} in {label(f)} at the end of {end}?",
-                "CSV exports carry trade prices only; there is no valuation or "
-                "price snapshot for that date, so market value is not in the data.",
-                [rel(f)],
-            )
-            break
+        end = date.fromisoformat(f["period"]["end"])
+        for sym, q_ in sorted(derived_positions(f, end).items()):
+            if q_ != 0 and last_trade_price(f, sym, end) is None:
+                yield unknown_q(
+                    f"What was the market value of my {sym} position in {label(f)} on {end}?",
+                    f"{rel(f)}: {sym} position is {qty(q_)} but no buy/sell of {sym} with a "
+                    f"price exists on or before {end}, so it is unpriced (D-15).",
+                    [rel(f)],
+                )
+                break
+    # D-14: no FX rates, so a single-currency total across currencies is unknown.
+    currencies = sorted({base_cur(f) for f in t.files})
+    if len(currencies) > 1:
+        target = "USD" if "USD" in currencies else currencies[0]
+        yield unknown_q(
+            f"What is the combined value of all my accounts, expressed in {target}?",
+            f"Accounts are denominated in {', '.join(currencies)} and the data has no FX "
+            f"rates (D-14), so no single-currency total exists.",
+            [rel(f) for f in t.files],
+        )
     for f in t.files:
         for i in f["expected_issues"]:
             if i["check"] != "missing_date":
@@ -670,6 +680,8 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
         for x in f["transactions"]
         if x["id"] == i["record_id"]
     ]
+    classified = {h["symbol"] for g in t.files for h in g["holdings"] if h["asset_class"]}
+    unknown_syms = [(f, x) for f, x in unknown_syms if x["symbol"] not in classified]
     if unknown_syms:
         f, x = unknown_syms[0]
         yield unknown_q(
@@ -680,9 +692,90 @@ def gen_unknown(t: Truth) -> Iterator[Q]:
         )
 
 
+# ---------- derived positions for transaction-only accounts (D-15) ----------
+
+
+def derived_positions(f: dict[str, Any], on: date) -> dict[str, Decimal]:
+    """Cumulative signed quantity per symbol over dated rows with date <= on.
+
+    Fees paid in another asset reduce that asset. Every stored row counts, flagged duplicates
+    included (never silently fixed). Undated rows cannot be placed in time and are excluded.
+    """
+    pos: dict[str, Decimal] = {}
+    for x in f["transactions"]:
+        if not x["date"] or date.fromisoformat(x["date"]) > on:
+            continue
+        if x["symbol"] and x["quantity"] is not None:
+            pos[x["symbol"]] = pos.get(x["symbol"], Decimal(0)) + D(x["quantity"])
+        if x["fee"] and x["fee_currency"] and x["fee_currency"] != x["currency"]:
+            pos[x["fee_currency"]] = pos.get(x["fee_currency"], Decimal(0)) - D(x["fee"])
+    return pos
+
+
+def last_trade_price(f: dict[str, Any], sym: str, on: date) -> dict[str, Any] | None:
+    """The latest dated buy/sell row of sym with a price, on or before `on`.
+
+    Ordered by (timestamp_utc or date, file order), so the later file row wins a tie.
+    """
+    best: tuple[str, int] | None = None
+    row: dict[str, Any] | None = None
+    for i, x in enumerate(f["transactions"]):
+        if x["symbol"] != sym or x["type"] not in ("buy", "sell") or not x["price"]:
+            continue
+        if not x["date"] or date.fromisoformat(x["date"]) > on:
+            continue
+        key = (x["timestamp_utc"] or x["date"], i)
+        if best is None or key > best:
+            best, row = key, x
+    return row
+
+
+def gen_derived(t: Truth) -> Iterator[Q]:
+    for f in t.csvs:
+        end = date.fromisoformat(f["period"]["end"])
+        pos = derived_positions(f, end)
+        priced = [
+            (s, q_, p)
+            for s, q_ in sorted(pos.items())
+            if q_ != 0 and (p := last_trade_price(f, s, end)) is not None
+        ]
+        if not priced:
+            continue
+        sym, q_, trade = max(priced, key=lambda r: (r[1] * D(r[2]["price"]), r[0]))
+        price = D(trade["price"])
+        contrib = [
+            x
+            for x in f["transactions"]
+            if x["date"]
+            and date.fromisoformat(x["date"]) <= end
+            and (x["symbol"] == sym or x["fee_currency"] == sym)
+        ]
+        yield num_q(
+            "aggregation",
+            f"How much {sym} did {label(f)} hold at the end of {end} (UTC), derived from its "
+            f"transactions? Count every dated row, including flagged ones.",
+            qty(q_),
+            sym,
+            QTY_TOL,
+            f"sum of signed quantity (minus {sym}-denominated fees) over {ids(contrib)}",
+            [rel(f)],
+        )
+        yield num_q(
+            "multi_step",
+            f"Valuing it at the last trade price on or before {end}, what was the {sym} "
+            f"position in {label(f)} worth at the end of {end}?",
+            money(q_ * price),
+            trade["currency"],
+            MONEY_TOL,
+            f"position {qty(q_)} x last trade price {price} ({trade['id']}) per D-15",
+            [rel(f)],
+        )
+
+
 GENERATORS: list[Callable[[Truth], Iterator[Q]]] = [
     gen_lookup,
     gen_aggregation,
+    gen_derived,
     gen_multi_step,
     gen_flagged,
     gen_unknown,

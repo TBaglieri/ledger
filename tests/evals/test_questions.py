@@ -52,9 +52,17 @@ def test_questions_mini_aggregation(mini: list[dict]) -> None:
     # CAD dividend (mb-t008) is excluded from the USD total.
     assert val(find(mini, "total USD dividends")) == Decimal("12.50")
     assert val(find(mini, "per-trade fees", "MB-1")) == Decimal("1.00")
-    assert val(find(mini, "How many transaction rows", "CR-1")) == 6
+    assert val(find(mini, "How many transaction rows", "CR-1")) == 7
     assert val(find(mini, "total market value of the securities", "MB-1")) == Decimal("1310.00")
     assert val(find(mini, "how many buy transactions")) == 5
+
+
+def test_questions_mini_derived_positions(mini: list[dict]) -> None:
+    # D-15: ETH = 0.03 + 0.03 (flagged duplicate still counts) + 0.001 reward = 0.061;
+    # valued at the last ETH trade price 3000.00 -> 183.00. The undated BTC sell is excluded.
+    q = find(mini, "How much ETH did MiniCoin")
+    assert val(q) == Decimal("0.061")
+    assert val(find(mini, "ETH position", "worth")) == Decimal("183.00")
 
 
 def test_questions_mini_multi_step(mini: list[dict]) -> None:
@@ -89,7 +97,7 @@ def test_questions_mini_unknown(mini: list[dict]) -> None:
     assert "2025-06-30" in texts  # before coverage
     assert "NVDA" in texts  # never held, not in master
     assert "2027-03-31" in texts  # after coverage
-    assert "USD market value of my BTC" in texts  # no price data in CSVs
+    assert "market value of my ADA position" in texts  # D-15: unpriced, never 0
     assert "sell of BTC for 30.00" in texts  # missing date
     assert "asset class is QQQZ" in texts
     # QQQZ has no cost_basis but was bought in-period, so cost basis is NOT unknown.

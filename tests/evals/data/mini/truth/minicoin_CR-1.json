@@ -152,6 +152,28 @@
       },
       "raw_text": "row 6",
       "extraction_hint": "rule"
+    },
+    {
+      "id": "cr-t007",
+      "date": "2026-04-01",
+      "date_raw": "2026-04-01",
+      "timestamp_utc": "2026-04-01T12:00:00Z",
+      "timestamp_raw": "2026-04-01T12:00:00Z",
+      "type": "reward",
+      "symbol": "ADA",
+      "description": "reward ADA",
+      "quantity": "5",
+      "price": null,
+      "amount": "0.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "location": {
+        "page": null,
+        "line_or_row": 8
+      },
+      "raw_text": "row 7",
+      "extraction_hint": "rule"
     }
   ],
   "holdings": [],

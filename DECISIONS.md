@@ -87,3 +87,12 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 ## D-17 · Performance definition (lead)
 **Decision:** `get_performance(period)`, per account and per currency: `start_value`, `end_value`, `net_external_flows` (deposits − withdrawals ± transfers in that currency), `gain = end − start − flows`, `simple_return = gain / start_value` (null if start_value is null or 0). It uses the valuation points from D-15 nearest on or before each period boundary, and reports which dates it used.
 **Not chosen:** Time-weighted or Modified Dietz returns. They're more precise but harder to verify by hand against ground truth, and there's too little data for the difference to matter.
+
+## D-18 · Eval runner: manual tool loop, structured submit, refusal fallback (analyst)
+**Decision:** `evals/agent.py` runs a hand-written Messages API tool loop over the MCP tools plus a `submit_answer` tool (`strict: true`, fields `answer`, `unit`, `is_unknown`, `explanation`). The loop stops at the first `submit_answer`. A plain-text reply gets one nudge, and after that it scores as `no_answer`. `tool_choice` stays `auto`, because Sonnet 5.5 rejects forced tool choice. Requests opt into the server-side refusal fallback (`fallbacks: "default"`), so a policy decline doesn't masquerade as a model error. MCP docs were read from the installed SDK source (mcp 2.3.0), because Context7 needs the owner's OAuth login.
+**Not chosen:** The SDK's beta tool runner. It can't stop on one specific tool call, and it's harder to drive with a scripted fake model. Free-text answers scored by regex or by an LLM judge. That's less reliable, and a judge adds a second model whose errors we'd also have to measure.
+
+## D-19 · Derived positions ignore undated rows (analyst)
+**Context:** D-15 derives CSV positions as cumulative sums "up to the date". A row with a missing or invalid date can't be placed in time.
+**Decision:** Date-bounded derived positions and valuations use only dated rows. Undated rows are excluded from those sums and listed in the result as `excluded_undated` (ids), so the gap is visible. Flagged duplicates **are** included (D-15: never silently fixed). The same rule is implemented independently in `evals/build_expected.py` and `ledger/analytics`.
+**Not chosen:** Placing undated rows at the statement end, or including them always. Both invent a date the data doesn't have.
