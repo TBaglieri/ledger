@@ -134,7 +134,7 @@
       "steps": [
         "Run `uv run pytest tests/ingest -q -k interface`; tests cover the registry choosing parsers, an unknown file raising a clear error, and every parsed record carrying non-empty provenance."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-03",
