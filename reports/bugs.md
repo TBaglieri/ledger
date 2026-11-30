@@ -6,28 +6,30 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
-### BUG-018 · web · low · the API does some portfolio arithmetic itself instead of in ledger.analytics (D-16)
-- Commit: e90a90b (`api/service.py` `_portfolio_totals`; `api/backend.py` RecordedBackend transaction `totals_by_currency`)
-- Steps: `grep -n "sum(" api/service.py api/backend.py`
-- Expected (D-16): every number shown is computed once, in ledger.analytics, so the MCP tools and the dashboard can't disagree.
-- Actual: the cross-account per-currency portfolio total is summed in the API layer (the MCP server has no matching figure to cross-check). The recorded backend re-sums transaction amounts per currency and treats a missing amount as 0 (`t["amount"] or Decimal(0)`), which in the recorded/offline path quietly turns a missing value into zero. Neither path is wrong today on fixtures, but they can drift. Suggest moving the portfolio total into analytics and returning null/flag for missing amounts.
-- Status: open
+_None._
 
-### BUG-019 · web · medium · default /api/exposure covers only the account with the latest coverage end (1 of 6)
-- Commit: e90a90b (`api/service.py` `default_exposure_date` = max(coverage_end))
-- Steps: load fixtures into a throwaway DB, `LEDGER_API_BACKEND=postgres`, `GET /api/exposure?by=asset_class` with no date.
-- Expected: the dashboard's default exposure describes the same portfolio as the default holdings view ("latest" mode: each account at its own latest date, D-31; analytics accepts on=None).
-- Actual: the date defaults to 2026-08-31, when only Kestrel KES-30418 is in coverage (D-28), so exposure shows USD 7416.22 (crypto 71.02%, cash 28.98%) plus EUR -954.20. Meanwhile `/api/holdings` (latest) shows all six accounts (USD total 60821.65). The breakdown silently leaves out 5 of 6 accounts; `excluded_accounts` lists them, but the panel's headline answer is about one account.
-- Status: open
+## Fixed
 
 ### BUG-020 · web · high · the built dashboard crashes on the current API (frontend still on the pre-e90a90b shape)
 - Commit: e90a90b changed every API response shape; web/src wasn't updated. vitest stays green because `web/src/test/api-fixture.json` is the old shape.
 - Steps: clean checkout at 14a04fc → `cd web && npm ci && cd .. && uv run pytest -m e2e -q -k smoke`
 - Expected: the dashboard renders all panels with no console errors.
 - Actual: uncaught `Cannot read properties of undefined (reading 'map')`; no panel renders. W-03, W-04 and Q-01 set back to false in 8789cf5.
-- Status: open
+- Status: **fixed in e247bd0 + 22e517f (verified: dashboard renders on the new API, vitest fixture regenerated from the real API, full e2e 9 passed)**
 
-## Fixed
+### BUG-019 · web · medium · default /api/exposure covers only the account with the latest coverage end (1 of 6)
+- Commit: e90a90b (`api/service.py` `default_exposure_date` = max(coverage_end))
+- Steps: load fixtures into a throwaway DB, `LEDGER_API_BACKEND=postgres`, `GET /api/exposure?by=asset_class` with no date.
+- Expected: the dashboard's default exposure describes the same portfolio as the default holdings view ("latest" mode: each account at its own latest date, D-31; analytics accepts on=None).
+- Actual: the date defaults to 2026-08-31, when only Kestrel KES-30418 is in coverage (D-28), so exposure shows USD 7416.22 (crypto 71.02%, cash 28.98%) plus EUR -954.20. Meanwhile `/api/holdings` (latest) shows all six accounts (USD total 60821.65). The breakdown silently leaves out 5 of 6 accounts; `excluded_accounts` lists them, but the panel's headline answer is about one account.
+- Status: **fixed in c719049 (verified: /api/exposure with no date is latest-per-account, date=null, dates_used lists 6 dates, excluded_accounts empty)**
+
+### BUG-018 · web · low · the API does some portfolio arithmetic itself instead of in ledger.analytics (D-16)
+- Commit: e90a90b (`api/service.py` `_portfolio_totals`; `api/backend.py` RecordedBackend transaction `totals_by_currency`)
+- Steps: `grep -n "sum(" api/service.py api/backend.py`
+- Expected (D-16): every number shown is computed once, in ledger.analytics, so the MCP tools and the dashboard can't disagree.
+- Actual: the cross-account per-currency portfolio total is summed in the API layer (the MCP server has no matching figure to cross-check). The recorded backend re-sums transaction amounts per currency and treats a missing amount as 0 (`t["amount"] or Decimal(0)`), which in the recorded/offline path quietly turns a missing value into zero. Neither path is wrong today on fixtures, but they can drift. Suggest moving the portfolio total into analytics and returning null/flag for missing amounts.
+- Status: **fixed in c719049 (verified: api/ only counts rows; as-of totals from analytics.portfolio_totals; recorded backend returns null instead of re-summing)**
 
 ### BUG-008 · web · medium · portfolio value assumes cash is a holding row; truth puts cash in closing_balance
 - Commit: bb2f5f4 (`api/service.py`; `api/mock_repository.py` models cash as `symbol="USD", asset_class="cash"` holdings)
@@ -174,6 +176,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 | 2026-11-30 | 83d2f34..4378dfe (D-31 tools, held-out parser fixes, I-10, AN-05) | **I-10 confirmed:** first-run held-out report cdebdf3 (11:03:31, code 0b9668e) predates the first held-out-driven parser change 96b3ac3 (11:05:54); no ledger/ or fixtures/holdout change between 0b9668e and cdebdf3; the "First run (frozen)" block (rule P 98.2% / R 73.3%) is byte-identical at HEAD; `--holdout` rerun in a clean worktree reproduces "after fixes" rule 75/75 and dev rule 93/93 (fixes did not regress dev); tests/ingest + tests/fixtures 250 passed. Only rewrite on rerun is the "Current" header's commit hash. **AN-05 confirmed:** `-k oracle` 71 passed; answers are scored with evals.scoring against questions.yaml (built from truth), not against the tools themselves. |
 | 2026-11-30 | e90a90b on the real DB; 2a4790c/0073d70 (AN-06) | API with LEDGER_API_BACKEND=postgres on a loaded throwaway DB: health=postgres, 70 txns, the 7 expected issues + llm_unavailable, value-over-time 21/21 points match the QA oracle → BUG-006/007/008 fixed. BUG-019 filed (default exposure date). **AN-06 confirmed:** `-k runner` 56 passed (correct, wrong number, tolerance edge, correct unknown, hallucinated unknown each tested); `python -m evals.run` with no key exits 0 and writes "not run" + instructions; rerun leaves reports/ unchanged. |
 | 2026-11-30 | e431982 (W-05), c936c10 (D-33) | W-05 steps re-run on committed c936c10 in a clean worktree: tests/api 58 passed (incl. test_api_postgres.py truth comparisons for accounts, transactions + raw_text, holdings, statement cash/totals, issues); `./init.sh` exit 0 (6 files, the 7 expected issues); `uvicorn api.main:app` with no env → health `source: postgres`, `/api/transactions` returns 70 fixture rows from Postgres → **W-05 steps pass** (not flipped by web yet). D-33 removes the cross-date latest-mode total (part of BUG-018); BUG-018 (as-of totals and recorded-backend sums in api/) and BUG-019 (`default_exposure_date` = max coverage_end) still present at c936c10. Q-02/Q-03 API-side matching checked on the real API: 12/13 trace samples reachable, the 13th is hp-t013 (llm) covered by exactly one llm_unavailable issue whose raw_text contains it (D-30); each of the 7 expected issues matches exactly one API issue at the truth file/page/line. |
+| 2026-11-30 | c719049..1c85d25 (W-05 postgres default, BUG-018/019/020 fixes, D-33, 22e517f source panel, QA proxy fix) | Q-02/Q-03 tests found one QA harness bug (test proxy dropped repeated ?ref= params, fixed 0156d1a). BUG-018/019/020 verified fixed. Q-01/Q-02/Q-03 flipped. Phase B audit complete (below). |
 
 ## Phase audits
 
@@ -206,24 +209,28 @@ Every Phase A item marked `passes: true` was re-run step by step. Independent ch
 Not yet passing in Phase A: I-10 (held-out accuracy), Q-04 (this audit; flips once open bugs have owners and statuses, which they do).
 Items set back to false: none.
 
-### Phase B audit · 2026-11-30 (in progress; final run from a clean ./init.sh once W-05 lands)
+### Phase B audit · 2026-11-30 (final; HEAD 1c85d25, clean worktree, dev DB from a clean ./init.sh on the fallback cluster, D-29)
 
-Every Phase B item marked `passes: true` so far, re-run step by step on committed HEAD in a clean worktree (fallback Postgres cluster, D-29).
+Every Phase B item re-run step by step on committed code. Independent checks don't use the author's comparison code.
 
 | Item | Result | How verified |
 |---|---|---|
-| I-10 (Phase A, verified late) | pass | First-run held-out report cdebdf3 (code 0b9668e) committed before the first held-out-driven parser change 96b3ac3; frozen block byte-identical at HEAD; `--holdout` rerun reproduces held-out rule 75/75, dev 93/93 |
-| AN-01 | pass | (see Phase A audit) |
-| AN-02 | pass | `tests/mcp -k 'accounts or holdings'` 13 passed; write through the server connection fails (`read_only` test) |
+| AN-01 | pass | build_expected regenerates with no diff; `-k questions` 13 passed; 70 questions (13/18/17/12/10) |
+| AN-02 | pass | `tests/mcp -k 'accounts or holdings'` 13 passed; write through the server connection fails (`-k read_only` 1 passed) |
 | AN-03 | pass | `-k 'transactions or performance or exposure'` 18 passed |
 | AN-04 | pass | `-k 'issues or trace'` 11 passed |
-| AN-05 | pass | `tests/evals -k oracle` 71 passed; scored by evals.scoring against truth-built questions.yaml |
-| AN-06 | pass | `-k runner` 56 passed (all five required cases); `python -m evals.run` with no key exits 0 and writes "not run" + instructions. Step 3 (real run) not applicable: no key (D-02) |
-| AN-07 | pass | tests/analytics 36 passed; api/ and ledger/mcp import ledger.analytics. **Independent:** value_series vs QA oracle 18/18 points to the cent. Minor D-16 leak filed as BUG-018 (low, open) |
-| W-01 | pass | (earlier pass, mock); superseded by W-05 |
-| W-02 | pass | clean checkout: typecheck, lint, build, vitest 32 passed; strict: true |
-| W-03, W-04 | **set back to false** (8789cf5) | passed against the pre-refactor API; at 14a04fc the built dashboard crashes on the new API (BUG-020) |
-| Q-01 | **set back to false** (8789cf5) | smoke fails on the same crash (the harness works: it caught it) |
-| W-05, Q-02, Q-03, L-02 | pending | not flipped yet |
+| AN-05 | pass | `tests/evals -k oracle` 71 passed; answers scored against truth-built questions.yaml |
+| AN-06 | pass | `-k runner` 57 passed (correct, wrong number, tolerance edge, correct unknown, hallucinated unknown); `python -m evals.run` with no key exits 0 and writes "not run" + instructions. Real run not possible (no key, D-02) |
+| AN-07 | pass | tests/analytics 36 passed; 6 api/ and ledger/mcp modules import ledger.analytics; api/ now only counts rows, no money sums (BUG-018 fixed). **Independent:** analytics value series vs QA oracle, every point to the cent |
+| W-01 | pass | tests/api 58 passed (404/422 cases included) |
+| W-02 | pass | typecheck, lint, build, vitest 46 passed; strict: true; vitest fixture regenerated from the real API |
+| W-03 | pass | re-flipped by web after BUG-020; browser: all 5 panels populated, chart points, exposure rows, positions with refs (`test_dashboard_panels_populated`) |
+| W-04 | pass | browser: transaction amounts open exactly their /api/provenance record; issue links open their source, including the file-level llm_unavailable section (22e517f) |
+| W-05 | pass | `tests/api -k postgres` 23 passed against a loaded throwaway DB vs truth; plain `uvicorn api.main:app` reports source=postgres and serves 70 fixture transactions |
+| Q-01 | pass | `-m e2e -k smoke` 3 passed (harness builds web/dist, starts API + static proxy on free ports, fails on console errors / uncaught exceptions / API 5xx; a meta-test proves console errors are caught) |
+| Q-02 | pass | `-k trace` 2 passed: every fixture file sampled; source panel file/page/line/raw_text equal truth exactly for transactions and holdings; hp-t013 (llm, no key) traced through its llm_unavailable issue per D-30 |
+| Q-03 | pass | `-k 'totals or issues'` 2 passed: every QA-oracle point (account x currency x date) on the chart with equal value to the cent and matching completeness; no chart total where cash is unknown; all 7 expected issues shown exactly once and open their truth file/page/line; the only extra issue is llm_unavailable (D-26) |
+| L-02 | pass | README setup is 4 commands; run in a clean checkout (init.sh on its own cluster, port 54330): init exit 0, 6 files, 7 issues; API health postgres; dev server serves the app. README accuracy and eval numbers match reports/extraction_accuracy.md and reports/eval_results.md |
 
-Items set back to false: W-03, W-04, Q-01 (8789cf5, BUG-020).
+Whole suite at 1c85d25: ruff clean; `uv run pytest -q` 566 passed; `uv run pytest -m e2e -q` 9 passed; CI green.
+Items set back to false during Phase B: W-03, W-04, Q-01 (8789cf5, BUG-020); all re-verified after the fix. Open bugs at the end of Phase B: none.
