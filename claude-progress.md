@@ -126,3 +126,7 @@ Format:
 - Files: reports/bugs.md, tests/e2e/test_dashboard.py, tests/e2e/test_truth_oracle.py, tests/e2e/data/oracle_truth/, feature_list.json (Q-01 passes)
 - Tests: uv run pytest -m e2e tests/e2e → 7 passed, 3 skipped (mock API); uv run pytest tests/e2e -q → 3 passed
 - Problems / notes: Q-02/Q-03 wait on W-05 + BUG-006..008. Q-04 flips after the Phase B audit.
+
+## 2026-11-30 15:22 UTC · lead · coordination · note
+- What: Second team-wide usage-limit stop at 11:05 UTC (reset 15:20 UTC). Resumed ingest, analyst, web and qa; fixtures stays on standby (all F items done). Passing at resume: 27/35; open: I-10, AN-05, AN-06, W-05, Q-02, Q-03, Q-04, L-02.
+- Incident: CI red since b52220f. Root cause: qa commit 06fb24f ran a bare `git commit`, which also committed web's staged deletions of api/mock_repository.py and api/repository.py (shared index), so HEAD had half of web's refactor. New rule in CLAUDE.md (1dc1754): always `git commit -m ... -- <paths>`. web is committing the finished refactor to restore green.
