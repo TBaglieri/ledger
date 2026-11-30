@@ -96,3 +96,8 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 **Context:** D-15 derives CSV positions as cumulative sums "up to the date". A row with a missing or invalid date can't be placed in time.
 **Decision:** Date-bounded derived positions and valuations use only dated rows. Undated rows are excluded from those sums and listed in the result as `excluded_undated` (ids), so the gap is visible. Flagged duplicates **are** included (D-15: never silently fixed). The same rule is implemented independently in `evals/build_expected.py` and `ledger/analytics`.
 **Not chosen:** Placing undated rows at the statement end, or including them always. Both invent a date the data doesn't have.
+
+## D-20 · Clarifications to D-15 (lead)
+1. **"Last trade price"** comes only from `buy`/`sell` rows with a non-null `price` for that symbol in that account, dated on or before the valuation date (D-19: undated rows don't count), in that row's `currency`. `reward`, `deposit`, `withdrawal`, `transfer_*` and `split` rows never set a price. If two qualifying trades share the latest timestamp, the one with the later source line wins (deterministic and traceable).
+2. **A PDF holdings snapshot with no stated cash balance on the same `as_of`** (e.g. a mid-statement snapshot) produces **no account-value point**, because cash on that date is unknown. The snapshot is still returned by `holdings_on(date)`, and its holdings market value can be reported as "holdings value (excludes cash)". It is never presented as account value.
+**Not chosen:** Deriving mid-period cash as opening balance + transactions to date. It mixes stated and derived values in one number, and it's unreliable around the deliberate reconciliation failure and undated rows.
