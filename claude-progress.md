@@ -120,3 +120,9 @@ Format:
 
 ## 2026-11-30 · analyst · AN-07 · done
 - Tests: uv run pytest tests/analytics -q → 32 passed; currency-mixing and unpriced=null tests pass; grep shows ledger/mcp/server.py and api/{backend,service,main,models}.py use ledger.analytics (api/service.py only sums analytics' per-currency account totals within one currency).
+
+## 2026-11-30 · qa · Q-01 done; Q-04 Phase A audit · partial
+- What: Verified every newly flipped item (F-01..F-07, I-03, I-04, I-06..I-09, AN-01, W-02..W-04) step by step in a clean worktree, plus independent checks (own pdfplumber/CSV provenance script, own parser-vs-truth field compare, own SQL on loaded dev DB). None set back. Q-01 flipped after `uv run pytest -m e2e -q -k smoke` → 3 passed. Added tests/e2e/test_dashboard.py (panels, click-to-source vs API, console-error meta-test; Q-02/Q-03 truth tests skip until W-05). 10 bugs verified fixed; BUG-015 (duplicate D-25) and BUG-016 (my CI break, fixed in ca04416) filed.
+- Files: reports/bugs.md, tests/e2e/test_dashboard.py, tests/e2e/test_truth_oracle.py, tests/e2e/data/oracle_truth/, feature_list.json (Q-01 passes)
+- Tests: uv run pytest -m e2e tests/e2e → 7 passed, 3 skipped (mock API); uv run pytest tests/e2e -q → 3 passed
+- Problems / notes: Q-02/Q-03 wait on W-05 + BUG-006..008. Q-04 flips after the Phase B audit.
