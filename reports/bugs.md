@@ -20,6 +20,13 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: the date defaults to 2026-08-31, when only Kestrel KES-30418 is in coverage (D-28), so exposure shows USD 7416.22 (crypto 71.02%, cash 28.98%) plus EUR -954.20. Meanwhile `/api/holdings` (latest) shows all six accounts (USD total 60821.65). The breakdown silently leaves out 5 of 6 accounts; `excluded_accounts` lists them, but the panel's headline answer is about one account.
 - Status: open
 
+### BUG-020 · web · high · the built dashboard crashes on the current API (frontend still on the pre-e90a90b shape)
+- Commit: e90a90b changed every API response shape; web/src wasn't updated. vitest stays green because `web/src/test/api-fixture.json` is the old shape.
+- Steps: clean checkout at 14a04fc → `cd web && npm ci && cd .. && uv run pytest -m e2e -q -k smoke`
+- Expected: the dashboard renders all panels with no console errors.
+- Actual: uncaught `Cannot read properties of undefined (reading 'map')`; no panel renders. W-03, W-04 and Q-01 set back to false in 8789cf5.
+- Status: open
+
 ## Fixed
 
 ### BUG-008 · web · medium · portfolio value assumes cash is a holding row; truth puts cash in closing_balance
@@ -214,8 +221,8 @@ Every Phase B item marked `passes: true` so far, re-run step by step on committe
 | AN-07 | pass | tests/analytics 36 passed; api/ and ledger/mcp import ledger.analytics. **Independent:** value_series vs QA oracle 18/18 points to the cent. Minor D-16 leak filed as BUG-018 (low, open) |
 | W-01 | pass | (earlier pass, mock); superseded by W-05 |
 | W-02 | pass | clean checkout: typecheck, lint, build, vitest 32 passed; strict: true |
-| W-03, W-04 | pass (against the pre-refactor API) | browser: panels populated, click-to-source equals /api/provenance. **Must be re-run** after web moves the frontend to the new API (e90a90b) |
-| Q-01 | pass | `pytest -m e2e -k smoke` 3 passed |
+| W-03, W-04 | **set back to false** (8789cf5) | passed against the pre-refactor API; at 14a04fc the built dashboard crashes on the new API (BUG-020) |
+| Q-01 | **set back to false** (8789cf5) | smoke fails on the same crash (the harness works: it caught it) |
 | W-05, Q-02, Q-03, L-02 | pending | not flipped yet |
 
-Items set back to false: none so far.
+Items set back to false: W-03, W-04, Q-01 (8789cf5, BUG-020).
