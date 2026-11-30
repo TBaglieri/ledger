@@ -399,7 +399,7 @@
       "steps": [
         "Run `uv run pytest tests/evals -q -k oracle`; every question's scripted tool path yields its expected answer (unknown questions: the tools return no data or a flagged issue)."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-06",
