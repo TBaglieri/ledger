@@ -1,0 +1,49 @@
+[project]
+name = "ledger"
+version = "0.1.0"
+description = "Personal finance statement parser with full provenance, validation, and an MCP-based AI analyst."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "anthropic>=2.14.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "mcp>=2.3.0",
+    "pandas>=3.1.1",
+    "pdfplumber>=0.11.11",
+    "psycopg[binary]>=3.3.9",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "reportlab>=5.1.2",
+    "sqlalchemy>=2.1.9",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+# Not an installable package: code runs from the repo root (`python -m ledger.ingest ...`).
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "--import-mode=importlib -m 'not e2e'"
+testpaths = ["tests"]
+markers = [
+    "e2e: end-to-end browser tests (run with: uv run pytest -m e2e)",
+    "llm: tests that call the real Anthropic API (skipped when ANTHROPIC_API_KEY is unset)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["web", "fixtures/generated", ".pgdata"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

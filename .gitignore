@@ -22,3 +22,6 @@ playwright-report/
 
 # OS
 .DS_Store
+
+# Local Postgres cluster (used when Docker is unavailable)
+.pgdata/

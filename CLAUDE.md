@@ -1,17 +1,48 @@
 # Ledger
 
-Personal finance statement parser and AI analyst. **The full spec is in SPEC.md. Read it before doing anything, and re-read it whenever you're unsure.**
+Personal finance statement parser and AI analyst. **The full spec is in SPEC.md. Read it before doing anything, and re-read it whenever you're unsure.** Also read DECISIONS.md: it holds conventions everyone must follow (locations, ports, test isolation, git rules).
 
 ## Rules for every agent
-- Only edit the files and directories your role owns (see "The team" in SPEC.md). To change anything else, message its owner.
+- Only edit the files and directories your role owns (see "The team" in SPEC.md and D-11/D-13 in DECISIONS.md). To change anything else, message its owner.
 - Work loop: read `claude-progress.md` and `git log` → run `./init.sh` → take your highest-priority unfinished item → write the test first → implement → verify → commit → log.
 - Only flip `passes` in `feature_list.json` after running that item's steps. Never edit or delete steps.
 - Never weaken a test, validation check, or ground-truth value to get something passing.
 - Never commit `.env`, secrets, or anything in `private/`. Never use real financial data.
 - Log judgment calls in `DECISIONS.md`, and anything blocked for more than ~30 minutes in `reports/blocked.md`.
 
+## Git (shared working tree, everyone on `main`)
+- Stage **only your own paths by name**: `git add fixtures/ tests/fixtures/`. Never `git add -A`, `git add .`, `git stash`, `git reset --hard`, `git clean`, or `git checkout --` on files you don't own.
+- If `.git/index.lock` exists, wait a few seconds and retry.
+- Commit small with clear messages, then `git push`. When editing `feature_list.json` to flip `passes`, change only your item's `passes` line and commit it on its own.
+- Added a dependency with `uv add`? Commit `pyproject.toml` and `uv.lock` immediately, in a commit of their own.
+
 ## Stack
-Python 3.12 + uv + pytest + ruff · Postgres (Docker Compose) · pdfplumber + pandas · official MCP Python SDK · FastAPI · React + TypeScript (Vite, strict) · Playwright · GitHub Actions
+Python 3.12 + uv + pytest + ruff · Postgres 17 (Docker Compose, or a local cluster when Docker is missing) · Alembic · pdfplumber + pandas · official MCP Python SDK · FastAPI · React + TypeScript (Vite, strict) · Playwright (Python) · GitHub Actions
 
 ## Commands
-(The lead fills these in once they exist: init, test, lint, run API, run web, run evals.)
+| What | Command |
+|---|---|
+| Bootstrap everything (Postgres, deps, migrations, load fixtures, smoke test) | `./init.sh` |
+| Python tests (all unit/integration) | `uv run pytest -q` |
+| One area | `uv run pytest tests/ingest -q` |
+| Browser end-to-end tests | `uv run pytest -m e2e -q` (first time: `uv run playwright install chromium`) |
+| Lint | `uv run ruff check .` (auto-fix: `uv run ruff check --fix .`; format: `uv run ruff format <your paths>`) |
+| Migrations | `uv run alembic upgrade head` |
+| Regenerate fixtures | `uv run python fixtures/generate.py` |
+| Load fixtures into dev DB | `uv run python -m ledger.ingest load fixtures/` |
+| Accuracy report | `uv run python -m ledger.ingest.accuracy` |
+| MCP server (stdio) | `uv run python -m ledger.mcp` |
+| Eval runner | `uv run python -m evals.run` |
+| API | `uv run uvicorn api.main:app --port 8000 --reload` |
+| Web dev server | `cd web && npm run dev` (port 5173, proxies `/api` to 8000) |
+| Web checks | `cd web && npm run typecheck && npm run lint && npm test && npm run build` |
+| CI status | `gh run list --limit 3` |
+
+Some commands only work once their owner has built them (see `feature_list.json`).
+
+## Environment
+- `DATABASE_URL` defaults to `postgresql://ledger:ledger@localhost:54329/ledger` (dev DB; don't run tests against it).
+- Tests that need a database use the throwaway-DB helper in `ledger/db/testing.py` (D-05).
+- SQLAlchemy needs the `postgresql+psycopg://` form: convert `DATABASE_URL` in code, don't change the env var.
+- `.env` may hold `ANTHROPIC_API_KEY`. Load it with python-dotenv, and never print, log or commit it. Currently it's **not set** (D-02), so anything calling Claude must have a fake-client test path.
+- Models: `LEDGER_LLM_MODEL` / `LEDGER_EVAL_MODEL`, both defaulting to `claude-sonnet-5-5` (D-10). Load the `claude-api` skill before writing Anthropic SDK code.
