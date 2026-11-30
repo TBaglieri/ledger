@@ -66,3 +66,7 @@ Format:
 - Files: evals/*, tests/evals/* (incl. a hand-checked mini truth sample in tests/evals/data/mini, built by make_mini.py)
 - Tests: uv run python evals/build_expected.py --check → no diff; uv run pytest tests/evals -q → 57 passed (-k questions: 12 passed)
 - Problems / notes: Context7 needs owner OAuth, so MCP SDK 2.3.0 docs were read from the installed package source.
+
+## 2026-11-30 10:22 UTC · lead · coordination · note
+- What: All five teammates hit the account's 5-hour usage limit at ~09:34 UTC (resets 10:20 UTC) and stopped mid-task. Resumed all five at 10:22 with their next items. At the outage: 17/35 items passing (L-01, F-01..F-06, I-01..I-05, AN-01, W-01..W-04). Uncommitted WIP left in the tree: ledger/analytics/, tests/analytics/ (analyst), tests/ingest/test_loader_fixtures.py (ingest), fixtures/generate.py (fixtures). Told everyone to commit in smaller steps so work isn't stranded by a limit hit.
+- Added since L-01: D-14..D-17, D-20 (valuation and currency rules), D-24 (held-out set); items AN-07, F-07, I-10.
