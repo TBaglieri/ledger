@@ -300,7 +300,7 @@
         "Run `uv run python -m ledger.ingest.accuracy --holdout`; reports/extraction_accuracy.md has dev and held-out sections with per-field and per-method precision/recall.",
         "Check `git log -p reports/extraction_accuracy.md`; the first-run held-out numbers were committed before any later held-out-driven parser change and are unchanged since."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "AN-01",
