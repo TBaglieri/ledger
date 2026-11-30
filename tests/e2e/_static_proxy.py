@@ -34,10 +34,11 @@ def build_app(dist: Path, api_base: str) -> Starlette:
     client = httpx.AsyncClient(base_url=api_base, timeout=30)
 
     async def proxy(request: Request) -> Response:
+        # Forward the raw query string: repeated keys (?ref=a&ref=b) must all reach the API.
+        target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         upstream = await client.request(
             request.method,
-            request.url.path,
-            params=request.query_params,
+            target,
             content=await request.body(),
             headers={k: v for k, v in request.headers.items() if k.lower() != "host"},
         )
