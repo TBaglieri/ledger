@@ -29,3 +29,9 @@ Format:
 - Files: reports/bugs.md, tests/e2e/conftest.py, tests/e2e/_static_proxy.py, tests/e2e/test_smoke.py
 - Tests: uv run pytest tests/e2e -m e2e -q → 3 skipped (api/web not built yet)
 - Problems / notes: e2e DB fixture expects ledger.db.testing.throwaway_database(load_fixtures=True); will adapt to ingest's actual API when it lands. Asked web for data-testid conventions.
+
+## 2026-11-30 · ingest · I-01 · done
+- What: docker-compose.yml (postgres:17, :54329, healthcheck, named volume); Alembic (alembic.ini, migrations/env.py reading DATABASE_URL or a config attribute); migration 0001 with source_files, provenance, accounts, securities, statements, transactions, holdings_snapshots, validation_issues. Every transaction/holding has provenance_id NOT NULL UNIQUE; extraction_method CHECK in (rule, llm); NUMERIC money. ledger/db/testing.py creates and drops a throwaway database per session (fixtures migrated_db_url, loaded_db_url, db_url).
+- Files: docker-compose.yml, alembic.ini, migrations/, ledger/db/__init__.py, ledger/db/testing.py, tests/db/
+- Tests: ./init.sh → exit 0 (with PGPASSWORD=ledger; reported the init.sh password bug to the lead); alembic downgrade base && upgrade head → OK; uv run pytest tests/db -q → 10 passed; two concurrent runs → both 10 passed.
+- Problems / notes: init.sh psql needs PGPASSWORD under Docker (lead's file, reported). Preliminary schema sent to web; asked the lead to forward it to analyst.
