@@ -332,7 +332,7 @@
         "Run `uv run pytest tests/api -q`; every endpoint has a test, including 404 for an unknown provenance id and 422 for an invalid date.",
         "Start the server and `curl localhost:8000/api/health`; it returns ok."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "W-02",
