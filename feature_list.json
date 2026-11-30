@@ -266,7 +266,7 @@
         "Run `uv run python -m ledger.ingest.accuracy`; reports/extraction_accuracy.md is written.",
         "Open it; it has a per-field table and a per-method table, and the numbers agree with `uv run pytest tests/ingest -q -k accuracy` (which tests the metric math on a tiny hand-made example)."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "I-09",
