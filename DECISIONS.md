@@ -113,3 +113,8 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 ## D-23 · Deliberate problems isolated from each other (fixtures)
 **Decision:** Each deliberate problem sits where it can't trigger a second, undocumented issue. The duplicate and the currency mismatch are in CSVs, which state no balances, so neither breaks a reconciliation. The single reconciliation failure is in a PDF with otherwise clean rows. The negative holding is the last ETH row in its file. `tests/fixtures/test_issues.py` recomputes every check independently and requires its result to equal `expected_issues` exactly.
 **Not chosen:** Stacking problems in one file. That is more realistic, but then a validator's correct output depends on the order of its checks, and the truth becomes ambiguous.
+
+## D-24 · A held-out fixture set for honest accuracy numbers (lead)
+**Context:** The parsers are written against the six dev fixtures, so near-100% accuracy on them shows little. That would be an easy interview question to fail ("isn't that just overfitting?").
+**Decision:** fixtures builds a **held-out set** (`fixtures/holdout/`): new statements in the same institution layouts, with realistic variations (wrapped descriptions, subtotal rows, footnote markers on numbers, different page breaks). The accuracy report shows dev and held-out results separately and keeps the **first-run held-out numbers** permanently, even after fixes. The held-out files aren't loaded into the dev database, so eval answers and the dashboard stay tied to the dev fixtures.
+**Not chosen:** Reporting only dev-set accuracy; randomly generated fixture variants (hard to verify by hand, per D-21).
