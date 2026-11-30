@@ -91,24 +91,23 @@ def run_server(cmd: list[str], url: str, env: dict[str, str] | None = None) -> I
 def e2e_database_url() -> Iterator[str | None]:
     """A throwaway database loaded with fixtures (D-05), or None while the API is mock-only.
 
-    Uses ledger/db/testing.py (owned by ingest) when it exists.
+    Uses ledger.db.testing.throwaway_database(load_fixtures=True) (owned by ingest), which
+    needs the loader (ledger.ingest.loader.load_directory, I-06). Until the loader exists the
+    API can only serve mock data, so no database is provided.
     """
     override = os.environ.get("LEDGER_E2E_DATABASE_URL")
     if override:
         yield override
         return
-    try:
-        from ledger.db import testing  # type: ignore[import-not-found]
-    except ImportError:
+    import importlib.util
+
+    if importlib.util.find_spec("ledger.ingest.loader") is None:
         yield None
         return
-    factory = getattr(testing, "throwaway_database", None)
-    if factory is None:
-        pytest.fail(
-            "ledger/db/testing.py has no throwaway_database(); update tests/e2e/conftest.py"
-        )
-    with factory(load_fixtures=True) as url:
-        yield str(url)
+    from ledger.db.testing import throwaway_database
+
+    with throwaway_database(load_fixtures=True) as url:
+        yield url
 
 
 # ---------------------------------------------------------------- servers
