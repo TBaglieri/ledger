@@ -257,3 +257,15 @@ Other rules:
 
 **Not chosen:** (1) A new "API" provenance kind with no file: numbers would trace to nothing anyone can open. (2) A new source name per sync: the same transactions would be stored on every sync.
 **Known limits:** only the latest 200 signatures are fetched (`SOLANA_MAX_SIGNATURES`). With older history cut off, `negative_holding` can flag a coin that was received before the window. Real symbols such as SOL and USDC are not in the fixture securities master, so they show as `unknown_security`.
+
+## D-44 · SnapTrade secrets are encrypted at rest (lead, 2026-12-01)
+**Decision:**
+- **Linking:** Ledger registers a SnapTrade user under a random id (`ledger-<uuid>`, stored in `linked_sources.address`; not a secret).
+- **The secret:** SnapTrade returns a `userSecret`, which is stored only as Fernet ciphertext (`ledger.crypto`) under `LEDGER_ENCRYPTION_KEY` from `.env`.
+- **Where the plaintext lives:** it exists only in memory during a link or sync. It is never in an API response, a log, or a saved raw file (the sync saves accounts, balances, positions and activities only).
+- **Key problems:** a missing key returns 503 on linking. A wrong key makes the sync fail with a clear message.
+- **init.sh** prints the one-line command to create a key but never writes `.env` itself.
+- **Signing:** requests follow SnapTrade's documented scheme: HMAC-SHA256 over canonical JSON `{content, path, query}`, sent in the `Signature` header.
+- **Testing:** without `SNAPTRADE_CLIENT_ID`/`SNAPTRADE_CONSUMER_KEY` the feature is off, and tests use a fake client. The live HTTP client has not been run against SnapTrade.
+
+**Not chosen:** (1) Storing the secret in plaintext behind RLS alone: a database dump would expose it. (2) Postgres pgcrypto: the key would then travel in SQL statements and could end up in server logs.

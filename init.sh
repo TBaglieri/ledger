@@ -66,6 +66,12 @@ if [ -f web/package.json ]; then
   if [ -f web/package-lock.json ]; then (cd web && npm ci --silent); else (cd web && npm install --silent); fi
 fi
 
+# Encryption key for linked-account secrets (D-44). init.sh never writes .env itself.
+if ! grep -q '^LEDGER_ENCRYPTION_KEY=' .env 2>/dev/null && [ -z "${LEDGER_ENCRYPTION_KEY:-}" ]; then
+  log "NOTE: LEDGER_ENCRYPTION_KEY is not set, so SnapTrade linking is disabled. To enable it:"
+  echo '  echo "LEDGER_ENCRYPTION_KEY=$(uv run python -c '"'"'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"'"')" >> .env'
+fi
+
 # ---------- 3. Migrations ----------
 if [ -f alembic.ini ]; then
   log "Running migrations"

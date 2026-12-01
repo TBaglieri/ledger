@@ -89,11 +89,14 @@ def delete_source(source_id: int, *, user_id: int, url: str | None = None) -> bo
 
 
 def default_sources() -> dict[str, LinkedSource]:
+    from ledger.linked.snaptrade import HttpSnapTradeClient, SnapTradeSource
     from ledger.linked.solana import CoinGeckoPrices, SolanaRpc, SolanaSource
 
     sources: dict[str, LinkedSource] = {
         "solana": SolanaSource(SolanaRpc.from_env(), CoinGeckoPrices.from_env())
     }
+    if (client := HttpSnapTradeClient.from_env()) is not None:
+        sources["snaptrade"] = SnapTradeSource(client)
     return sources
 
 

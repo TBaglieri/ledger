@@ -15,6 +15,7 @@ from ledger.ingest.parsers.fidelity import (
     FidelityActivityCsvParser,
     FidelityPositionsCsvParser,
 )
+from ledger.ingest.parsers.snaptrade_json import SnapTradeJsonParser
 from ledger.ingest.parsers.solana_json import SolanaWalletJsonParser
 
 ALL_PARSERS: list[type[BaseStatementParser]] = [
@@ -27,4 +28,5 @@ ALL_PARSERS: list[type[BaseStatementParser]] = [
     FidelityActivityCsvParser,
     FidelityPositionsCsvParser,
     SolanaWalletJsonParser,
+    SnapTradeJsonParser,
 ]
