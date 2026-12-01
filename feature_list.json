@@ -610,7 +610,7 @@
         "`uv run pytest tests/ingest tests/db -q` passes.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "CR-03",
