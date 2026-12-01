@@ -250,12 +250,30 @@ def test_cr04_split_like_line_is_unparsed_not_merged() -> None:
         "07/10/2026 Record date",
         "Ex-date Jul 10, 2026",
         "Reinvested 12.00",
+        # BUG-022 (qa): looser date columns, amounts followed by a short token, other markers
+        "7/17/2026 Stock Split KGSL",
+        "07/17/26 Stock Split KGSL",
+        "Interest 12.50 USD",
+        "Withdrawal 1,234.56 CR",
+        "Sell KGSL -10 25.00 \u2014",
+        "Fee 12.00 (a)",
+        "Fee 12.00 \u2020",
+        "Ex-date 07/10/2026",
     ],
 )
 def test_cr04_row_like_overflow_is_unparsed(overflow: str) -> None:
     stmt = _nb(["Account Activity", "07/15/2026 Dividend Kingsley Steel KGSL 12.00", overflow])
     assert stmt.transactions[0].provenance.raw_text.count("\n") == 0
     assert [s.lines for s in stmt.unparsed_sections] == [(overflow,)]
+
+
+@pytest.mark.parametrize(
+    "overflow", ["Quarterly cash dividend", "due 03/15/2028 [2]", "4.125% due 08/31/2027 [3]"]
+)
+def test_cr04_text_overflow_still_merges(overflow: str) -> None:
+    stmt = _nb(["Account Activity", "07/15/2026 Dividend Kingsley Steel KGSL 12.00", overflow])
+    assert stmt.transactions[0].description == f"Kingsley Steel {overflow}"
+    assert stmt.unparsed_sections == []
 
 
 def test_cr04_text_overflow_with_inner_date_still_wraps() -> None:

@@ -91,6 +91,17 @@ def require_date(text: str) -> date:
     return d
 
 
+# Signs that a line is a statement row, not wrapped description text (CR-04, BUG-022, D-38).
+# Wrapping is only for plain text; a false positive is reported as unparsed (safe), a false
+# negative would lose a row silently. Coupons and maturities ("4.125% due 08/31/2027 [3]")
+# still wrap: no 2-decimal amount, and the date is followed by a footnote marker.
+ROW_LIKE = (
+    re.compile(rf"^(?:{DATE_TOKEN}|\d{{1,2}}/\d{{1,2}}/\d{{2,4}})(?!\S)"),  # a date column first
+    re.compile(r"(?<![\w.,])\(?-?\$?\d[\d,]*\.\d{2}(?![\d%])"),  # an amount anywhere
+    re.compile(rf"(?<!\S)(?:{NUM}|{MONEY})(?: {MARKER})?$"),  # ends with a number
+    re.compile(rf"{DATE_TOKEN}$"),  # ends with a bare date column
+)
+
 ACCOUNT_REF = re.compile(r"\b([A-Z]{2}-\d[\d-]*\d)\b")
 
 
@@ -173,9 +184,8 @@ class PdfStatementParser(BaseStatementParser):
     def _is_continuation(self, line: Line, nxt: Line | None, boundary) -> bool:  # type: ignore[no-untyped-def]
         """`nxt` is the wrapped overflow of the activity row on `line`: the next line on the
         same page that is not boilerplate, not a heading, not a row of its own, and does not
-        look like a row: it must not start with a date or end with a number or amount (a
-        row's columns). Dates and numbers inside the text are kept ("4.125% due 08/31/2027").
-        Anything else is reported as unparsed, never merged (CR-04, D-38)."""
+        look like a row (see ROW_LIKE). Anything else is reported as unparsed, never merged
+        (CR-04, D-38)."""
         return (
             nxt is not None
             and self.ROW is not None
@@ -184,8 +194,7 @@ class PdfStatementParser(BaseStatementParser):
             and nxt.no == line.no + 1
             and not boundary(nxt)
             and self.ROW.fullmatch(nxt.text) is None
-            and re.match(DATE_TOKEN, nxt.text) is None
-            and re.search(rf"(?<!\S)(?:{NUM}|{MONEY})(?: {MARKER})?$", nxt.text) is None
+            and not any(p.search(nxt.text) for p in ROW_LIKE)
         )
 
     @staticmethod
