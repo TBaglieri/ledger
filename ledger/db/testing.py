@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -70,9 +71,21 @@ def throwaway_database(
         if migrate_to:
             migrate(url, migrate_to)
         if load_fixtures:
-            from ledger.ingest.loader import load_directory  # local import: avoid a cycle
+            # local imports: avoid a cycle
+            from ledger.ingest.llm_fallback import LLMFallback
+            from ledger.ingest.loader import load_directory
 
-            load_directory(REPO_ROOT / "fixtures", url, repo_root=REPO_ROOT)
+            # Offline and cache-free: tests never call the paid API, and the loaded data never
+            # depends on a key or on what a local .cache/llm happens to hold.
+            with tempfile.TemporaryDirectory() as no_cache:
+                summary = load_directory(
+                    REPO_ROOT / "fixtures",
+                    url,
+                    repo_root=REPO_ROOT,
+                    llm=LLMFallback(client=None, cache_dir=Path(no_cache)),
+                )
+            if summary.errors:
+                raise RuntimeError("fixture load had errors:\n" + "\n".join(summary.errors))
         yield url
     finally:
         with psycopg.connect(admin_url(), autocommit=True) as admin:

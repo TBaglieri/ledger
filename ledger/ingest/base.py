@@ -8,6 +8,8 @@ from typing import ClassVar
 
 from ledger.ingest.models import ParsedStatement
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
 
 class BaseStatementParser(ABC):
     """A parser recognises one statement layout and turns it into a ParsedStatement.
@@ -29,9 +31,8 @@ class BaseStatementParser(ABC):
 
     @staticmethod
     def display_path(path: Path) -> str:
-        """Repo-relative path ('fixtures/statements/x.pdf') when possible, else as given."""
-        p = Path(path)
-        parts = p.resolve().parts
-        if "fixtures" in parts:
-            return "/".join(parts[parts.index("fixtures") :])
-        return str(path)
+        """Repo-relative path ('fixtures/statements/x.pdf') when inside the repo, else as given."""
+        try:
+            return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            return str(path)

@@ -14,6 +14,7 @@ import psycopg
 import pytest
 
 from ledger.db.testing import throwaway_database
+from ledger.ingest.base import BaseStatementParser
 from ledger.ingest.llm_fallback import LLMFallback
 from ledger.ingest.loader import load_directory
 from ledger.ingest.models import ParsedStatement, UnparsedSection
@@ -312,3 +313,19 @@ def test_cr06_usd_fee_is_included_in_amount(tmp_path: Path) -> None:
         ("sell", "BTC", Decimal("1033.22")),
         ("buy", "SOL", Decimal("-645.00")),  # fee in another coin: not in the cash amount
     ]
+
+
+# CR-08 (A10) ---------------------------------------------------------------------------------
+
+
+def test_cr08_display_path_is_relative_to_the_repo_root() -> None:
+    root = Path(__file__).resolve().parents[2]
+    assert BaseStatementParser.display_path(root / "tests/fixtures/statements/x.pdf") == (
+        "tests/fixtures/statements/x.pdf"
+    )
+    assert BaseStatementParser.display_path(root / "fixtures/statements/x.pdf") == (
+        "fixtures/statements/x.pdf"
+    )
+    assert BaseStatementParser.display_path(root / "fixtures/holdout/statements/x.pdf") == (
+        "fixtures/holdout/statements/x.pdf"
+    )
