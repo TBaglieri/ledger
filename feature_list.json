@@ -868,6 +868,192 @@
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
       "passes": true
+    },
+    {
+      "id": "MU-01",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 1,
+      "depends_on": [],
+      "description": "Multi-user migration 0004: users/sessions/mcp_tokens/linked_sources tables, user_id on every data table, per-user uniques, composite FKs, Postgres row-level security, roles ledger_web/ledger_app/ledger_auth, demo user owns existing rows.",
+      "steps": [
+        "Write tests/db/test_isolation.py: unset user sees nothing; user B sees/updates/deletes none of A's rows; B cannot insert as A or reference A's account; ledger_web has no direct privileges; auth role cannot read data and app role cannot read users; two users may share an account number; reference securities shared, custom ones private (fails before the fix).",
+        "`uv run pytest tests/db -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-02",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 1,
+      "depends_on": [
+        "MU-01"
+      ],
+      "description": "Ingest under a user: load_directory(user_id=...) and load_file(...) store and validate as that user under RLS; init.sh loads fixtures as the demo user and sets its password.",
+      "steps": [
+        "Write tests/ingest/test_loader_users.py: two users load the same fixtures independently (70 transactions each); reloading for A leaves B; validation issues are per user; default user is demo; load_file uses the display name (fails before the fix).",
+        "`./init.sh` reports the same file, row and issue counts as before and prints the demo login.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-03",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 1,
+      "depends_on": [
+        "MU-01"
+      ],
+      "description": "Auth core and admin CLI: argon2id passwords, sessions (14 days idle, 90 absolute, stored hashed), CSRF tokens, lockout after 5 failures for 15 minutes, identical errors, MCP tokens, `python -m ledger.users`.",
+      "steps": [
+        "Write tests/auth/test_auth.py covering hashing, weak password, duplicate email, identical errors, lockout and unlock, idle and absolute expiry, revocation on password change, hashed tokens, account deletion cascade, CLI set-password (fails before the fix).",
+        "`uv run pytest tests/auth -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-04",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 1,
+      "depends_on": [
+        "MU-02",
+        "MU-03"
+      ],
+      "description": "API behind auth: register/login/logout/me/change-password/delete-account/MCP token routes, CSRF on state-changing requests, per-IP login throttle, per-user PostgresBackend; every data route needs a session.",
+      "steps": [
+        "Write tests/api/test_auth_api.py and tests/api/test_isolation_api.py: 401 without a session, cookie flags, 403 without CSRF, replayed cookie after logout is 401, 429 after 20 login attempts a minute, user B sees nothing of A on every route (fails before the fix).",
+        "`uv run pytest tests/api -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-05",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-04"
+      ],
+      "description": "Statement uploads from the dashboard (POST /api/uploads) stored under the user's data dir, parsed, validated; duplicates idempotent; bad files rejected per file; account deletion removes the user's files.",
+      "steps": [
+        "Write tests/api/test_uploads.py: upload a fixture CSV and see its transactions; re-upload is duplicate; wrong type and >10 MB rejected; path traversal contained; account deletion removes only that user's files (fails before the fix).",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-06",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-03"
+      ],
+      "description": "MCP server runs as one user resolved from LEDGER_MCP_TOKEN; the eval runner and oracle run as the demo user.",
+      "steps": [
+        "Write tests/mcp/test_mcp_users.py: B's server sees none of A's data; a bad token exits 2; a good token lists the demo accounts (fails before the fix).",
+        "`uv run pytest tests/mcp tests/evals -q` passes.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-07",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-02"
+      ],
+      "description": "Fidelity CSV parsers for the Accounts History (activity) and Positions exports, with synthetic fixtures and hand-verified truth; unmapped actions are stored as other with an unknown_action issue.",
+      "steps": [
+        "Write tests/ingest/test_fidelity.py: parser output equals truth field by field; unknown_action raised once (fails before the fix).",
+        "`uv run python -m ledger.ingest.accuracy` reports the Fidelity files at 100%.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-08",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-02",
+        "MU-04"
+      ],
+      "description": "Linked sources framework and Solana wallet source: fetch over JSON-RPC, save the raw response under private/, parse it with provenance (signature in raw text), sync errors keep previous data.",
+      "steps": [
+        "Write tests/linked/test_solana.py with recorded synthetic RPC responses: holdings incl. an unknown mint, transfer in/out, fee and swap rows, signature in provenance, 429 retry, persistent failure keeps old data, invalid address 422, other users get 404 (fails before the fix).",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-09",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 3,
+      "depends_on": [
+        "MU-08"
+      ],
+      "description": "SnapTrade source with the user secret encrypted (Fernet, LEDGER_ENCRYPTION_KEY); fake client in tests; 503 when not configured.",
+      "steps": [
+        "Write tests/linked/test_snaptrade.py: secret stored as ciphertext only, never in API responses, wrong key is a sync error, sync loads recorded holdings and activities with provenance, 503 without keys (fails before the fix).",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-10",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-04",
+        "MU-05",
+        "MU-08"
+      ],
+      "description": "Web: login, register, settings (password, MCP tokens, delete account), sources (upload, linked accounts with Sync now), empty state, header with logout.",
+      "steps": [
+        "Write vitest tests for login, wrong password message, empty state links, sources list with Sync now and last error, MCP token shown once, delete account needs the password (fails before the fix).",
+        "`cd web && npm run typecheck && npm run lint && npm test && npm run build` pass.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
+    },
+    {
+      "id": "MU-11",
+      "phase": "C",
+      "category": "multi-user",
+      "owner": "lead",
+      "priority": 2,
+      "depends_on": [
+        "MU-10"
+      ],
+      "description": "End-to-end multi-user flow in a real browser, README multi-user section, full QA pass from a clean ./init.sh.",
+      "steps": [
+        "Write tests/e2e/test_multi_user.py: register, upload, see transactions, click to source, log out; demo dashboard unchanged; the new user never sees demo data.",
+        "From a clean `./init.sh`: `uv run pytest -q`, `uv run pytest -m e2e -q`, `uv run ruff check .` and the web checks pass; CI green.",
+        "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
+      ],
+      "passes": false
     }
   ]
 }
