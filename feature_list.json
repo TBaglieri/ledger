@@ -1036,7 +1036,7 @@
         "`cd web && npm run typecheck && npm run lint && npm test && npm run build` pass.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-11",
