@@ -14,6 +14,7 @@ import psycopg
 import pytest
 
 from ledger import analytics as an
+from ledger.db.testing import act_as_demo
 
 D = Decimal
 
@@ -270,6 +271,7 @@ def test_cr12_flagged_and_method_filter_before_limit(mini_conn: psycopg.Connecti
 @pytest.fixture
 def mini_rw(mini_db: tuple[str, dict[str, str]]) -> Any:
     conn = psycopg.connect(mini_db[0])
+    act_as_demo(conn)  # rows added by these tests belong to the demo user (D-40)
     try:
         yield conn
     finally:
@@ -306,8 +308,13 @@ def _copy_row(conn: psycopg.Connection, table: str, ref: str, **cols: Any) -> No
 
 
 def _security_id(conn: psycopg.Connection, symbol: str) -> int:
+    shared = conn.execute(
+        "select id from securities where symbol = %s and user_id is null", (symbol,)
+    ).fetchone()
+    if shared:
+        return shared[0]
     row = conn.execute(
-        "insert into securities (symbol) values (%s) on conflict (symbol)"
+        "insert into securities (symbol) values (%s) on conflict (user_id, symbol)"
         " do update set symbol = excluded.symbol returning id",
         (symbol,),
     ).fetchone()

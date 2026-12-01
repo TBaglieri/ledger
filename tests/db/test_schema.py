@@ -6,6 +6,8 @@ from decimal import Decimal
 import psycopg
 import pytest
 
+from ledger.db.testing import act_as_demo
+
 TABLES = {
     "accounts",
     "securities",
@@ -19,6 +21,7 @@ TABLES = {
 @pytest.fixture
 def conn(migrated_db_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(migrated_db_url) as c:
+        act_as_demo(c)
         yield c
         c.rollback()
 

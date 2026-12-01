@@ -107,3 +107,14 @@ def loaded_db_url() -> Iterator[str]:
 @pytest.fixture
 def db_url(migrated_db_url: str) -> str:
     return migrated_db_url
+
+
+def act_as_demo(conn: psycopg.Connection) -> int:
+    """For tests that insert rows directly as the owner: new rows belong to the demo user.
+
+    The owner bypasses RLS, so this only fills `user_id` defaults; it grants nothing."""
+    from ledger.db import demo_user_id
+
+    uid = demo_user_id(conn)
+    conn.execute("select set_config('app.user_id', %s, false)", (str(uid),))
+    return uid

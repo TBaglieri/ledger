@@ -207,3 +207,19 @@ Postgres **54329** (avoids clashing with any default 5432 server), API **8000**,
 **Context:** Free disk fell to ~860 MiB during the CR fixes. D-29 says agents stop starting new DB-heavy runs below ~1 GiB. The project uses ~1.4 GB in total (.venv, node_modules, the Docker image and volume). The rest of the disk is the owner's (~13 GB in ~/Library/Caches), and we don't delete it.
 **Decision:** qa's final Q-05 run (clean ./init.sh, full pytest, e2e, ruff, web checks) still goes ahead, but only after every other teammate has stopped running tests, and with one browser and one dev server. Each throwaway DB is a few MB. Leftover `ledger_t_*` DBs are dropped once nobody is running tests. If ENOSPC occurs, qa stops, logs it in reports/blocked.md, and the morning report says the final run is incomplete.
 **Not chosen:** (1) Skipping the final run. Verifying the fixes independently is the point of Q-05. (2) Freeing space in the owner's caches, which aren't ours to delete.
+
+## D-40 · Multi-user isolation is enforced by Postgres row-level security (lead, 2026-12-01)
+**Context:** Phase C makes Ledger multi-user (design: docs/superpowers/specs/2026-12-01-multi-user-design.md). One missed `WHERE user_id = …` in ~30 analytics queries would leak another user's data.
+**Decision:** Every user-owned table has `user_id NOT NULL`, defaulting to the session setting `app.user_id`. Each table has ENABLE + FORCE row-level security with the policy `user_id = app.user_id`. There are three roles:
+- `ledger_app` can do DML on the data tables and is subject to RLS.
+- `ledger_auth` can do DML on users, sessions and mcp_tokens only.
+- `ledger_web` is the app's login. It is NOINHERIT and holds no privileges of its own; the app `SET ROLE`s per purpose (`ledger.db.as_user` / `as_auth`).
+
+Other rules:
+- An unset `app.user_id` matches nothing, so the database fails closed.
+- Composite foreign keys `(parent_id, user_id)` stop a row from pointing at another user's account, file, statement or provenance.
+- The reference master securities are shared (`user_id NULL`). A symbol a user introduces belongs to that user.
+- The existing data belongs to `demo@ledger.local`.
+- Tests that write rows directly as the owner (a superuser, so RLS doesn't apply to it) set the demo user with `ledger.db.testing.act_as_demo`. They never default to it silently.
+
+**Not chosen:** (1) Filtering in the application: unprovable, and one omission leaks data. (2) A database per user: N migrations and routing everywhere, which is overkill for a self-run app. (3) Defaulting an unset `user_id` to the demo user: that fails open for owner-context writes.

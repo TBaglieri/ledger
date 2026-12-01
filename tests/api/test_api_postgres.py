@@ -19,7 +19,10 @@ from fastapi.testclient import TestClient
 
 from api.backend import PostgresBackend
 from api.main import create_app
-from ledger.db.testing import loaded_db_url  # noqa: F401  (session fixture)
+from ledger.db.testing import (
+    act_as_demo,
+    loaded_db_url,  # noqa: F401  (session fixture)
+)
 
 TRUTH_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "truth"
 TRUTH = [
@@ -223,6 +226,7 @@ def test_account_without_coverage_window_does_not_break_holdings() -> None:
 
     with throwaway_database() as url:
         with psycopg.connect(url) as conn:
+            act_as_demo(conn)
             conn.execute(
                 "insert into accounts (institution, account_number, account_name, account_type,"
                 " base_currency) values ('Nowhere Bank', 'NW-0', 'Empty', 'brokerage', 'USD')"

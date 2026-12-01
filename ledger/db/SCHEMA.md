@@ -187,3 +187,11 @@ order by v.check_name;
 Never test against the `ledger` dev database (D-05). Use `ledger/db/testing.py`:
 `from ledger.db.testing import migrated_db_url, loaded_db_url, db_url  # noqa: F401` in a conftest, or
 `with throwaway_database(load_fixtures=True) as url: ...`.
+
+## Multi-user (migration 0004, D-40)
+
+- `users`, `sessions`, `mcp_tokens`: auth tables, reachable only through the `ledger_auth` role.
+- `linked_sources`: one SnapTrade link or Solana wallet per row. A secret is stored only as Fernet ciphertext.
+- Every data table has `user_id` (defaulting to `app.user_id`) with row-level security, and the composite FKs `(x_id, user_id)` keep every reference inside one user. `securities.user_id` is NULL for the shared reference master.
+- Uniqueness is per user: `source_files (user_id, path)` and `accounts (user_id, institution, account_number)`.
+- App code connects through `ledger.db.user_connection(user_id)` (data) or `auth_connection()` (auth). Both log in as `ledger_web` (`LEDGER_APP_DATABASE_URL`). Migrations, the fixture loader and admin CLIs use the owner (`DATABASE_URL`).

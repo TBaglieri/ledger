@@ -13,6 +13,8 @@ from typing import Any
 
 import psycopg
 
+from ledger.db.testing import act_as_demo
+
 
 def _prov(cur: psycopg.Cursor, sf: int, path: str, rec: dict[str, Any]) -> int:
     loc = rec["location"]
@@ -38,9 +40,14 @@ def _security(
 ) -> int | None:
     if not symbol:
         return None
+    shared = cur.execute(
+        "select id from securities where symbol = %s and user_id is null", (symbol,)
+    ).fetchone()
+    if shared:  # the reference master is shared by every user (D-40)
+        return shared[0]
     row = cur.execute(
         "insert into securities (symbol, asset_class) values (%s, %s)"
-        " on conflict (symbol) do update set"
+        " on conflict (user_id, symbol) do update set"
         "  asset_class = coalesce(securities.asset_class, excluded.asset_class)"
         " returning id",
         (symbol, asset_class),
@@ -59,6 +66,7 @@ def load_truth_into_db(url: str, truth_files: list[Path], master: Path | None) -
                     " in_reference_master) values (%s,%s,%s,%s,true)",
                     (s["symbol"], s.get("name"), s.get("asset_class"), s.get("currency")),
                 )
+        act_as_demo(conn)  # everything below belongs to the demo user (D-40)
         for p in truth_files:
             f = json.loads(p.read_text())
             path = f["source_file"]

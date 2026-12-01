@@ -6,7 +6,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from ledger.db.testing import throwaway_database
+from ledger.db.testing import act_as_demo, throwaway_database
 from ledger.ingest.loader import load_reference_securities
 from ledger.validate.engine import run_validation
 
@@ -16,6 +16,7 @@ DATA_TABLES = ("transactions", "holdings_snapshots", "statements", "accounts", "
 @pytest.fixture
 def conn() -> Iterator[psycopg.Connection]:
     with throwaway_database() as url, psycopg.connect(url, autocommit=True) as c:
+        act_as_demo(c)
         yield c
 
 
@@ -26,7 +27,7 @@ def _seed(c: psycopg.Connection) -> None:
             values (1, 'fixtures/s/a.pdf', 'x', 't');
         insert into accounts (id, institution, account_number, base_currency)
             values (1, 'Bank', 'A-1', 'USD');
-        insert into securities (id, symbol) values (1, 'ACME'), (2, 'ZZZQ');
+        insert into securities (id, symbol, user_id) values (1, 'ACME', null), (2, 'ZZZQ', null);
         insert into provenance (id, source_file_id, source_file, page, line_or_row,
             extraction_method, raw_text) select g, 1, 'fixtures/s/a.pdf', 1, g, 'rule', 'line ' || g
             from generate_series(1, 6) g;
