@@ -54,21 +54,21 @@ class Backend(Protocol):
 class PostgresBackend:
     source = "postgres"
 
-    def __init__(self, url: str | None = None) -> None:
+    def __init__(self, url: str | None = None, *, user_id: int) -> None:
+        """`url`: None = the app's login role (LEDGER_APP_DATABASE_URL). Every query runs as
+        `user_id` under row-level security (D-40)."""
         from ledger import analytics  # imported lazily so the recorded backend needs no DB stack
-        from ledger.db import database_url
 
         self._a = analytics
-        self._url = url or database_url()
+        self._url = url
+        self.user_id = user_id
 
     @contextmanager
     def _conn(self) -> Iterator[Any]:
-        import psycopg
+        from ledger.db import user_connection
 
-        # Read-only at the session level: the API can never write to the ledger.
-        with psycopg.connect(
-            self._url, autocommit=True, options="-c default_transaction_read_only=on"
-        ) as conn:
+        # Read-only and filtered to one user's rows by Postgres itself.
+        with user_connection(self.user_id, url=self._url, read_only=True) as conn:
             yield conn
 
     def _call(self, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:

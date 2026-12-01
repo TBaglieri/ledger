@@ -10,13 +10,13 @@ from fastapi.testclient import TestClient
 
 from api.backend import TRANSACTIONS_RECORD_LIMIT, PostgresBackend, RecordingBackend
 from api.main import create_app
-from ledger.db.testing import throwaway_database
+from ledger.db.testing import demo_id, throwaway_database
 
 EXPOSURE_BYS = ("asset_class", "security", "account", "currency")
 
 
 def record(url: str) -> RecordingBackend:
-    rec = RecordingBackend(PostgresBackend(url))
+    rec = RecordingBackend(PostgresBackend(url, user_id=demo_id(url)))
     c = TestClient(create_app(rec))
 
     def get(path: str, **params: object) -> object:

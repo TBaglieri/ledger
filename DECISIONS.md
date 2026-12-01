@@ -223,3 +223,13 @@ Other rules:
 - Tests that write rows directly as the owner (a superuser, so RLS doesn't apply to it) set the demo user with `ledger.db.testing.act_as_demo`. They never default to it silently.
 
 **Not chosen:** (1) Filtering in the application: unprovable, and one omission leaks data. (2) A database per user: N migrations and routing everywhere, which is overkill for a self-run app. (3) Defaulting an unset `user_id` to the demo user: that fails open for owner-context writes.
+
+## D-41 · API sessions, CSRF and the recorded mode (lead, 2026-12-01)
+**Decision:**
+- **Sessions:** the login is a server-side session held in the HttpOnly, SameSite=Lax `ledger_session` cookie. It expires after 14 days idle or 90 days absolute, and only a sha256 of the token is stored.
+- **CSRF:** each session has its own token. A state-changing `/api` request must send `X-Ledger-CSRF`, equal to the `ledger_csrf` cookie and to the stored hash. A cross-site `Origin` is refused (403); the allowed origins are the request's own host plus `LEDGER_ALLOWED_ORIGINS`, which defaults to the Vite dev and preview ports.
+- **Throttling:** 20 login/register attempts per IP per minute, on top of the per-email lockout of 5 failures for 15 minutes. The error is the same for an unknown email and a wrong password.
+- **Recorded mode:** `create_app(backend=...)` with a fixed backend, or `LEDGER_API_BACKEND=recorded`, serves the recorded demo data without login. It is for offline tests only, since it holds nothing but fixture data. The default postgres mode builds a `PostgresBackend(user_id)` per request.
+- **Health:** `/api/health` is public and returns no data.
+
+**Not chosen:** (1) JWTs: they can't be revoked on logout or password change without a server-side list, which brings the session table back. (2) Requiring login in recorded mode: it has no database to log in against.

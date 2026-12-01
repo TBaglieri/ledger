@@ -118,3 +118,11 @@ def act_as_demo(conn: psycopg.Connection) -> int:
     uid = demo_user_id(conn)
     conn.execute("select set_config('app.user_id', %s, false)", (str(uid),))
     return uid
+
+
+def demo_id(url: str) -> int:
+    """The demo user's id in the database at `url` (owner of the loaded fixtures)."""
+    from ledger.db import demo_user_id
+
+    with psycopg.connect(url) as conn:
+        return demo_user_id(conn)

@@ -1,12 +1,14 @@
 """Ledger HTTP API: read-only, every number from ledger.analytics (D-16), every number traceable.
 
-Run: ``uv run uvicorn api.main:app --port 8000 --reload``
-Backend: ``LEDGER_API_BACKEND=postgres`` (DATABASE_URL) or ``recorded`` (no database needed).
+Run: ``uv run uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload``
+Backend: ``LEDGER_API_BACKEND=postgres`` (default: per-user, behind login, via
+LEDGER_APP_DATABASE_URL) or ``recorded`` (demo data, no database or login needed).
 """
 
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from datetime import date
 from typing import Annotated
 
@@ -14,6 +16,8 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from api import service
+from api.auth import current_user
+from api.auth import install as install_auth
 from api.backend import Backend, NotRecorded, PostgresBackend, RecordedBackend
 from api.models import (
     Account,
@@ -32,38 +36,57 @@ from api.models import (
 MAX_TRANSACTIONS = 1000
 
 
-def default_backend() -> Backend:
+def _backend_choice() -> str:
     choice = os.environ.get("LEDGER_API_BACKEND", "postgres")
-    if choice == "postgres":
-        return PostgresBackend()
-    if choice == "recorded":
-        return RecordedBackend()
-    raise ValueError(f"LEDGER_API_BACKEND must be 'postgres' or 'recorded', got {choice!r}")
+    if choice not in ("postgres", "recorded"):
+        raise ValueError(f"LEDGER_API_BACKEND must be 'postgres' or 'recorded', got {choice!r}")
+    return choice
 
 
 def get_backend(request: Request) -> Backend:
-    return request.app.state.backend
+    """A fixed backend (recorded/offline mode, tests) serves the demo data to anyone.
+    Otherwise every request needs a session and gets a backend bound to that user."""
+    fixed = request.app.state.backend
+    if fixed is not None:
+        return fixed
+    return request.app.state.backend_factory(current_user(request))
 
 
 B = Annotated[Backend, Depends(get_backend)]
 DateParam = Annotated[date | None, Query(alias="date")]
 
 
-def create_app(backend: Backend | None = None) -> FastAPI:
+def create_app(
+    backend: Backend | None = None,
+    *,
+    backend_factory: Callable[[int], Backend] | None = None,
+    auth_url: str | None = None,
+    data_url: str | None = None,
+) -> FastAPI:
+    """`backend`: one fixed backend for every request (recorded mode, offline tests).
+    Otherwise each request runs as its logged-in user: `backend_factory(user_id)`, by default
+    a PostgresBackend on `data_url`. `auth_url`/`data_url` default to the app's login role."""
     app = FastAPI(
         title="Ledger API",
         version="0.2.0",
         description="Read-only API over parsed statements. Every number traces to its source.",
     )
-    app.state.backend = backend if backend is not None else default_backend()
+    if backend is None and backend_factory is None and _backend_choice() == "recorded":
+        backend = RecordedBackend()
+    app.state.backend = backend
+    app.state.backend_factory = backend_factory or (
+        lambda uid: PostgresBackend(data_url, user_id=uid)
+    )
+    install_auth(app, auth_url=auth_url)
 
     @app.exception_handler(NotRecorded)
     async def not_recorded(_: Request, exc: NotRecorded) -> JSONResponse:
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
     @app.get("/api/health", response_model=Health)
-    def health(b: B) -> Health:
-        return Health(status="ok", source=b.source)  # type: ignore[arg-type]
+    def health() -> Health:  # public: says which backend serves data, never any data
+        source = app.state.backend.source if app.state.backend is not None else "postgres"
+        return Health(status="ok", source=source)
 
     @app.get("/api/accounts", response_model=list[Account])
     def accounts(b: B) -> list[Account]:

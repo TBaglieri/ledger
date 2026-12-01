@@ -21,6 +21,7 @@ from api.backend import PostgresBackend
 from api.main import create_app
 from ledger.db.testing import (
     act_as_demo,
+    demo_id,
     loaded_db_url,  # noqa: F401  (session fixture)
 )
 
@@ -32,7 +33,7 @@ TRUTH = [
 
 @pytest.fixture(scope="module")
 def client(loaded_db_url: str) -> Iterator[TestClient]:  # noqa: F811
-    yield TestClient(create_app(PostgresBackend(loaded_db_url)))
+    yield TestClient(create_app(PostgresBackend(loaded_db_url, user_id=demo_id(loaded_db_url))))
 
 
 @pytest.fixture(scope="module")
@@ -231,7 +232,9 @@ def test_account_without_coverage_window_does_not_break_holdings() -> None:
                 "insert into accounts (institution, account_number, account_name, account_type,"
                 " base_currency) values ('Nowhere Bank', 'NW-0', 'Empty', 'brokerage', 'USD')"
             )
-        res = TestClient(create_app(PostgresBackend(url))).get("/api/holdings")
+        res = TestClient(create_app(PostgresBackend(url, user_id=demo_id(url)))).get(
+            "/api/holdings"
+        )
         assert res.status_code == 200, res.text
         (acct,) = res.json()["accounts"]
         assert acct["date"] is None
