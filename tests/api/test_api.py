@@ -392,3 +392,31 @@ def test_currency_total_refs_are_unique(client: TestClient) -> None:
         for t in a["totals"]:
             assert t["refs"], f"{a['name']} {t['currency']} total has no refs"
             assert len(t["refs"]) == len(set(t["refs"])), (a["name"], t["currency"])
+
+
+def test_timestamp_utc_is_converted_to_utc() -> None:
+    """A timestamptz read in a non-UTC session (e.g. -05:00) must still be served as UTC 'Z'."""
+    from datetime import datetime, timedelta, timezone
+
+    class EST(RecordedBackend):
+        def transactions(self, **kw: object) -> dict:
+            raw = super().transactions(**kw)
+            for t in raw["transactions"]:
+                if t.get("timestamp_utc"):
+                    t["timestamp_utc"] = t["timestamp_utc"].astimezone(
+                        timezone(timedelta(hours=-5))
+                    )
+            return raw
+
+    utc = {
+        t["id"]: t["timestamp_utc"]
+        for t in TestClient(create_app(RecordedBackend()))
+        .get("/api/transactions")
+        .json()["transactions"]
+    }
+    est = TestClient(create_app(EST())).get("/api/transactions").json()["transactions"]
+    stamped = [t for t in est if t["timestamp_utc"]]
+    assert stamped
+    for t in stamped:
+        assert t["timestamp_utc"] == utc[t["id"]]
+        assert datetime.fromisoformat(t["timestamp_utc"]).utcoffset() == timedelta(0)

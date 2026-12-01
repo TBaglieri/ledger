@@ -233,3 +233,24 @@ def test_account_without_coverage_window_does_not_break_holdings() -> None:
         assert acct["date"] is None
         assert acct["status"] == "out_of_coverage"
         assert acct["coverage_start"] is None and acct["coverage_end"] is None
+
+
+def test_method_and_flagged_filters_apply_before_limit(client: TestClient) -> None:
+    """CR-13: method and flagged=false filter in SQL before LIMIT; count is every match."""
+    get = lambda **p: client.get("/api/transactions", params=p).json()  # noqa: E731
+    total = get()["count"]
+    n_flagged = get(flagged="true")["count"]
+    assert 0 < n_flagged < total - 2
+
+    clean = get(flagged="false", limit=2)
+    assert clean["count"] == total - n_flagged
+    assert clean["returned"] == 2 and all(not t["issue_ids"] for t in clean["transactions"])
+    assert clean["totals_by_currency"] is not None  # SQL totals over the full filtered set
+
+    rule = get(method="rule", limit=2)
+    assert rule["count"] == get(method="rule")["count"] > 2
+    assert rule["returned"] == 2
+    assert all(t["extraction_method"] == "rule" for t in rule["transactions"])
+    llm = get(method="llm", limit=2)
+    assert llm["count"] == len(llm["transactions"])
+    assert all(t["extraction_method"] == "llm" for t in llm["transactions"])

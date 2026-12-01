@@ -8,7 +8,7 @@ were extracted and which validation issues touch them. It adds no numbers togeth
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date
+from datetime import UTC, date
 from typing import Any
 
 from api.backend import Backend, Row
@@ -310,7 +310,8 @@ def transactions(
         txn_type=txn_type,
         start=start,
         end=end,
-        flagged_only=bool(flagged),
+        flagged=flagged,
+        method=method,
         limit=limit,
     )
     issues = _issue_ids_by_ref(backend)
@@ -319,20 +320,9 @@ def transactions(
     totals: list[CurrencySum] | None = (
         None if raw_totals is None else [CurrencySum(**t) for t in raw_totals]
     )
-    count = raw["count"]
-    # Filters analytics doesn't offer: applied here, and totals are withheld rather than wrong.
-    if method is not None or flagged is False:
-        rows = [
-            t
-            for t in rows
-            if (method is None or t["extraction_method"] == method)
-            and (flagged is not False or not t["issues"])
-        ]
-        totals = None
-        count = len(rows)
     return TransactionsResponse(
-        count=count,
-        returned=len(rows),
+        count=raw["count"],
+        returned=raw["returned"],
         undated_excluded=raw["undated_excluded"],
         totals_by_currency=totals,
         transactions=[
@@ -345,7 +335,7 @@ def transactions(
                 date=t["txn_date"],
                 date_raw=t.get("date_raw"),
                 timestamp_utc=(
-                    t["timestamp_utc"].strftime("%Y-%m-%dT%H:%M:%SZ")
+                    t["timestamp_utc"].astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                     if t.get("timestamp_utc")
                     else None
                 ),

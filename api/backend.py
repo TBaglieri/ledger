@@ -148,7 +148,7 @@ class PostgresBackend:
 # ---------- recording / replay ----------
 
 
-def _key(method: str, *args: Any, **kwargs: Any) -> str:
+def _key(method: str, /, *args: Any, **kwargs: Any) -> str:
     def norm(v: Any) -> Any:
         return v.isoformat() if isinstance(v, date) else v
 
@@ -195,7 +195,7 @@ class RecordingBackend:
         self.source = inner.source
         self.calls: dict[str, Any] = {}
 
-    def _rec(self, method: str, *args: Any, **kwargs: Any) -> Any:
+    def _rec(self, method: str, /, *args: Any, **kwargs: Any) -> Any:
         result = getattr(self._inner, method)(*args, **kwargs)
         self.calls[_key(method, *args, **kwargs)] = _encode(result)
         return result
@@ -257,7 +257,7 @@ class RecordedBackend:
             self._loaded = json.loads(self._path.read_text())
         return self._loaded
 
-    def _get(self, method: str, *args: Any, **kwargs: Any) -> Any:
+    def _get(self, method: str, /, *args: Any, **kwargs: Any) -> Any:
         key = _key(method, *args, **kwargs)
         if key not in self._calls:
             raise NotRecorded(
@@ -291,7 +291,8 @@ class RecordedBackend:
         txn_type: str | None = None,
         start: date | None = None,
         end: date | None = None,
-        flagged_only: bool = False,
+        flagged: bool | None = None,
+        method: str | None = None,
         limit: int = 200,
     ) -> Row:
         """Replays the unfiltered recording and filters it the way analytics' SQL does. Totals
@@ -306,7 +307,9 @@ class RecordedBackend:
                 return False
             if txn_type and t["txn_type"] != txn_type:
                 return False
-            if flagged_only and not t["issues"]:
+            if flagged is not None and bool(t["issues"]) != flagged:
+                return False
+            if method is not None and t["extraction_method"] != method:
                 return False
             if dated_only:
                 d = t["txn_date"]
@@ -320,7 +323,7 @@ class RecordedBackend:
                 1 for t in full["transactions"] if t["txn_date"] is None and keep(t, False)
             )
         filtered = account_id is not None or bool(
-            symbol or txn_type or start or end or flagged_only
+            symbol or txn_type or start or end or flagged is not None or method
         )
         return {
             "count": len(rows),
