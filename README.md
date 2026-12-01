@@ -56,7 +56,7 @@ Optional settings in `.env`:
 |---|---|
 | `LEDGER_ENCRYPTION_KEY` | Fernet key for SnapTrade secrets (`init.sh` prints the command to create one) |
 | `SNAPTRADE_CLIENT_ID`, `SNAPTRADE_CONSUMER_KEY` | Turn on brokerage linking |
-| `SOLANA_RPC_URL`, `SOLANA_MAX_SIGNATURES` | Solana endpoint (default public mainnet) and history cap (default 200) |
+| `SOLANA_RPC_URL`, `SOLANA_MAX_SIGNATURES`, `SOLANA_RPC_MIN_INTERVAL` | Solana endpoint (default public mainnet), history cap (default 200), and seconds between requests (default 0.4 on the public endpoint, which rate-limits bursts; a full sync takes ~5 minutes there, much less with a Helius URL) |
 | `COINGECKO_API_KEY` | Optional key for token prices |
 | `LEDGER_DATA_DIR` | Where uploads and raw syncs are kept (default `private/`, gitignored) |
 

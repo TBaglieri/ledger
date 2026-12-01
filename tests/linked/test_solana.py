@@ -224,3 +224,61 @@ def test_api_add_sync_list_delete() -> None:
         assert a.get("/api/linked").json() == []
         assert a.get("/api/transactions").json()["count"] == 0
         assert not list((data_dir() / "linked").rglob("*.jsonl"))
+
+
+# ---- rate limits (public RPC)
+
+
+def test_retry_after_header_is_honoured() -> None:
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429, headers={"Retry-After": "7"})
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"value": 5}})
+
+    rpc = SolanaRpc(
+        "https://rpc.invalid",
+        http=httpx.Client(transport=httpx.MockTransport(handle)),
+        sleep=sleeps.append,
+    )
+    assert rpc.balance("x") == 5
+    assert sleeps == [7.0]
+
+
+def test_backoff_grows_and_gives_up_after_retries() -> None:
+    sleeps: list[float] = []
+    rpc = SolanaRpc(
+        "https://rpc.invalid",
+        http=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(429))),
+        sleep=sleeps.append,
+        retries=6,
+    )
+    with pytest.raises(Exception, match="429 after 6 tries"):
+        rpc.balance("x")
+    assert sleeps == [1, 2, 4, 8, 16]
+
+
+def test_requests_are_paced() -> None:
+    now = {"t": 0.0}
+    sleeps: list[float] = []
+
+    def sleep(s: float) -> None:
+        sleeps.append(round(s, 3))
+        now["t"] += s
+
+    ok = httpx.MockTransport(
+        lambda r: httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"value": 1}})
+    )
+    rpc = SolanaRpc(
+        "https://rpc.invalid",
+        http=httpx.Client(transport=ok),
+        sleep=sleep,
+        min_interval=0.5,
+        clock=lambda: now["t"],
+    )
+    for _ in range(3):
+        rpc.balance("x")
+    assert sleeps == [0.5, 0.5]  # none before the first call

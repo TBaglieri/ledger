@@ -256,6 +256,7 @@ Other rules:
   - A price API failure never fails the sync; the tokens are stored unpriced with a warning.
 
 **Not chosen:** (1) A new "API" provenance kind with no file: numbers would trace to nothing anyone can open. (2) A new source name per sync: the same transactions would be stored on every sync.
+**Rate limits:** the public mainnet RPC returns 429 for bursts. The client spaces requests 0.4 s apart on that endpoint (`SOLANA_RPC_MIN_INTERVAL`), honours `Retry-After`, and otherwise backs off 1, 2, 4, 8 and 16 s over 6 tries. A first real wallet sync took about 5 minutes for 200 signatures.
 **Known limits:** only the latest 200 signatures are fetched (`SOLANA_MAX_SIGNATURES`). With older history cut off, `negative_holding` can flag a coin that was received before the window. Real symbols such as SOL and USDC are not in the fixture securities master, so they show as `unknown_security`.
 
 ## D-44 · SnapTrade secrets are encrypted at rest (lead, 2026-12-01)

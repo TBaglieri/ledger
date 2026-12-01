@@ -73,30 +73,50 @@ class SolanaRpc:
         http: httpx.Client | None = None,
         max_signatures: int = 200,
         sleep: Callable[[float], None] = time.sleep,
-        retries: int = 3,
+        retries: int = 6,
+        min_interval: float = 0.0,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        """`min_interval`: seconds between requests (the public RPC rate-limits bursts)."""
         self.url = url
         self.http = http or httpx.Client(timeout=30)
         self.max_signatures = max_signatures
         self.sleep = sleep
         self.retries = retries
+        self.min_interval = min_interval
+        self.clock = clock
+        self._last: float | None = None
 
     @classmethod
     def from_env(cls) -> SolanaRpc:
+        url = os.environ.get("SOLANA_RPC_URL") or DEFAULT_RPC
+        default_gap = "0.4" if url == DEFAULT_RPC else "0"
         return cls(
-            os.environ.get("SOLANA_RPC_URL") or DEFAULT_RPC,
+            url,
             max_signatures=int(os.environ.get("SOLANA_MAX_SIGNATURES") or 200),
+            min_interval=float(os.environ.get("SOLANA_RPC_MIN_INTERVAL") or default_gap),
         )
+
+    def _pace(self) -> None:
+        if self.min_interval and self._last is not None:
+            wait = self.min_interval - (self.clock() - self._last)
+            if wait > 0:
+                self.sleep(wait)
+        self._last = self.clock()
 
     def call(self, method: str, params: list[Any]) -> Any:
         body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
         status = None
         for attempt in range(self.retries):
+            self._pace()
+            retry_after = None
             try:
                 r = self.http.post(self.url, json=body)
             except httpx.HTTPError as e:
                 status = type(e).__name__
             else:
+                ra = r.headers.get("Retry-After", "")
+                retry_after = float(ra) if ra.replace(".", "", 1).isdigit() else None
                 status = r.status_code
                 if r.status_code == 200:
                     data = r.json()
@@ -106,7 +126,7 @@ class SolanaRpc:
                 if r.status_code not in (429, 500, 502, 503, 504):
                     raise RpcError(f"{method}: HTTP {r.status_code}")
             if attempt < self.retries - 1:
-                self.sleep(2**attempt)
+                self.sleep(min(retry_after, 60.0) if retry_after else min(2**attempt, 16))
         raise RpcError(f"{method}: HTTP {status} after {self.retries} tries")
 
     def balance(self, address: str) -> int:
