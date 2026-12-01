@@ -26,6 +26,7 @@ TxnType = Literal[
     "transfer_out",
     "split",
     "reward",
+    "other",  # an activity the parser can't classify: stored with an issue, never dropped
 ]
 TXN_TYPES: frozenset[str] = frozenset(TxnType.__args__)  # type: ignore[attr-defined]
 

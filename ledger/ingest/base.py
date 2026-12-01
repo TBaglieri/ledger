@@ -29,6 +29,11 @@ class BaseStatementParser(ABC):
     def parse(self, path: Path) -> ParsedStatement:
         """Parse the whole file."""
 
+    def parse_many(self, path: Path) -> list[ParsedStatement]:
+        """Every statement in the file, one per account. Most layouts hold one account;
+        multi-account exports (Fidelity, SnapTrade, ...) override this."""
+        return [self.parse(path)]
+
     @staticmethod
     def display_path(path: Path) -> str:
         """Repo-relative path ('fixtures/statements/x.pdf') when inside the repo, else as given."""

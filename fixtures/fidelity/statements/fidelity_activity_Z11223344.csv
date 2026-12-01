@@ -1,0 +1,20 @@
+Individual - TOD Z11223344
+
+Run Date,Action,Symbol,Description,Type,Quantity,Price ($),Commission ($),Fees ($),Accrued Interest ($),Amount ($),Settlement Date
+07/01/2026,Electronic Funds Transfer Received (Cash),,No Description,Cash,0.000,,,,,5000.00,
+07/02/2026,YOU BOUGHT VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,4,510.25,,,,-2041.00,07/03/2026
+07/10/2026,YOU BOUGHT APPLE INC (AAPL) (Cash),AAPL,APPLE INC,Cash,10,201.30,0.00,0.15,,-2013.15,07/11/2026
+07/15/2026,DIVIDEND RECEIVED VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,0.000,,,,,6.52,
+07/15/2026,REINVESTMENT VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,0.012,543.33,,,,-6.52,
+08/03/2026,INTEREST EARNED FDIC INSURED DEPOSIT AT JPMORGAN (QPIQQ) (Cash),QPIQQ,FDIC INSURED DEPOSIT AT JPMORGAN,Cash,0.000,,,,,1.84,
+08/12/2026,YOU SOLD APPLE INC (AAPL) (Cash),AAPL,APPLE INC,Cash,-4,215.10,,0.03,,860.37,08/13/2026
+08/20/2026,FEE CHARGED ADR FEE (Cash),,ADR FEE,Cash,0.000,,,,,-0.50,
+09/02/2026,Electronic Funds Transfer Paid (Cash),,No Description,Cash,0.000,,,,,-750.00,
+09/15/2026,JOURNALED SPP PURCHASE CREDIT (Cash),,SPP PURCHASE CREDIT,Cash,0.000,,,,,25.00,
+09/20/2026,"YOU BOUGHT FIDELITY 500 INDEX FUND, INC (FXAIX) (Cash)",FXAIX,"FIDELITY 500 INDEX FUND, INC",Cash,5.5,190.00,,,,-1045.00,09/21/2026
+
+"The data and information in this spreadsheet is provided to you solely for your use and is not for distribution. Synthetic Ledger test fixture: every account and number is made up."
+
+"Brokerage services are provided by a fictional broker for this test file."
+
+"Date downloaded 09/30/2026 5:02 PM"

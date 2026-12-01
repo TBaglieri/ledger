@@ -177,7 +177,7 @@ The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so ll
 | `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | raw_text | rule | rule | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50⏎Limit order, good-til-cancelled` | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50` |
 <!-- holdout-first-run:end -->
 
-### Current (after fixes): code commit `1c8ba4d`, 2026-11-30
+### Current (after fixes): code commit `06480cf+uncommitted-ingest-changes`, 2026-12-01
 
 Files compared: 6. Truth records: 78. Parsed records: 75.
 
@@ -246,3 +246,62 @@ The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so ll
 | `harborpoint_2026Q3.pdf` | 3 | 11 | hph-t011 | transaction | llm | `On 2026-08-21 you tendered 20 shares of Orinex Pharmaceuticals Inc (ORNX) into the issuer's⏎cash tender offer at $150.00 per share. Gross proceeds of $3,000.00, less a $10.00 processing⏎fee, were credited to your account as $2,990.00.` |
 | `northbridge_2026Q3.pdf` | 3 | 12 | nbh-t012 | transaction | llm | `On 09/21/2026 Maplewood Foods Corp (MPLW) was acquired by Granary Holdings Inc for $54.00 in⏎cash per share. Your 30 shares were removed from your account and $1,620.00 was credited to⏎your cash balance. No commission was charged.` |
 
+
+## Additional formats: Fidelity CSV (Phase C)
+
+Synthetic statements and hand-verified truth in `fixtures/fidelity/`. These formats were added after the held-out run, so this is a development score, not a blind one.
+
+Files compared: 2. Truth records: 15. Parsed records: 15.
+
+### Per method
+
+| Method | Records parsed | Record precision | Truth records | Record recall | Field precision | Field recall |
+|---|---:|---:|---:|---:|---:|---:|
+| rule | 15 | 100.0% (15/15) | 15 | 100.0% (15/15) | 100.0% | 100.0% |
+| llm | 0 | not measured (no API key) | 0 | not measured (no API key) | not measured (no API key) | not measured (no API key) |
+
+### Per field
+
+| Kind | Field | Correct | Parsed | Truth | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|
+| balance | amount | 1 | 1 | 1 | 100.0% | 100.0% |
+| balance | as_of | 1 | 1 | 1 | 100.0% | 100.0% |
+| balance | currency | 1 | 1 | 1 | 100.0% | 100.0% |
+| balance | raw_text | 1 | 1 | 1 | 100.0% | 100.0% |
+| holding | as_of | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | asset_class | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | cost_basis | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | currency | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | description | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | market_value | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | price | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | quantity | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | raw_text | 3 | 3 | 3 | 100.0% | 100.0% |
+| holding | symbol | 3 | 3 | 3 | 100.0% | 100.0% |
+| transaction | amount | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | counterparty_account_id | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | currency | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | date | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | date_raw | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | description | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | fee | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | fee_currency | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | price | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | quantity | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | raw_text | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | split_ratio | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | symbol | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | timestamp_raw | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | timestamp_utc | 11 | 11 | 11 | 100.0% | 100.0% |
+| transaction | type | 11 | 11 | 11 | 100.0% | 100.0% |
+
+### Per file
+
+| File | Truth records | Parsed records | Fully correct |
+|---|---:|---:|---:|
+| `fixtures/fidelity/statements/fidelity_activity_Z11223344.csv` | 11 | 11 | 11 |
+| `fixtures/fidelity/statements/fidelity_positions_Z11223344.csv` | 4 | 4 | 4 |
+
+### Mismatches (0 missed records, 0 spurious records, 0 wrong values)
+
+None: every value matches the truth.

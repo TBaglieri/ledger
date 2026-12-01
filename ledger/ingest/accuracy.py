@@ -543,6 +543,30 @@ def _empty_statement(src: str) -> ParsedStatement:
     )
 
 
+EXTRA_SETS = (("Fidelity CSV (Phase C)", "fixtures/fidelity/"),)
+
+
+def render_extra_section(
+    evaluation: Evaluation, *, title: str, folder: str, llm_measured: bool = True
+) -> str:
+    """A section for a format added after the held-out run (its own synthetic set + truth)."""
+    cells, files, errors = evaluation
+    err = "".join(f"> Parse error: {e}\n" for e in errors)
+    return "\n".join(
+        [
+            "",
+            f"## Additional formats: {title}",
+            "",
+            f"Synthetic statements and hand-verified truth in `{folder}`. These formats were "
+            "added after the held-out run, so this is a development score, not a blind one.",
+            "",
+            _counts(cells, files),
+            "",
+            err + _demote(render_body(cells, files, llm_measured=llm_measured)),
+        ]
+    )
+
+
 def evaluate(truth_dir: Path, llm: Any) -> Evaluation:
     """Parse every statement that has a truth file in `truth_dir` and compare. A file that
     fails to parse counts as entirely missed (and is listed), it never aborts the report."""
@@ -619,6 +643,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     out = REPO_ROOT / "reports" / "extraction_accuracy.md"
     frozen = extract_frozen_block(out.read_text()) if out.exists() else None
     holdout = evaluate(REPO_ROOT / "fixtures" / "holdout" / "truth", llm) if args.holdout else None
+    extras = [
+        (title, folder, evaluate(REPO_ROOT / folder / "truth", llm))
+        for title, folder in EXTRA_SETS
+    ]
     out.write_text(
         render_full(
             dev_cells,
@@ -630,8 +658,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_date=_date.today().isoformat(),
             llm_measured=llm.client is not None,
         )
+        + "".join(
+            render_extra_section(ev, title=t, folder=f, llm_measured=llm.client is not None)
+            for t, f, ev in extras
+        )
     )
-    for label, cells in (("dev", dev_cells), ("holdout", holdout[0] if holdout else None)):
+    labelled = [("dev", dev_cells), ("holdout", holdout[0] if holdout else None)]
+    labelled += [(f, ev[0]) for _, f, ev in extras]
+    for label, cells in labelled:
         if cells is None:
             continue
         for m in method_metrics(cells):

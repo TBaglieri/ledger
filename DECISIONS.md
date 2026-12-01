@@ -233,3 +233,12 @@ Other rules:
 - **Health:** `/api/health` is public and returns no data.
 
 **Not chosen:** (1) JWTs: they can't be revoked on logout or password change without a server-side list, which brings the session table back. (2) Requiring login in recorded mode: it has no database to log in against.
+
+## D-42 · Fidelity exports, multi-account files and the `other` type (lead, 2026-12-01)
+**Decision:**
+- **Fidelity Accounts History** (`fidelity_activity_csv`): the header is found by its columns, rows run to the first blank line, and the footer is ignored. Actions are mapped by prefix. An unknown action becomes the new transaction type `other`, plus an `unknown_action` warning, so it is never guessed and never dropped.
+- **Fidelity Positions** (`fidelity_positions_csv`): the snapshot is dated by its `Date downloaded` footer, and a file without one is refused. The `**` core money-market line is the cash balance. `Pending Activity` is not a position.
+- **Several accounts in one file:** a file may hold several accounts (`BaseStatementParser.parse_many`). The loader stores them under one `source_files` row in one transaction (`store_statements`), so reloading the file replaces all of them.
+- **Fixtures:** the Fidelity fixtures live in `fixtures/fidelity/` with their own truth and their own section in the accuracy report.
+
+**Not chosen:** (1) Adding them to `fixtures/statements/`: that changes the expected answers of the 70 eval questions and the dev numbers in the README. (2) Splitting multi-account files into one virtual file per account: that would give provenance paths that are not real files.

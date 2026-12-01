@@ -11,6 +11,10 @@ from ledger.ingest.parsers.exchanges import (
     KestrelCsvParser,
     TidewaterCsvParser,
 )
+from ledger.ingest.parsers.fidelity import (
+    FidelityActivityCsvParser,
+    FidelityPositionsCsvParser,
+)
 
 ALL_PARSERS: list[type[BaseStatementParser]] = [
     BluefinCsvParser,
@@ -19,4 +23,6 @@ ALL_PARSERS: list[type[BaseStatementParser]] = [
     NorthbridgePdfParser,
     CascadePdfParser,
     HarborPointPdfParser,
+    FidelityActivityCsvParser,
+    FidelityPositionsCsvParser,
 ]

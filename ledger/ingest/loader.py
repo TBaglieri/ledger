@@ -126,17 +126,38 @@ def store_statement(
     conn: psycopg.Connection, stmt: ParsedStatement, *, sha256: str, file_format: str
 ) -> Counter[str]:
     """Replace everything previously loaded from stmt.source_file. Returns rows by method."""
+    return store_statements(conn, [stmt], sha256=sha256, file_format=file_format)
+
+
+def store_statements(
+    conn: psycopg.Connection, stmts: list[ParsedStatement], *, sha256: str, file_format: str
+) -> Counter[str]:
+    """Replace everything previously loaded from one source file, which may hold several
+    accounts' statements (e.g. a Fidelity all-accounts export). One transaction."""
+    if not stmts:
+        raise ValueError("no statements to store")
+    src = stmts[0].source_file
+    if any(s.source_file != src for s in stmts):
+        raise ValueError("statements from one file must share its source_file")
     by_method: Counter[str] = Counter()
     with conn.transaction(), conn.cursor() as cur:
-        cur.execute("delete from source_files where path = %s", (stmt.source_file,))
+        cur.execute("delete from source_files where path = %s", (src,))
         sf_row = cur.execute(
             "insert into source_files (path, sha256, parser, file_format) values (%s,%s,%s,%s)"
             " returning id",
-            (stmt.source_file, sha256, stmt.parser, file_format),
+            (src, sha256, stmts[0].parser, file_format),
         ).fetchone()
         assert sf_row is not None
         sf = sf_row[0]
+        for stmt in stmts:
+            _store_one(cur, sf, stmt, by_method)
+    return by_method
 
+
+def _store_one(
+    cur: psycopg.Cursor, sf: int, stmt: ParsedStatement, by_method: Counter[str]
+) -> None:
+    if True:  # keeps the original block's indentation; one statement under source file `sf`
         a = stmt.account
         acct_row = cur.execute(
             "insert into accounts (institution, account_number, account_name, account_type,"
@@ -263,7 +284,6 @@ def store_statement(
                     ),
                 ),
             )
-    return by_method
 
 
 def load_reference_securities(conn: psycopg.Connection, path: Path) -> int:
@@ -318,29 +338,45 @@ def load_file(
     summary = LoadSummary()
     path = Path(path)
     try:
-        stmt = parse_file(path, registry, llm)
+        stmts = parse_file_many(path, registry, llm)
     except Exception as e:
         summary.errors.append(f"{display_name or path.name}: {type(e).__name__}: {e}")
         return summary
     if display_name:
-        stmt = _renamed(stmt, stmt.source_file, display_name)  # type: ignore[assignment]
+        stmts = [_renamed(s, s.source_file, display_name) for s in stmts]  # type: ignore[misc]
     with psycopg.connect(libpq_url(url or app_database_url())) as conn:
         as_user(conn, user_id)
         try:
-            by_method = store_statement(
-                conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
+            by_method = store_statements(
+                conn, stmts, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
             )
         except Exception as e:
             summary.errors.append(f"{display_name or path.name}: could not store: {e}")
             return summary
         summary.files_loaded = 1
         summary.rows_by_method.update(by_method)
+        _count_statements(summary, stmts)
+        summary.validation_by_check = run_validation(conn)
+    return summary
+
+
+def _count_statements(summary: LoadSummary, stmts: list[ParsedStatement]) -> None:
+    for stmt in stmts:
         summary.rows_by_table["transactions"] += len(stmt.transactions)
         summary.rows_by_table["holdings_snapshots"] += len(stmt.holdings)
         summary.rows_by_table["statements"] += 1
         summary.issues_by_check.update(i.check_name for i in stmt.issues)
-        summary.validation_by_check = run_validation(conn)
-    return summary
+
+
+def parse_file_many(
+    path: Path, registry: ParserRegistry, llm: LLMFallback | None
+) -> list[ParsedStatement]:
+    """Every statement in the file (one per account), LLM fallback applied to each."""
+    stmts = registry.parser_for(path).parse_many(Path(path))
+    for stmt in stmts:
+        if stmt.unparsed_sections and llm is not None:
+            apply_llm_fallback(stmt, llm)
+    return stmts
 
 
 def parse_file(path: Path, registry: ParserRegistry, llm: LLMFallback | None) -> ParsedStatement:
@@ -377,25 +413,22 @@ def load_directory(
         as_user(conn, uid)
         for path in find_statement_files(directory, suffixes):
             try:
-                stmt = parse_file(path, registry, llm)
+                stmts = parse_file_many(path, registry, llm)
             except Exception as e:  # report and continue with the other files
                 summary.errors.append(f"{path}: {type(e).__name__}: {e}")
                 continue
             try:
-                # store_statement runs in its own transaction: an error rolls back this file
+                # store_statements runs in its own transaction: an error rolls back this file
                 # only; earlier files stay committed and later files still load.
-                by_method = store_statement(
-                    conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
+                by_method = store_statements(
+                    conn, stmts, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
                 )
             except Exception as e:  # any error: this file is rolled back, the rest still load
                 summary.errors.append(f"{path}: could not store: {type(e).__name__}: {e}")
                 continue
             summary.files_loaded += 1
             summary.rows_by_method.update(by_method)
-            summary.rows_by_table["transactions"] += len(stmt.transactions)
-            summary.rows_by_table["holdings_snapshots"] += len(stmt.holdings)
-            summary.rows_by_table["statements"] += 1
-            summary.issues_by_check.update(i.check_name for i in stmt.issues)
+            _count_statements(summary, stmts)
         if validate:
             summary.validation_by_check = run_validation(conn)
     summary.rows_by_method = Counter(dict(summary.rows_by_method))

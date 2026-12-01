@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/fidelity/statements/fidelity_positions_Z11223344.csv",
+  "file_type": "csv",
+  "institution": "Fidelity",
+  "account": {
+    "account_id": "Z11223344",
+    "name": "Individual - TOD",
+    "base_currency": "USD",
+    "account_type": "brokerage"
+  },
+  "period": {
+    "start": "2026-09-30",
+    "end": "2026-09-30"
+  },
+  "opening_balance": null,
+  "closing_balance": {
+    "amount": "37.56",
+    "currency": "USD",
+    "as_of": "2026-09-30",
+    "location": {
+      "page": null,
+      "line_or_row": 2
+    },
+    "raw_text": "Z11223344,Individual - TOD,SPAXX**,HELD IN MONEY MARKET,,,,$37.56,,,,,0.81%,,,Cash,",
+    "extraction_hint": "rule"
+  },
+  "timezone": null,
+  "date_formats": [
+    "%b-%d-%Y"
+  ],
+  "transactions": [],
+  "holdings": [
+    {
+      "id": "fp-h001",
+      "as_of": "2026-09-30",
+      "symbol": "AAPL",
+      "description": "APPLE INC",
+      "quantity": "6",
+      "price": "221.40",
+      "market_value": "1328.40",
+      "cost_basis": "1207.80",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": null,
+        "line_or_row": 3
+      },
+      "raw_text": "Z11223344,Individual - TOD,AAPL,APPLE INC,6,$221.40,+$1.10,\"$1,328.40\",+$6.60,+0.50%,+$120.60,+9.98%,28.68%,\"$1,207.80\",$201.30,Cash,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fp-h002",
+      "as_of": "2026-09-30",
+      "symbol": "FXAIX",
+      "description": "FIDELITY 500 INDEX FUND INC",
+      "quantity": "5.5",
+      "price": "191.20",
+      "market_value": "1051.60",
+      "cost_basis": "1045.00",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": null,
+        "line_or_row": 4
+      },
+      "raw_text": "Z11223344,Individual - TOD,FXAIX,FIDELITY 500 INDEX FUND INC,5.5,$191.20,-$0.40,\"$1,051.60\",-$2.20,-0.21%,+$6.60,+0.63%,22.70%,\"$1,045.00\",$190.00,Cash,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fp-h003",
+      "as_of": "2026-09-30",
+      "symbol": "VOO",
+      "description": "VANGUARD S&P 500 ETF",
+      "quantity": "4.012",
+      "price": "552.10",
+      "market_value": "2215.03",
+      "cost_basis": "2047.52",
+      "currency": "USD",
+      "asset_class": null,
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "raw_text": "Z11223344,Individual - TOD,VOO,VANGUARD S&P 500 ETF,4.012,$552.10,+$2.05,\"$2,215.03\",+$8.22,+0.37%,+$167.51,+8.18%,47.81%,\"$2,047.52\",$510.35,Cash,",
+      "extraction_hint": "rule"
+    }
+  ],
+  "expected_issues": [],
+  "notes": [
+    "Synthetic Fidelity Positions export (Phase C, MU-07). The SPAXX** core money-market line is the cash balance, not a holding. The Pending Activity line is not a position and is not stored.",
+    "Every market_value = quantity x Last Price rounded to cents; snapshot dated by the 'Date downloaded' footer."
+  ]
+}

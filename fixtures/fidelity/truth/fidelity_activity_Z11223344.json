@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0",
+  "source_file": "fixtures/fidelity/statements/fidelity_activity_Z11223344.csv",
+  "file_type": "csv",
+  "institution": "Fidelity",
+  "account": {
+    "account_id": "Z11223344",
+    "name": "Individual - TOD",
+    "base_currency": "USD",
+    "account_type": "brokerage",
+    "location": {
+      "page": null,
+      "line_or_row": 1
+    },
+    "raw_text": "Individual - TOD Z11223344"
+  },
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-09-20"
+  },
+  "opening_balance": null,
+  "closing_balance": null,
+  "timezone": null,
+  "date_formats": [
+    "%m/%d/%Y"
+  ],
+  "transactions": [
+    {
+      "id": "fa-t001",
+      "date": "2026-07-01",
+      "date_raw": "07/01/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "deposit",
+      "symbol": null,
+      "description": "Electronic Funds Transfer Received",
+      "quantity": null,
+      "price": null,
+      "amount": "5000.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 4
+      },
+      "raw_text": "07/01/2026,Electronic Funds Transfer Received (Cash),,No Description,Cash,0.000,,,,,5000.00,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t002",
+      "date": "2026-07-02",
+      "date_raw": "07/02/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "VOO",
+      "description": "VANGUARD S&P 500 ETF",
+      "quantity": "4",
+      "price": "510.25",
+      "amount": "-2041.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 5
+      },
+      "raw_text": "07/02/2026,YOU BOUGHT VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,4,510.25,,,,-2041.00,07/03/2026",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t003",
+      "date": "2026-07-10",
+      "date_raw": "07/10/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "AAPL",
+      "description": "APPLE INC",
+      "quantity": "10",
+      "price": "201.30",
+      "amount": "-2013.15",
+      "currency": "USD",
+      "fee": "0.15",
+      "fee_currency": "USD",
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 6
+      },
+      "raw_text": "07/10/2026,YOU BOUGHT APPLE INC (AAPL) (Cash),AAPL,APPLE INC,Cash,10,201.30,0.00,0.15,,-2013.15,07/11/2026",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t004",
+      "date": "2026-07-15",
+      "date_raw": "07/15/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "dividend",
+      "symbol": "VOO",
+      "description": "VANGUARD S&P 500 ETF",
+      "quantity": null,
+      "price": null,
+      "amount": "6.52",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 7
+      },
+      "raw_text": "07/15/2026,DIVIDEND RECEIVED VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,0.000,,,,,6.52,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t005",
+      "date": "2026-07-15",
+      "date_raw": "07/15/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "VOO",
+      "description": "VANGUARD S&P 500 ETF",
+      "quantity": "0.012",
+      "price": "543.33",
+      "amount": "-6.52",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 8
+      },
+      "raw_text": "07/15/2026,REINVESTMENT VANGUARD S&P 500 ETF (VOO) (Cash),VOO,VANGUARD S&P 500 ETF,Cash,0.012,543.33,,,,-6.52,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t006",
+      "date": "2026-08-03",
+      "date_raw": "08/03/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "interest",
+      "symbol": null,
+      "description": "FDIC INSURED DEPOSIT AT JPMORGAN",
+      "quantity": null,
+      "price": null,
+      "amount": "1.84",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 9
+      },
+      "raw_text": "08/03/2026,INTEREST EARNED FDIC INSURED DEPOSIT AT JPMORGAN (QPIQQ) (Cash),QPIQQ,FDIC INSURED DEPOSIT AT JPMORGAN,Cash,0.000,,,,,1.84,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t007",
+      "date": "2026-08-12",
+      "date_raw": "08/12/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "sell",
+      "symbol": "AAPL",
+      "description": "APPLE INC",
+      "quantity": "-4",
+      "price": "215.10",
+      "amount": "860.37",
+      "currency": "USD",
+      "fee": "0.03",
+      "fee_currency": "USD",
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 10
+      },
+      "raw_text": "08/12/2026,YOU SOLD APPLE INC (AAPL) (Cash),AAPL,APPLE INC,Cash,-4,215.10,,0.03,,860.37,08/13/2026",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t008",
+      "date": "2026-08-20",
+      "date_raw": "08/20/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "fee",
+      "symbol": null,
+      "description": "ADR FEE",
+      "quantity": null,
+      "price": null,
+      "amount": "-0.50",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 11
+      },
+      "raw_text": "08/20/2026,FEE CHARGED ADR FEE (Cash),,ADR FEE,Cash,0.000,,,,,-0.50,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t009",
+      "date": "2026-09-02",
+      "date_raw": "09/02/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "withdrawal",
+      "symbol": null,
+      "description": "Electronic Funds Transfer Paid",
+      "quantity": null,
+      "price": null,
+      "amount": "-750.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 12
+      },
+      "raw_text": "09/02/2026,Electronic Funds Transfer Paid (Cash),,No Description,Cash,0.000,,,,,-750.00,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t010",
+      "date": "2026-09-15",
+      "date_raw": "09/15/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "other",
+      "symbol": null,
+      "description": "SPP PURCHASE CREDIT",
+      "quantity": null,
+      "price": null,
+      "amount": "25.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 13
+      },
+      "raw_text": "09/15/2026,JOURNALED SPP PURCHASE CREDIT (Cash),,SPP PURCHASE CREDIT,Cash,0.000,,,,,25.00,",
+      "extraction_hint": "rule"
+    },
+    {
+      "id": "fa-t011",
+      "date": "2026-09-20",
+      "date_raw": "09/20/2026",
+      "timestamp_utc": null,
+      "timestamp_raw": null,
+      "type": "buy",
+      "symbol": "FXAIX",
+      "description": "FIDELITY 500 INDEX FUND, INC",
+      "quantity": "5.5",
+      "price": "190.00",
+      "amount": "-1045.00",
+      "currency": "USD",
+      "fee": null,
+      "fee_currency": null,
+      "counterparty_account_id": null,
+      "split_ratio": null,
+      "location": {
+        "page": null,
+        "line_or_row": 14
+      },
+      "raw_text": "09/20/2026,\"YOU BOUGHT FIDELITY 500 INDEX FUND, INC (FXAIX) (Cash)\",FXAIX,\"FIDELITY 500 INDEX FUND, INC\",Cash,5.5,190.00,,,,-1045.00,09/21/2026",
+      "extraction_hint": "rule"
+    }
+  ],
+  "holdings": [],
+  "expected_issues": [],
+  "notes": [
+    "Synthetic Fidelity Accounts History export (Phase C, MU-07). Line 13 is an action the parser does not know: it is stored as type 'other' with an unknown_action issue, never dropped.",
+    "Cash check: 5000 - 2041 - 2013.15 + 6.52 - 6.52 + 1.84 + 860.37 - 0.50 - 750 + 25 - 1045 = 37.56, the SPAXX value in the positions file."
+  ]
+}
