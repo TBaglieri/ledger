@@ -177,7 +177,7 @@ The LLM fallback could not run (no `ANTHROPIC_API_KEY`, no cached result), so ll
 | `harborpoint_2026Q3.pdf` | 2 | 8 | hph-t004 | raw_text | rule | rule | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50⏎Limit order, good-til-cancelled` | `11-Aug-2026 SELL Vantor Robotics Inc (VTRB) 20 55.40 6.50 1,101.50` |
 <!-- holdout-first-run:end -->
 
-### Current (after fixes): code commit `c872c70`, 2026-11-30
+### Current (after fixes): code commit `1c8ba4d`, 2026-11-30
 
 Files compared: 6. Truth records: 78. Parsed records: 75.
 

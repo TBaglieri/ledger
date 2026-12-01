@@ -223,3 +223,8 @@ Format:
 ## 2026-12-01 · qa · Q-05 done
 - BUG-022 fix (5b27948) verified: the 8 new CR-04 cases fail on the parent and pass on HEAD, my probe lines are now unparsed, and holdout is 75/75 with dev 93/93. Two ambiguous lines still merge (`2-for-1`, `80.000 sh`); I accepted them and noted them in bugs.md.
 - Final run at d3bdf41: init.sh 7 issues, pytest 618, e2e 9, ruff clean, vitest 51. Q-05 flipped (bb9895c). No open bugs.
+
+## 2026-12-01 · ingest · CR-04 / BUG-022 (lead principle) · done
+- What: the lead decided that ambiguous lines become unparsed. `looks_like_row` in pdf_base.py now lets an overflow line merge only when it has no leading transaction keyword, no date (strict or loose) except one right after due/maturity/matures/maturing, and, once those dates are removed, no decimal number and no trailing number. D-38 is rewritten with the principle. Commit 1c8ba4d; CR-04 was already true (c872c70, verified by qa in dec85fe), so there was nothing to flip. Report regenerated on 1c8ba4d.
+- Tests: `CR04_PROBES` in tests/ingest/test_code_review.py has 31 lines (qa's 8 BUG-022 lines, the 6 strict date shapes, number, keyword and mid-line-date lines, and 7 that must merge). The 7 new cases failed on c872c70. uv run pytest -q → 633 passed; ruff clean; accuracy --holdout → dev 93/93, held-out rule 75/75, frozen block sha1 369defbc unchanged.
+- Problems / notes: qa's original 19 probe lines aren't recorded anywhere; I've asked qa for them so the test matches exactly.
