@@ -1053,7 +1053,7 @@
         "From a clean `./init.sh`: `uv run pytest -q`, `uv run pytest -m e2e -q`, `uv run ruff check .` and the web checks pass; CI green.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
