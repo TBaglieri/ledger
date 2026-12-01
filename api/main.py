@@ -32,6 +32,8 @@ from api.models import (
     ValidationIssue,
     ValueOverTime,
 )
+from api.uploads import install as install_uploads
+from ledger.storage import purge_user_files
 
 MAX_TRANSACTIONS = 1000
 
@@ -77,7 +79,10 @@ def create_app(
     app.state.backend_factory = backend_factory or (
         lambda uid: PostgresBackend(data_url, user_id=uid)
     )
+    app.state.data_url = data_url
     install_auth(app, auth_url=auth_url)
+    install_uploads(app)
+    app.state.on_user_deleted.append(purge_user_files)
 
     @app.exception_handler(NotRecorded)
     async def not_recorded(_: Request, exc: NotRecorded) -> JSONResponse:

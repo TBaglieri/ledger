@@ -18,6 +18,7 @@ import psycopg
 from ledger.auth.passwords import WeakPassword
 from ledger.auth.users import EmailTaken, create_user, normalize_email, set_password
 from ledger.db import database_url, libpq_url
+from ledger.storage import purge_user_files
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,12 +56,14 @@ def main(argv: list[str] | None = None) -> int:
                 if not args.yes:
                     print("refusing without --yes (this deletes all their data)", file=sys.stderr)
                     return 2
-                cur = conn.execute(
-                    "delete from users where lower(email) = %s", (normalize_email(args.email),)
-                )
-                if cur.rowcount == 0:
+                row = conn.execute(
+                    "delete from users where lower(email) = %s returning id",
+                    (normalize_email(args.email),),
+                ).fetchone()
+                if row is None:
                     print(f"no such user: {args.email}", file=sys.stderr)
                     return 2
+                purge_user_files(row[0])
                 print(f"deleted {normalize_email(args.email)}")
         except (WeakPassword, EmailTaken, ValueError) as e:
             print(str(e), file=sys.stderr)
