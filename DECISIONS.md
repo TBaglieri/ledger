@@ -242,3 +242,18 @@ Other rules:
 - **Fixtures:** the Fidelity fixtures live in `fixtures/fidelity/` with their own truth and their own section in the accuracy report.
 
 **Not chosen:** (1) Adding them to `fixtures/statements/`: that changes the expected answers of the 70 eval questions and the dev numbers in the README. (2) Splitting multi-account files into one virtual file per account: that would give provenance paths that are not real files.
+
+## D-43 · Linked sources keep file-based provenance (lead, 2026-12-01)
+**Decision:**
+- **Raw files:** a sync saves the provider's raw response as JSON Lines under `<data>/linked/<user>/<source>/<UTC timestamp>.jsonl`: a header line, then one raw record per line. A normal parser then loads that file, so every number traces to a physical line with its exact raw text. For Solana, that line holds the transaction signature.
+- **One source name per link:** each linked source has one stable `source_file` name, so a re-sync replaces that link's rows instead of duplicating them. Every raw fetch file stays on disk.
+- **Failures:** a failed fetch writes nothing and records `last_error`, and the previous data stays.
+- **Solana conventions:** they follow `fixtures/truth/SCHEMA.md`.
+  - Coins received are `deposit` and coins sent are `withdrawal`, with `amount = 0.00` USD.
+  - The network fee is `fee` + `fee_currency = SOL`.
+  - A swap is a single `other` row plus a `swap_review` warning.
+  - An unpriced token has `price = NULL`.
+  - A price API failure never fails the sync; the tokens are stored unpriced with a warning.
+
+**Not chosen:** (1) A new "API" provenance kind with no file: numbers would trace to nothing anyone can open. (2) A new source name per sync: the same transactions would be stored on every sync.
+**Known limits:** only the latest 200 signatures are fetched (`SOLANA_MAX_SIGNATURES`). With older history cut off, `negative_holding` can flag a coin that was received before the window. Real symbols such as SOL and USDC are not in the fixture securities master, so they show as `unknown_security`.

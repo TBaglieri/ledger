@@ -19,6 +19,7 @@ from api import service
 from api.auth import current_user
 from api.auth import install as install_auth
 from api.backend import Backend, NotRecorded, PostgresBackend, RecordedBackend
+from api.linked import install as install_linked
 from api.models import (
     Account,
     ExposureBy,
@@ -64,6 +65,7 @@ def create_app(
     backend_factory: Callable[[int], Backend] | None = None,
     auth_url: str | None = None,
     data_url: str | None = None,
+    linked_sources: dict | None = None,
 ) -> FastAPI:
     """`backend`: one fixed backend for every request (recorded mode, offline tests).
     Otherwise each request runs as its logged-in user: `backend_factory(user_id)`, by default
@@ -82,6 +84,7 @@ def create_app(
     app.state.data_url = data_url
     install_auth(app, auth_url=auth_url)
     install_uploads(app)
+    install_linked(app, linked_sources)
     app.state.on_user_deleted.append(purge_user_files)
 
     @app.exception_handler(NotRecorded)

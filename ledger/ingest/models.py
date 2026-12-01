@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Literal
 
 ExtractionMethod = Literal["rule", "llm"]
-FileType = Literal["pdf", "csv"]
+FileType = Literal["pdf", "csv", "json"]
 TxnType = Literal[
     "buy",
     "sell",
@@ -104,8 +104,8 @@ class ParsedHolding:
     symbol: str
     description: str
     quantity: Decimal
-    price: Decimal
-    market_value: Decimal
+    price: Decimal | None  # None = unpriced (D-17), e.g. a token without a market price
+    market_value: Decimal | None
     currency: str
     asset_class: str | None
     provenance: Provenance

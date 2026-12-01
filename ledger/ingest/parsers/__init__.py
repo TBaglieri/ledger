@@ -15,6 +15,7 @@ from ledger.ingest.parsers.fidelity import (
     FidelityActivityCsvParser,
     FidelityPositionsCsvParser,
 )
+from ledger.ingest.parsers.solana_json import SolanaWalletJsonParser
 
 ALL_PARSERS: list[type[BaseStatementParser]] = [
     BluefinCsvParser,
@@ -25,4 +26,5 @@ ALL_PARSERS: list[type[BaseStatementParser]] = [
     HarborPointPdfParser,
     FidelityActivityCsvParser,
     FidelityPositionsCsvParser,
+    SolanaWalletJsonParser,
 ]
