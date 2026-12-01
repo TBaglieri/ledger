@@ -195,3 +195,11 @@ Format:
 - Independent checks: Postgres refs unique; all 9 dashboard requests return 200 with a no-coverage account. Browser: matching swatch slots even when an account has no series, "all on <date>" text, transactions error state without loading text, no console errors apart from the injected 500s.
 - Full suite at 5cbb9d6: 595 passed, ruff clean, web checks clean. None set back. Q-05 stays false (CR-05..08 and CR-13 still to verify, plus the final clean ./init.sh run).
 - Results are in reports/bugs.md under "Code review fixes · 2026-11-30".
+
+## 2026-12-01 · ingest · CR-05..CR-08 · done
+- CR-05 (9a8503a): the negative_holding check uses the earliest snapshot as the opening position only when it is dated on or before period_start, or when snapshots exist on two or more dates (a lone closing snapshot is never added). A fee in a cash currency (any row or base currency in the data) is cash, not a position.
+- CR-06 (b4589d4): Tidewater amount is 0.00 for coin deposits and withdrawals, and a USD fee is included in the amount (SCHEMA.md).
+- CR-07 (d8020f9): accuracy keys a second parsed record at a location already matched separately, so it counts as spurious (`parsed@p:l#2`).
+- CR-08 (795bf09): `throwaway_database(load_fixtures=True)` loads with `LLMFallback(client=None)` and an empty temp cache (no API calls, no local-cache dependence) and raises when `summary.errors` is non-empty; the DB is still dropped. `display_path` is relative to the repo root.
+- Tests: tests/{ingest,validate}/test_code_review.py, tests/ingest/test_accuracy.py, tests/db/test_testing_helper.py (each failed on the old code first). uv run pytest -q → 607 passed; ruff clean; ./init.sh → same 7 validation issues + 1 llm_unavailable; accuracy --holdout → dev 93/93, held-out rule 75/75, frozen block byte-identical.
+- Problems / notes: DECISIONS.md now has two entries numbered D-38 (ingest's from c94872b and the lead's from f732731); told the lead.
