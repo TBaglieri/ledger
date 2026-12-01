@@ -950,7 +950,7 @@
         "Write tests/api/test_uploads.py: upload a fixture CSV and see its transactions; re-upload is duplicate; wrong type and >10 MB rejected; path traversal contained; account deletion removes only that user's files (fails before the fix).",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-06",
