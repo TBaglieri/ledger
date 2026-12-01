@@ -179,3 +179,8 @@ Format:
 - CR-02 (26a2789): an LLM holding with a blank symbol is `llm_invalid_output`; `load_directory` records any per-file store exception in `summary.errors` and carries on, and validation still runs.
 - CR-03, CR-04 (c94872b): each unparsed PDF line keeps the `as_of` it was read under, and groups split on a date change. A line after an activity row merges as overflow only if it neither starts with a date nor ends with a number or amount. The item text's "no date or number anywhere" rule broke held-out nbh-t003 (`due 08/31/2027 [3]`), so the narrower rule is logged in D-38.
 - Tests: tests/ingest/test_code_review.py (each test failed on the old code first). uv run pytest -q → 593 passed; ruff clean; accuracy --holdout: dev 93/93, held-out rule 75/75, frozen block byte-identical.
+
+## 2026-11-30 · analyst · CR-09..CR-12 done
+- CR-12 (d5e60b8): `ledger.analytics.transactions` gains `flagged: bool|None` and `method: 'rule'|'llm'`, both in SQL before LIMIT; `count` = all matches, `returned` = page. web told (CR-13).
+- CR-09/10/11 (7a4e02c): NULL-amount external flows → net_external_flows/gain None plus `unvalued_flow_refs`; an opening with no snapshot on or before it rolls the first later snapshot back through the transactions, and positions held at the opening make that currency's start total unknown; unpriced positions at opening/snapshot-only points count as incomplete; `to_jsonable` uses format(x, 'f').
+- Fixture numbers unchanged: oracle 70/70, full suite 595 passed, ruff clean.
