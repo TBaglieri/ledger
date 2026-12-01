@@ -6,6 +6,8 @@ import { seriesSlot } from './labels'
 
 interface Props {
   series: AccountSeries[]
+  /** Every account id, so swatch slots match the latest-values table (seriesSlot). */
+  accountIds: number[]
 }
 
 const HEIGHT = 280
@@ -246,7 +248,7 @@ function CurrencyChart({ currency, series, allIds }: { currency: string; series:
   )
 }
 
-export function ValueChart({ series }: Props) {
+export function ValueChart({ series, accountIds }: Props) {
   if (series.length === 0) {
     return (
       <p className="empty" data-testid="chart-empty">
@@ -254,7 +256,8 @@ export function ValueChart({ series }: Props) {
       </p>
     )
   }
-  const allIds = [...new Set(series.map((s) => s.account_id))]
+  // accounts still loading or failed: fall back to the ids the series have
+  const allIds = accountIds.length ? accountIds : [...new Set(series.map((s) => s.account_id))]
   const currencies = [...new Set(series.map((s) => s.currency))].sort((a, b) => (a === 'USD' ? -1 : b === 'USD' ? 1 : a.localeCompare(b)))
   const unknown = series.flatMap((s) => s.points.filter((p) => p.total === null).map((p) => ({ s, p })))
   const incomplete = series.flatMap((s) => s.points.filter((p) => p.total !== null && !p.complete).map((p) => ({ s, p })))

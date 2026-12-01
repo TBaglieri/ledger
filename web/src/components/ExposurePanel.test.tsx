@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { calledUrls, data, mockFetch } from '../test/mockApi'
 import { ExposurePanel } from './ExposurePanel'
 import { slug } from './labels'
@@ -51,5 +51,15 @@ describe('ExposurePanel', () => {
     await userEvent.click(await screen.findByTestId('exposure-by-currency'))
     const eur = await screen.findByTestId('exposure-row-EUR-EUR')
     expect(eur).toHaveAttribute('data-negative', 'true')
+  })
+})
+
+describe('ExposurePanel, one date (CR-16, B9)', () => {
+  it('does not claim different dates when every account shares one', async () => {
+    const body = data.exposure_latest.asset_class!
+    const d = body.dates_used[0]!
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...body, dates_used: [d, d] }), { status: 200 })))
+    render(<ExposurePanel date={null} />)
+    expect(await screen.findByTestId('exposure-when')).not.toHaveTextContent(/different dates/)
   })
 })

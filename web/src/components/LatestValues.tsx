@@ -107,13 +107,16 @@ function CoverageStrip({ accounts, marker }: { accounts: Account[]; marker: stri
 export function LatestValues({ data, accounts }: Props) {
   const ok = data.accounts.filter((a) => a.status === 'ok')
   const currencies = [...new Set(ok.flatMap((a) => a.totals.map((t) => t.currency)))].sort()
+  const latestDates = new Set(ok.map((a) => a.date))
 
   return (
     <div className="latest">
       <div className="latest-main">
         {data.mode === 'latest' ? (
           <p className="as-of" data-testid="portfolio-mode">
-            Each account’s latest value, on its own last statement or trade date. There is no combined total because the dates differ.
+            {latestDates.size > 1
+              ? 'Each account’s latest value, on its own last statement or trade date. There is no combined total because the dates differ.'
+              : `Each account’s latest value${ok[0] ? `, all on ${formatDate(ok[0].date)}` : ''}.`}
           </p>
         ) : (
           <>

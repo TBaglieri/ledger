@@ -194,7 +194,7 @@ export default function App() {
             >
               {series.error && <Failed testId="chart-error" what="the value history" error={series.error} />}
               {!series.data && !series.error && <Loading testId="chart-loading" what="the value history" />}
-              {series.data && <ValueChart series={series.data.series} />}
+              {series.data && <ValueChart series={series.data.series} accountIds={accountList.map((a) => a.id)} />}
             </Panel>
             <Panel id="exposure" title="Exposure" lede="Where the known value sits, per currency.">
               <ExposurePanel date={asOf} />

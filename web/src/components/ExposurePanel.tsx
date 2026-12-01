@@ -46,7 +46,9 @@ export function ExposurePanel({ date }: { date: string | null }) {
           <p className="exposure-when" data-testid="exposure-when">
             {data.date
               ? `On ${formatDate(data.date)}.`
-              : data.dates_used.length > 0
+              : new Set(data.dates_used).size === 1
+                ? `Shares of each account’s latest value, all on ${formatDate(data.dates_used[0]!)}.`
+                : data.dates_used.length > 0
                 ? `Shares of each account’s latest value. The accounts are valued on different dates (${formatDate(data.dates_used[0]!)} to ${formatDate(data.dates_used.at(-1)!)}), so no total is shown.`
                 : 'No account has data yet.'}
           </p>
