@@ -311,3 +311,11 @@ Q-05 not flipped: CR-04 is back to false (BUG-022). Once ingest fixes it, only t
 - CR-04 was re-verified on HEAD d3bdf41 (see BUG-022): the new tests fail on the parent and pass on HEAD, and every step holds (dev 93/93, held-out rule 75/75, frozen block byte-identical).
 - The parser changed, so the final run was repeated on the shared tree at d3bdf41 (all other teammates idle). `./init.sh` exited 0: 6 files, 7 validation issues and 1 `llm_unavailable`, the same as before. `uv run pytest -q`: 618 passed (in a clean worktree). `uv run pytest -m e2e -q`: 9 passed. `uv run ruff check .`: clean. vitest: 51 passed. Web typecheck, lint and build were clean at fe03211, and web/ hasn't changed since.
 - All 16 CR items are verified, there are no open bugs, and Q-05 is flipped in bb9895c.
+
+### Code review fixes · 2026-12-01 (CR-04 re-verified after the tightened rule)
+
+- 1c8ba4d (ingest, the lead's principle that ambiguous lines become unparsed): with `pdf_base.py` put back to its parent version, the 7 new cases fail. They include `Interest on cash balance`, `Split 3:1 KGSL`, `paid at 0.4500 per share` and the `maturity Aug 31, 2027` merge case. All CR-04 tests pass on HEAD.
+- 5b90fdf puts all 19 of qa's probe lines verbatim in `CR04_PROBES` (38 cases; `†` and `—` are written as `†` and `—`). My own probe script on 1c8ba4d: 18/18 are unparsed and `Quarterly cash dividend` merges. The two lines I had accepted in BUG-022 (`2-for-1`, `80.000 sh`) are now unparsed too.
+- Dev rule 93/93, held-out rule 75/75, frozen first-run block sha1 still 369defbc.
+- Shared tree at 5b90fdf (clean, others idle): `./init.sh` exit 0 (6 files, the same 7 validation issues and 1 `llm_unavailable`), `uv run pytest -q` 638 passed, `uv run pytest -m e2e -q` 9 passed, ruff clean. web/ unchanged since fe03211.
+- CR-04 and Q-05 stay true.

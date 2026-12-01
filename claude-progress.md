@@ -228,3 +228,7 @@ Format:
 - What: the lead decided that ambiguous lines become unparsed. `looks_like_row` in pdf_base.py now lets an overflow line merge only when it has no leading transaction keyword, no date (strict or loose) except one right after due/maturity/matures/maturing, and, once those dates are removed, no decimal number and no trailing number. D-38 is rewritten with the principle. Commit 1c8ba4d; CR-04 was already true (c872c70, verified by qa in dec85fe), so there was nothing to flip. Report regenerated on 1c8ba4d.
 - Tests: `CR04_PROBES` in tests/ingest/test_code_review.py has 31 lines (qa's 8 BUG-022 lines, the 6 strict date shapes, number, keyword and mid-line-date lines, and 7 that must merge). The 7 new cases failed on c872c70. uv run pytest -q → 633 passed; ruff clean; accuracy --holdout → dev 93/93, held-out rule 75/75, frozen block sha1 369defbc unchanged.
 - Problems / notes: qa's original 19 probe lines aren't recorded anywhere; I've asked qa for them so the test matches exactly.
+
+## 2026-12-01 · qa · CR-04 re-verified (1c8ba4d, 5b90fdf)
+- The new rule's 7 cases fail on the parent and pass on HEAD. All 19 qa probe lines are in CR04_PROBES with the right results. Holdout 75/75, dev 93/93, frozen block unchanged.
+- At 5b90fdf: init.sh 7 issues, pytest 638, e2e 9, ruff clean. Q-05 stays true.
