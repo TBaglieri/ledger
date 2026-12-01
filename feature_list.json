@@ -867,7 +867,7 @@
         "Record the results in a dated 'Code review fixes' section of reports/bugs.md.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
