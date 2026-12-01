@@ -11,12 +11,12 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from pathlib import Path
 
 import psycopg
 
-from ledger.db import database_url, libpq_url
+from ledger.db import app_database_url, as_user, database_url, demo_user_id, libpq_url
 from ledger.ingest.llm_fallback import LLMFallback, apply_llm_fallback
 from ledger.ingest.models import ParsedStatement, Provenance
 from ledger.ingest.registry import ParserRegistry, default_registry
@@ -101,9 +101,16 @@ def _security_id(
     if not symbol:
         return None
     if symbol not in cache:
+        shared = cur.execute(
+            "select id from securities where symbol = %s and user_id is null", (symbol,)
+        ).fetchone()
+        if shared is not None:  # the reference master: shared by every user, never edited
+            cache[symbol] = shared[0]
+            return cache[symbol]
+        # A symbol outside the master belongs to the current user (RLS: invisible to others).
         row = cur.execute(
             "insert into securities (symbol, name, asset_class, currency) values (%s,%s,%s,%s)"
-            " on conflict (symbol) do update set"
+            " on conflict (user_id, symbol) do update set"
             "  name = coalesce(securities.name, excluded.name),"
             "  asset_class = coalesce(securities.asset_class, excluded.asset_class),"
             "  currency = coalesce(securities.currency, excluded.currency)"
@@ -134,7 +141,7 @@ def store_statement(
         acct_row = cur.execute(
             "insert into accounts (institution, account_number, account_name, account_type,"
             " base_currency) values (%s,%s,%s,%s,%s)"
-            " on conflict (institution, account_number) do update set"
+            " on conflict (user_id, institution, account_number) do update set"
             "  account_name = excluded.account_name, account_type = excluded.account_type,"
             "  base_currency = excluded.base_currency returning id",
             (stmt.institution, a.account_id, a.name, a.account_type, a.base_currency),
@@ -264,17 +271,76 @@ def load_reference_securities(conn: psycopg.Connection, path: Path) -> int:
     data = json.loads(Path(path).read_text())
     rows = data["securities"] if isinstance(data, dict) else data
     with conn.transaction(), conn.cursor() as cur:
-        cur.execute("update securities set in_reference_master = false")
+        cur.execute("update securities set in_reference_master = false where user_id is null")
         for r in rows:
             cur.execute(
                 "insert into securities (symbol, name, asset_class, currency,"
-                " in_reference_master) values (%s,%s,%s,%s,true)"
-                " on conflict (symbol) do update set name = excluded.name,"
+                " in_reference_master, user_id) values (%s,%s,%s,%s,true,null)"
+                " on conflict (symbol) where user_id is null do update set name = excluded.name,"
                 "  asset_class = excluded.asset_class, currency = excluded.currency,"
                 "  in_reference_master = true",
                 (r["symbol"], r.get("name"), r.get("asset_class"), r.get("currency")),
             )
     return len(rows)
+
+
+def _renamed(obj: object, old: str, new: str) -> object:
+    """Copy of a parsed dataclass tree with every `source_file == old` set to `new`."""
+    if isinstance(obj, list):
+        return [_renamed(x, old, new) for x in obj]
+    if isinstance(obj, tuple):
+        return tuple(_renamed(x, old, new) for x in obj)
+    if is_dataclass(obj) and not isinstance(obj, type):
+        changes = {}
+        for f in fields(obj):
+            v = getattr(obj, f.name)
+            if f.name == "source_file" and v == old:
+                changes[f.name] = new
+            elif isinstance(v, (list, tuple)) or (is_dataclass(v) and not isinstance(v, type)):
+                changes[f.name] = _renamed(v, old, new)
+        return replace(obj, **changes) if changes else obj
+    return obj
+
+
+def load_file(
+    path: Path,
+    *,
+    user_id: int,
+    url: str | None = None,
+    display_name: str | None = None,
+    llm: LLMFallback | None = None,
+    registry: ParserRegistry | None = None,
+) -> LoadSummary:
+    """Parse one file and store it as `user_id` under `display_name` (uploads, linked
+    sources), then re-run validation for that user. Connects as the app role by default."""
+    registry = registry or default_registry()
+    llm = llm or LLMFallback.from_env()
+    summary = LoadSummary()
+    path = Path(path)
+    try:
+        stmt = parse_file(path, registry, llm)
+    except Exception as e:
+        summary.errors.append(f"{display_name or path.name}: {type(e).__name__}: {e}")
+        return summary
+    if display_name:
+        stmt = _renamed(stmt, stmt.source_file, display_name)  # type: ignore[assignment]
+    with psycopg.connect(libpq_url(url or app_database_url())) as conn:
+        as_user(conn, user_id)
+        try:
+            by_method = store_statement(
+                conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
+            )
+        except Exception as e:
+            summary.errors.append(f"{display_name or path.name}: could not store: {e}")
+            return summary
+        summary.files_loaded = 1
+        summary.rows_by_method.update(by_method)
+        summary.rows_by_table["transactions"] += len(stmt.transactions)
+        summary.rows_by_table["holdings_snapshots"] += len(stmt.holdings)
+        summary.rows_by_table["statements"] += 1
+        summary.issues_by_check.update(i.check_name for i in stmt.issues)
+        summary.validation_by_check = run_validation(conn)
+    return summary
 
 
 def parse_file(path: Path, registry: ParserRegistry, llm: LLMFallback | None) -> ParsedStatement:
@@ -293,7 +359,12 @@ def load_directory(
     suffixes: Iterable[str] = STATEMENT_SUFFIXES,
     repo_root: Path | None = None,  # accepted for ledger.db.testing; paths are derived
     validate: bool = True,
+    user_id: int | None = None,
 ) -> LoadSummary:
+    """Load every statement under `directory` as `user_id` (default: the demo user).
+
+    `url` must be the owner's URL: the shared securities master is loaded first, then the
+    connection switches to the RLS-bound role for everything the user owns (D-40)."""
     registry = registry or default_registry()
     llm = llm or LLMFallback.from_env()
     summary = LoadSummary()
@@ -301,6 +372,9 @@ def load_directory(
         master = Path(directory) / "reference" / "securities.json"
         if master.exists():
             load_reference_securities(conn, master)
+        uid = user_id if user_id is not None else demo_user_id(conn)
+        conn.commit()
+        as_user(conn, uid)
         for path in find_statement_files(directory, suffixes):
             try:
                 stmt = parse_file(path, registry, llm)
