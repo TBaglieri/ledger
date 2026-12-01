@@ -238,3 +238,26 @@ Format:
 - Files: reports/code_review.md, feature_list.json (CR/Q-05 items), DECISIONS.md (D-37, D-39), reports/blocked.md, LEARNING.md, MORNING_REPORT.md
 - Tests (qa, final): ./init.sh exit 0 (same 7 issues + 1 llm_unavailable); pytest 638 passed; e2e 9 passed; ruff clean; web typecheck/lint/build clean, vitest 51 passed; CI green. 52/52 items pass. Accuracy unchanged (dev 93/93; held-out first blind run 98.2%/73.3%, after fixes 75/75); eval not run (no key, D-02).
 - Problems / notes: One usage-limit stop (21:53 to ~01:25 UTC). Disk is ~0.77 GiB free. analyst used `git stash` on its own file once and was told not to.
+
+## 2026-12-01 · lead (single session) · Phase C MU-01..MU-11 · done
+- **What:** Ledger is now multi-user and self-run (design: docs/superpowers/specs/2026-12-01-multi-user-design.md; plan: docs/superpowers/plans/2026-12-01-multi-user.md).
+  - Postgres row-level security on every data table, with the roles ledger_web/app/auth and composite FKs (D-40).
+  - Login with argon2id, sessions, CSRF, throttling and lockout, and an admin CLI (D-41).
+  - Per-user uploads, the MCP server per user via token, and the existing data owned by demo@ledger.local / demo-password.
+  - Fidelity Accounts History and Positions CSV parsers, with multi-account files, the `other` type and the `unknown_action` issue (D-42).
+  - Linked sources: Solana over JSON-RPC (D-43), and SnapTrade with Fernet-encrypted secrets (D-44).
+  - Web login, register, settings, sources and an empty state.
+  - A multi-user browser test.
+- **Files:** migrations/0004, ledger/{db,auth,users.py,storage.py,crypto.py,linked}, ledger/ingest/{loader,base,models,accuracy,parsers/{fidelity,solana_json,snaptrade_json}}, api/{auth,uploads,linked,main,backend}, ledger/mcp, evals/run.py, web/src/{Root,pages,lib/http,api/account}, fixtures/fidelity, tests/{db,auth,api,ingest,mcp,linked,e2e}.
+- **Tests:**
+  - `uv run pytest -q` → 749 passed
+  - `uv run pytest -m e2e -q` → 10 passed
+  - web: typecheck, lint, 62 vitest, build all pass
+  - `ruff` clean, CI green
+  - `./init.sh` gives the same counts as before and prints the demo login
+  - accuracy: dev 93/93, held-out 75/75 (frozen block byte-identical), Fidelity 15/15
+- **Problems / notes:**
+  - The e2e test proxy dropped repeated Set-Cookie headers and kept a shared cookie jar, which replayed one browser's session for all; both are fixed.
+  - init.sh can't write LEDGER_ENCRYPTION_KEY into .env (blocked), so it prints the command instead.
+  - The SnapTrade live client is untested (no keys).
+  - Known noise on real data: every real ticker is `unknown_security` (the securities master is fixture-only), and a wallet with truncated history can raise `negative_holding`.
