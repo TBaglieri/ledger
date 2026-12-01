@@ -24,6 +24,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Protocol
 
+import anthropic
+
 from ledger.ingest.models import (
     TXN_TYPES,
     ParsedHolding,
@@ -120,8 +122,6 @@ class AnthropicLLMClient:
     server-side to another model ("default" routing) and otherwise raise."""
 
     def __init__(self) -> None:
-        import anthropic
-
         self._client = anthropic.Anthropic()
 
     def extract_json(self, *, model: str, system: str, prompt: str, schema: dict) -> LLMReply:
@@ -300,6 +300,18 @@ class LLMFallback:
         except (json.JSONDecodeError, InvalidOutputError, LLMRefusedError) as e:
             return LLMResult(
                 issues=[self._issue(section, "llm_invalid_output", f"LLM output rejected: {e}")]
+            )
+        except anthropic.APIError as e:  # network, rate limit, auth, 5xx: this section only
+            return LLMResult(
+                issues=[
+                    self._issue(
+                        section,
+                        "llm_unavailable",
+                        f"Section on page {section.page} needs LLM extraction "
+                        f"({section.reason}) but the API call failed "
+                        f"({type(e).__name__}: {e}); its records were not extracted.",
+                    )
+                ]
             )
         self._write_cache(
             cache_file,
