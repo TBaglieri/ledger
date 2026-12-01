@@ -173,3 +173,9 @@ Format:
 - Files: api/{service,models}.py, tests/api/{test_api,test_api_postgres}.py, web/src/** (incl. new LatestValues.test.tsx, TransactionsTable.test.tsx), web/src/test/api-fixture.json
 - Tests: each new test failed first. tests/api 60 passed; web typecheck/lint/build pass, vitest 51 passed; uv run pytest -q on a clean HEAD worktree → 578 passed; ruff clean.
 - Problems / notes: in the shared tree, uv run pytest shows ~20 failures in tests/analytics, evals, mcp from other teammates' uncommitted ledger/ edits; clean HEAD is green.
+
+## 2026-11-30 · ingest · CR-01..CR-04 · done
+- CR-01 (a2c7c77): any `anthropic.APIError` (connection, timeout, 429, 401, 5xx) during LLM fallback becomes an `llm_unavailable` issue for that section only; never cached; the file's rule rows, holdings and balances are stored.
+- CR-02 (26a2789): an LLM holding with a blank symbol is `llm_invalid_output`; `load_directory` records any per-file store exception in `summary.errors` and carries on, and validation still runs.
+- CR-03, CR-04 (c94872b): each unparsed PDF line keeps the `as_of` it was read under, and groups split on a date change. A line after an activity row merges as overflow only if it neither starts with a date nor ends with a number or amount. The item text's "no date or number anywhere" rule broke held-out nbh-t003 (`due 08/31/2027 [3]`), so the narrower rule is logged in D-38.
+- Tests: tests/ingest/test_code_review.py (each test failed on the old code first). uv run pytest -q → 593 passed; ruff clean; accuracy --holdout: dev 93/93, held-out rule 75/75, frozen block byte-identical.
