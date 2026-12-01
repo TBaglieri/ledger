@@ -381,3 +381,14 @@ def test_provenance_errors(client: TestClient) -> None:
     assert client.get("/api/provenance/banana/1").status_code == 422
     assert client.get("/api/provenance", params={"ref": "banana:1"}).status_code == 422
     assert client.get("/api/provenance", params={"ref": "holding:999999"}).status_code == 404
+
+
+def test_currency_total_refs_are_unique(client: TestClient) -> None:
+    """CR-14: a total's refs list each source line once (no duplicate React keys, no overcount)."""
+    accounts = client.get("/api/holdings").json()["accounts"]
+    tide = [a for a in accounts if a["institution"].startswith("Tidewater")]
+    assert tide, "fixture has a Tidewater account"
+    for a in accounts:
+        for t in a["totals"]:
+            assert t["refs"], f"{a['name']} {t['currency']} total has no refs"
+            assert len(t["refs"]) == len(set(t["refs"])), (a["name"], t["currency"])

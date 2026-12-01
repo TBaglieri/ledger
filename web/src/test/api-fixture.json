@@ -209,27 +209,15 @@
       "refs": [
        "transaction:2",
        "transaction:6",
-       "transaction:6",
        "transaction:3",
        "transaction:5",
        "transaction:11",
-       "transaction:3",
        "transaction:4",
        "transaction:7",
        "transaction:8",
        "transaction:9",
-       "transaction:8",
        "transaction:1",
-       "transaction:2",
-       "transaction:3",
-       "transaction:4",
-       "transaction:5",
-       "transaction:6",
-       "transaction:7",
-       "transaction:8",
-       "transaction:9",
-       "transaction:10",
-       "transaction:11"
+       "transaction:10"
       ]
      }
     ],
@@ -690,19 +678,11 @@
       "refs": [
        "transaction:38",
        "transaction:41",
-       "transaction:41",
        "transaction:39",
        "transaction:42",
-       "transaction:39",
        "transaction:40",
        "transaction:43",
-       "transaction:43",
        "transaction:37",
-       "transaction:38",
-       "transaction:39",
-       "transaction:41",
-       "transaction:42",
-       "transaction:43",
        "transaction:44"
       ]
      }
@@ -1057,30 +1037,13 @@
       "refs": [
        "transaction:63",
        "transaction:67",
-       "transaction:67",
        "transaction:64",
        "transaction:65",
        "transaction:69",
-       "transaction:69",
        "transaction:68",
-       "transaction:68",
-       "transaction:62",
-       "transaction:63",
-       "transaction:64",
-       "transaction:65",
-       "transaction:67",
-       "transaction:68",
-       "transaction:69",
        "transaction:62",
        "transaction:61",
-       "transaction:62",
-       "transaction:63",
-       "transaction:64",
-       "transaction:65",
        "transaction:66",
-       "transaction:67",
-       "transaction:68",
-       "transaction:69",
        "transaction:70"
       ]
      }
@@ -1547,23 +1510,11 @@
       "refs": [
        "transaction:63",
        "transaction:67",
-       "transaction:67",
        "transaction:64",
        "transaction:65",
-       "transaction:65",
-       "transaction:62",
-       "transaction:63",
-       "transaction:64",
-       "transaction:65",
-       "transaction:67",
        "transaction:62",
        "transaction:61",
-       "transaction:62",
-       "transaction:63",
-       "transaction:64",
-       "transaction:65",
-       "transaction:66",
-       "transaction:67"
+       "transaction:66"
       ]
      }
     ],

@@ -142,7 +142,7 @@ def _account_holdings(h: Row, v: Row, meta: dict[str, Row]) -> AccountHoldings:
                 securities_value=t["securities_value"],
                 cash=t["cash"],
                 total=t["total"],
-                refs=t["refs"],
+                refs=list(dict.fromkeys(t["refs"])),  # analytics repeats position/price/cash refs
             )
             for t in v.get("by_currency", [])
         ],
