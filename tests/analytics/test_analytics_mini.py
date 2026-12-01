@@ -243,3 +243,22 @@ def test_issue_without_provenance_keeps_file_location(mini_conn: psycopg.Connect
     # truth_db stores issues by source_file_id only (like ingest's llm_unavailable).
     for i in an.validation_issues(mini_conn):
         assert i["source_file"] is not None, i
+
+
+def test_cr12_flagged_and_method_filter_before_limit(mini_conn: psycopg.Connection) -> None:
+    # CR-1: 8 rows, 3 flagged (currency_mismatch, duplicate, missing_date), all rule-extracted.
+    cr = acct_id(mini_conn, "CR-1")
+    clean = an.transactions(mini_conn, account_id=cr, flagged=False, limit=2)
+    assert (clean["count"], clean["returned"]) == (5, 2)
+    assert all(not t["issues"] for t in clean["transactions"])
+    assert sum(t["n"] for t in clean["totals_by_currency"]) == 5
+    bad = an.transactions(mini_conn, account_id=cr, flagged=True, limit=1)
+    assert (bad["count"], bad["returned"]) == (3, 1)
+    rule = an.transactions(mini_conn, account_id=cr, method="rule", limit=1)
+    assert (rule["count"], rule["returned"]) == (8, 1)
+    assert an.transactions(mini_conn, account_id=cr, method="llm")["count"] == 0
+    # Undated-excluded count honours the method filter too.
+    llm_dated = an.transactions(mini_conn, account_id=cr, method="llm", start=date(2026, 1, 1))
+    assert llm_dated["undated_excluded"] == 0
+    with pytest.raises(ValueError):
+        an.transactions(mini_conn, method="ocr")

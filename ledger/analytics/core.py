@@ -666,13 +666,18 @@ def transactions(
     start: date | None = None,
     end: date | None = None,
     flagged_only: bool = False,
+    flagged: bool | None = None,
+    method: str | None = None,
     kind: str | None = None,
     limit: int = 200,
 ) -> Row:
     """Filtered transactions plus SQL-computed totals over ALL matches (not just the page).
 
-    `kind` keeps accounts of that kind ('statement' | 'transaction_only'). Date filters drop
-    undated rows; their count is reported as `undated_excluded`.
+    Every filter runs in SQL before LIMIT. `count` is the number of matches; `returned` is the
+    page size. `flagged` True/False keeps rows with/without validation issues (`flagged_only`
+    is shorthand for flagged=True). `method` keeps rows extracted by 'rule' or 'llm'. `kind`
+    keeps accounts of that kind ('statement' | 'transaction_only'). Date filters drop undated
+    rows; their count is reported as `undated_excluded`.
     """
     where = ["true"]
     params: dict[str, Any] = {}
@@ -692,7 +697,15 @@ def transactions(
         where.append("t.txn_date <= %(end)s")
         params["end"] = end
     if flagged_only:
-        where.append("exists (select 1 from validation_issues v where v.transaction_id = t.id)")
+        flagged = True
+    if flagged is not None:
+        has_issue = "exists (select 1 from validation_issues v where v.transaction_id = t.id)"
+        where.append(has_issue if flagged else f"not {has_issue}")
+    if method is not None:
+        if method not in ("rule", "llm"):
+            raise ValueError("method must be 'rule' or 'llm'")
+        where.append("p.extraction_method = %(method)s")
+        params["method"] = method
     if kind is not None:
         if kind not in ("statement", "transaction_only"):
             raise ValueError("kind must be 'statement' or 'transaction_only'")
@@ -753,8 +766,8 @@ def transactions(
         undated_where = [w for w in where if "txn_date" not in w] + ["t.txn_date is null"]
         undated = _q(
             conn,
-            "select count(*) as n from transactions t left join securities s"
-            " on s.id = t.security_id where " + " and ".join(undated_where),
+            f"with m as ({_TXN_SELECT} where {' and '.join(undated_where)})"
+            " select count(*) as n from m",
             params,
         )[0]["n"]
     return {
