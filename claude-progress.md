@@ -203,3 +203,9 @@ Format:
 - CR-08 (795bf09): `throwaway_database(load_fixtures=True)` loads with `LLMFallback(client=None)` and an empty temp cache (no API calls, no local-cache dependence) and raises when `summary.errors` is non-empty; the DB is still dropped. `display_path` is relative to the repo root.
 - Tests: tests/{ingest,validate}/test_code_review.py, tests/ingest/test_accuracy.py, tests/db/test_testing_helper.py (each failed on the old code first). uv run pytest -q → 607 passed; ruff clean; ./init.sh → same 7 validation issues + 1 llm_unavailable; accuracy --holdout → dev 93/93, held-out rule 75/75, frozen block byte-identical.
 - Problems / notes: DECISIONS.md now has two entries numbered D-38 (ingest's from c94872b and the lead's from f732731); told the lead.
+
+## 2026-11-30 · qa · Q-05 batch 2 (CR-09 to CR-13, plus the UTC fix) · verified
+- Each regression test fails on its fix's parent, failing as the reviewer described, and passes on HEAD f732731 in a clean worktree (since removed). None set back.
+- Independent checks: in a New York Postgres session, API counts for every method/flagged filter at limit 1/2/500 match direct SQL. All 70 served `timestamp_utc` and `date` values equal fixtures/truth. In the browser the filters give the right counts with no console errors.
+- Filed BUG-021 (web, medium, fixed in 99fdf8e) for the record. Full suite at f732731: 604 passed, ruff clean, web checks clean.
+- Still to verify: CR-01 to CR-08, then the final clean ./init.sh run. Q-05 stays false.

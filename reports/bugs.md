@@ -10,6 +10,13 @@ _None._
 
 ## Fixed
 
+### BUG-021 · web · medium · /api/transactions labelled local time as UTC when the Postgres session wasn't UTC
+- Found by web while re-recording for CR-13. QA filed it for the record.
+- Steps: at 99fdf8e^, `PGTZ=America/New_York uv run uvicorn api.main:app --port 8000`, then `curl 'localhost:8000/api/transactions?limit=500'`, then find bluefin_BFN-77219.csv row 2.
+- Expected: `timestamp_utc` = `2026-01-05T15:15:00Z` (fixtures/truth).
+- Actual: `2026-01-05T10:15:00Z`. `api/service.py` called strftime on the session-local timestamptz and appended "Z" without converting to UTC. The old `tests/api/recorded_data.json` held these wrong values. The dev cluster's default TimeZone is Etc/UTC, so this only happens when a session's time zone is set to something else. The dashboard doesn't show `timestamp_utc`.
+- Status: **fixed in 99fdf8e**. Verified with a New York session on a loaded throwaway DB and on the dev DB: all 70 transactions' `timestamp_utc` and `date` equal truth, 29 of them timestamped. On the parent, `test_timestamp_utc_is_converted_to_utc` fails with exactly 10:15Z vs 15:15Z.
+
 ### BUG-020 · web · high · the built dashboard crashes on the current API (frontend still on the pre-e90a90b shape)
 - Commit: e90a90b changed every API response shape; web/src wasn't updated. vitest stays green because `web/src/test/api-fixture.json` is the old shape.
 - Steps: clean checkout at 14a04fc → `cd web && npm ci && cd .. && uv run pytest -m e2e -q -k smoke`
@@ -246,3 +253,18 @@ Verified in a clean detached worktree of HEAD 5cbb9d6 (not the shared tree). "Fa
 | CR-16 (B8-B10) | d220190 | verified | Each of the 4 new vitest tests (TransactionsTable, ExposurePanel, LatestValues, ValueChart colors) fails on the parent with only its component reverted, and passes on HEAD. Browser, real data: chart legend swatches and latest-values swatches use the same slot class and color for all 7 account/currency rows, with no console errors. Browser, with the API responses changed in Playwright: removing account 1's series leaves accounts 2-6 on slots 2-6 (no shift). With equal dates the dashboard shows "Each account's latest value, all on Apr 28, 2026." and "...all on Mar 31, 2026." When /api/transactions returns 500 it shows "Couldn't load transactions: 500 boom" and no loading text. The only console errors are the injected 500s. |
 
 Whole suite at 5cbb9d6 (worktree): `pytest -q` 595 passed, ruff clean, web typecheck/lint/build clean, vitest 51 passed. Items set back to false: none. New bugs: none.
+
+### Code review fixes · 2026-11-30 (Q-05, batch 2: CR-09 to CR-13, plus the UTC fix)
+
+Verified in a clean detached worktree of HEAD f732731, using the same method as batch 1: each fix's source files are reverted to the parent commit while the new tests stay at HEAD.
+
+| Item | Fix | Result | How verified |
+|---|---|---|---|
+| CR-09 (B2) | 7a4e02c | verified | On the parent, the analytics test fails with `TypeError: Decimal + NoneType`, and the MCP `get_performance` test fails with a tool error (the reported crash). On HEAD both return gain/simple_return None and list the transfer's ref in `unvalued_flow_refs`. |
+| CR-10 (B3+B4) | 7a4e02c | verified | On the parent: an opening with no snapshot gives start_value 1000.00, which is cash only. An unpriced position at the opening gives gain 226.50. An unpriced position at a snapshot-only point gives securities_change 260.00. All three are None on HEAD. The guard test (positions bought in the period keep the cash-only USD opening, 226.50) passes both before and after the fix, as a guard should. `tests/evals -k oracle` 71 passed. Known limit, marked `shortcut:` in the code: undated transactions are ignored when rolling a later snapshot back to the opening. |
+| CR-11 (B5) | 7a4e02c | verified | On the parent, all 3 cases fail (`0E-8`, `1.0E-7`, `-1E+2`); they pass on HEAD. `tests/analytics tests/mcp tests/evals` pass. |
+| CR-12 (B1, analytics) | d5e60b8 | verified | On the parent the test fails: the `flagged`/`method` filters don't exist there. On HEAD: flagged=False with limit=2 gives count 5 and returns 2. Weak spot: the `method="llm"` and `undated_excluded` asserts are trivially 0 on the mini data, which has no llm rows. `method="rule"` and `flagged=False` cover the real finding. Analyst told web (progress log, CR-13 followed). |
+| CR-13 (B1, API) | 99fdf8e | verified | On the parent, with api/ reverted, the Postgres test fails: flagged=false with limit=2 gives count 2 where 64 is expected. That is exactly the reviewer's finding. Independent check in a New York session on a loaded throwaway DB: for every filter (none, flagged true/false, method rule/llm) at limit 1, 2 and 500, count matches a direct SQL count (70/6/64/70/0) and returned = min(limit, count). Browser on the dev DB with a New York session: the method filter (rule 70, llm 0) and the flagged checkbox (6 rows) show the right counts, with no console errors. The no-API-key fixtures have no llm rows, so the llm path is only checked on an empty result. |
+| BUG-021 (UTC) | 99fdf8e | verified | See BUG-021: in a New York session all 70 served timestamps and dates equal fixtures/truth. The dashboard shows dates only, and they match. |
+
+Whole suite at f732731 (worktree): `pytest -q` 604 passed, ruff clean, web typecheck/lint/build clean, vitest 51 passed. Items set back to false: none. New bugs: BUG-021, already fixed.
