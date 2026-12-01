@@ -232,3 +232,9 @@ Format:
 ## 2026-12-01 · qa · CR-04 re-verified (1c8ba4d, 5b90fdf)
 - The new rule's 7 cases fail on the parent and pass on HEAD. All 19 qa probe lines are in CR04_PROBES with the right results. Holdout 75/75, dev 93/93, frozen block unchanged.
 - At 5b90fdf: init.sh 7 issues, pytest 638, e2e 9, ruff clean. Q-05 stays true.
+
+## 2026-12-01 02:50 UTC · lead · continuation run (code review, CR-01..CR-16, Q-05, MORNING_REPORT, LEARNING) · done
+- What: Phase-end Code Review (code-review skill, high) over the Phase A and Phase B paths found 20 findings (reports/code_review.md). They became CR-01..CR-16 plus Q-05 (D-37: each confirmed by a failing test first). Spawned only ingest, analyst and web for the findings, then qa (D-35). All 20 were confirmed and fixed. qa verified each one independently, set CR-04 back once (BUG-022), and re-verified it after ingest tightened the rule under the lead's principle "ambiguous lines are unparsed" (D-38). Also found and fixed: BUG-021 (UTC label on local time). D-39 covers the final run below 1 GiB free.
+- Files: reports/code_review.md, feature_list.json (CR/Q-05 items), DECISIONS.md (D-37, D-39), reports/blocked.md, LEARNING.md, MORNING_REPORT.md
+- Tests (qa, final): ./init.sh exit 0 (same 7 issues + 1 llm_unavailable); pytest 638 passed; e2e 9 passed; ruff clean; web typecheck/lint/build clean, vitest 51 passed; CI green. 52/52 items pass. Accuracy unchanged (dev 93/93; held-out first blind run 98.2%/73.3%, after fixes 75/75); eval not run (no key, D-02).
+- Problems / notes: One usage-limit stop (21:53 to ~01:25 UTC). Disk is ~0.77 GiB free. analyst used `git stash` on its own file once and was told not to.

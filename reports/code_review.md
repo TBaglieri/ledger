@@ -57,7 +57,7 @@ All 20 findings were confirmed: each owner wrote a test that failed on the old c
 | CR-01 | A1 | ingest | a2c7c77 | Any Anthropic API error becomes an `llm_unavailable` issue for that section, and the result is not cached. |
 | CR-02 | A2 | ingest | 26a2789 | A blank symbol is reported as `llm_invalid_output`. Any per-file store error is recorded, and loading continues. |
 | CR-03 | A3 | ingest | c94872b | Each unparsed line keeps its own snapshot date, and groups split when the date changes. |
-| CR-04 | A4 | ingest | c94872b | **The rule differs from the item text (D-38).** The text said "no date or number anywhere in the line", which broke a real held-out wrapped description (`due 08/31/2027 [3]`). Instead, a line counts as overflow unless it starts with a date or ends with a number. |
+| CR-04 | A4 | ingest | c94872b, 5b27948, 1c8ba4d | qa set it back once (BUG-022), because row-like lines still merged. Final rule (D-38): ambiguous lines are unparsed; overflow merges only with no amount, no leading transaction keyword, and no date except a maturity date. 38 probe lines are in the test. |
 | CR-05 | A5, A9 | ingest | 9a8503a | The opening snapshot is used only if it is dated on or before period_start, or if there are two or more snapshot dates. Cash-currency fees no longer count as positions. |
 | CR-06 | A6 | ingest | b4589d4 | |
 | CR-07 | A7 | ingest | d8020f9 | |
@@ -71,4 +71,4 @@ All 20 findings were confirmed: each owner wrote a test that failed on the old c
 | CR-15 | B7 | web | 6da3773 | |
 | CR-16 | B8–B10 | web | d220190 | |
 
-qa verified each fix on its own (Q-05; see the "Code review fixes" section in reports/bugs.md).
+qa verified each fix on its own, and CR-04 again after the BUG-022 fix (Q-05; see the "Code review fixes" section in reports/bugs.md).
