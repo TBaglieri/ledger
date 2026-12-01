@@ -984,7 +984,7 @@
         "`uv run python -m ledger.ingest.accuracy` reports the Fidelity files at 100%.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-08",
