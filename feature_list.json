@@ -1001,7 +1001,7 @@
         "Write tests/linked/test_solana.py with recorded synthetic RPC responses: holdings incl. an unknown mint, transfer in/out, fee and swap rows, signature in provenance, 429 retry, persistent failure keeps old data, invalid address 422, other users get 404 (fails before the fix).",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-09",
