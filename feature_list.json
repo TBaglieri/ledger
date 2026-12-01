@@ -1017,7 +1017,7 @@
         "Write tests/linked/test_snaptrade.py: secret stored as ciphertext only, never in API responses, wrong key is a sync error, sync loads recorded holdings and activities with provenance, 503 without keys (fails before the fix).",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-10",
