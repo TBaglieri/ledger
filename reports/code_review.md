@@ -50,4 +50,25 @@ Severity: **important** = wrong number, crash or lost data on a reachable input;
 
 ## Outcome
 
-To be filled in as items close (fixed with commit / rejected with evidence).
+All 20 findings were confirmed: each owner wrote a test that failed on the old code before the fix. None was rejected. The fixture numbers are unchanged: dev 93/93, held-out rule 75/75, and the same 7 validation issues plus 1 `llm_unavailable`.
+
+| Item | Findings | Owner | Fix commit | Notes |
+|---|---|---|---|---|
+| CR-01 | A1 | ingest | a2c7c77 | Any Anthropic API error becomes an `llm_unavailable` issue for that section, and the result is not cached. |
+| CR-02 | A2 | ingest | 26a2789 | A blank symbol is reported as `llm_invalid_output`. Any per-file store error is recorded, and loading continues. |
+| CR-03 | A3 | ingest | c94872b | Each unparsed line keeps its own snapshot date, and groups split when the date changes. |
+| CR-04 | A4 | ingest | c94872b | **The rule differs from the item text (D-38).** The text said "no date or number anywhere in the line", which broke a real held-out wrapped description (`due 08/31/2027 [3]`). Instead, a line counts as overflow unless it starts with a date or ends with a number. |
+| CR-05 | A5, A9 | ingest | 9a8503a | The opening snapshot is used only if it is dated on or before period_start, or if there are two or more snapshot dates. Cash-currency fees no longer count as positions. |
+| CR-06 | A6 | ingest | b4589d4 | |
+| CR-07 | A7 | ingest | d8020f9 | |
+| CR-08 | A8, A10 | ingest | 795bf09 | |
+| CR-09 | B2 | analyst | 7a4e02c | Adds `unvalued_flow_refs`. |
+| CR-10 | B3, B4 | analyst | 7a4e02c | Per currency. With no earlier snapshot, the opening is rolled back from the next snapshot, and a position held at the opening makes start_value None. |
+| CR-11 | B5 | analyst | 7a4e02c | |
+| CR-12 | B1 | analyst | d5e60b8 | `transactions(method=, flagged=)` filters in SQL. `count` is the total number of matches; `returned` is the size of the page. |
+| CR-13 | B1 | web | 99fdf8e | Also fixes `timestamp_utc`, which was labelled "Z" without being converted to UTC. This was found while re-recording the test backend. |
+| CR-14 | B6 | web | f9a9c50 | Duplicates are removed in the API. The source of the duplicates in analytics is unchanged. |
+| CR-15 | B7 | web | 6da3773 | |
+| CR-16 | B8–B10 | web | d220190 | |
+
+qa verified each fix on its own (Q-05; see the "Code review fixes" section in reports/bugs.md).
