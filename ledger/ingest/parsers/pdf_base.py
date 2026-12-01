@@ -91,16 +91,33 @@ def require_date(text: str) -> date:
     return d
 
 
-# Signs that a line is a statement row, not wrapped description text (CR-04, BUG-022, D-38).
-# Wrapping is only for plain text; a false positive is reported as unparsed (safe), a false
-# negative would lose a row silently. Coupons and maturities ("4.125% due 08/31/2027 [3]")
-# still wrap: no 2-decimal amount, and the date is followed by a footnote marker.
-ROW_LIKE = (
-    re.compile(rf"^(?:{DATE_TOKEN}|\d{{1,2}}/\d{{1,2}}/\d{{2,4}})(?!\S)"),  # a date column first
-    re.compile(r"(?<![\w.,])\(?-?\$?\d[\d,]*\.\d{2}(?![\d%])"),  # an amount anywhere
-    re.compile(rf"(?<!\S)(?:{NUM}|{MONEY})(?: {MARKER})?$"),  # ends with a number
-    re.compile(rf"{DATE_TOKEN}$"),  # ends with a bare date column
+# CR-04 / BUG-022 / D-38: a line after an activity row merges into its description only when it
+# is unambiguous text. When in doubt it is unparsed: that is visible (LLM section or issue),
+# while a wrong merge silently loses a transaction.
+_LOOSE_DATE = re.compile(
+    rf"(?<![\w/])(?:{DATE_TOKEN}|\d{{1,2}}/\d{{1,2}}/\d{{2,4}}"
+    rf"|[A-Z][a-z]{{2,8}}\.? \d{{1,2}},? \d{{4}})"
 )
+_MATURITY_WORD = re.compile(r"\b(?:due|maturity|matures|maturing)\s+$", re.IGNORECASE)
+_AMOUNT = re.compile(r"(?<![\w.,])\d[\d,]*\.\d+(?![\d%])")  # any decimal; "4.125%" is a rate
+_ENDS_WITH_NUMBER = re.compile(rf"(?<!\S)(?:{NUM}|{MONEY})(?: {MARKER})?$")
+_TXN_KEYWORD = re.compile(
+    r"(?:buy|bought|sell|sold|interest|int|dividend|div|fee|deposit|dep|withdrawal|wd"
+    r"|transfer|xfer|wire|eft|split|stock split|reinvest\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def looks_like_row(text: str) -> bool:
+    """True unless `text` is plain overflow: no amount, no number at the end, no leading
+    transaction keyword, and no date other than a maturity date ("due 08/31/2027")."""
+    if _TXN_KEYWORD.match(text):
+        return True
+    rest = _LOOSE_DATE.sub(
+        lambda m: "" if _MATURITY_WORD.search(text[: m.start()]) else m.group(), text
+    ).rstrip()
+    return bool(_LOOSE_DATE.search(rest) or _AMOUNT.search(rest) or _ENDS_WITH_NUMBER.search(rest))
+
 
 ACCOUNT_REF = re.compile(r"\b([A-Z]{2}-\d[\d-]*\d)\b")
 
@@ -184,8 +201,8 @@ class PdfStatementParser(BaseStatementParser):
     def _is_continuation(self, line: Line, nxt: Line | None, boundary) -> bool:  # type: ignore[no-untyped-def]
         """`nxt` is the wrapped overflow of the activity row on `line`: the next line on the
         same page that is not boilerplate, not a heading, not a row of its own, and does not
-        look like a row (see ROW_LIKE). Anything else is reported as unparsed, never merged
-        (CR-04, D-38)."""
+        look like a row (see looks_like_row). Anything else is reported as unparsed, never
+        merged (CR-04, D-38)."""
         return (
             nxt is not None
             and self.ROW is not None
@@ -194,7 +211,7 @@ class PdfStatementParser(BaseStatementParser):
             and nxt.no == line.no + 1
             and not boundary(nxt)
             and self.ROW.fullmatch(nxt.text) is None
-            and not any(p.search(nxt.text) for p in ROW_LIKE)
+            and not looks_like_row(nxt.text)
         )
 
     @staticmethod

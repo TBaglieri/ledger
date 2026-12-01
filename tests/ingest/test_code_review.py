@@ -242,38 +242,57 @@ def test_cr04_split_like_line_is_unparsed_not_merged() -> None:
     ]
 
 
-@pytest.mark.parametrize(
-    "overflow",
-    [
-        "Kingsley Steel KGSL 80.000",
-        "Kingsley Steel KGSL 80.000 [2]",
-        "07/10/2026 Record date",
-        "Ex-date Jul 10, 2026",
-        "Reinvested 12.00",
-        # BUG-022 (qa): looser date columns, amounts followed by a short token, other markers
-        "7/17/2026 Stock Split KGSL",
-        "07/17/26 Stock Split KGSL",
-        "Interest 12.50 USD",
-        "Withdrawal 1,234.56 CR",
-        "Sell KGSL -10 25.00 \u2014",
-        "Fee 12.00 (a)",
-        "Fee 12.00 \u2020",
-        "Ex-date 07/10/2026",
-    ],
-)
-def test_cr04_row_like_overflow_is_unparsed(overflow: str) -> None:
-    stmt = _nb(["Account Activity", "07/15/2026 Dividend Kingsley Steel KGSL 12.00", overflow])
-    assert stmt.transactions[0].provenance.raw_text.count("\n") == 0
-    assert [s.lines for s in stmt.unparsed_sections] == [(overflow,)]
+UNPARSED, MERGED = False, True
+CR04_PROBES = [
+    # BUG-022 (qa): row-like lines that merged before
+    ("7/17/2026 Stock Split KGSL", UNPARSED),
+    ("07/17/26 Stock Split KGSL", UNPARSED),
+    ("Interest 12.50 USD", UNPARSED),
+    ("Withdrawal 1,234.56 CR", UNPARSED),
+    ("Sell KGSL -10 25.00 \u2014", UNPARSED),
+    ("Fee 12.00 (a)", UNPARSED),
+    ("Fee 12.00 \u2020", UNPARSED),
+    ("Ex-date 07/10/2026", UNPARSED),
+    # the 6 strict date shapes as a leading column
+    ("07/10/2026 Record date", UNPARSED),
+    ("2026-07-10 Record date", UNPARSED),
+    ("Jul 10, 2026 Record date", UNPARSED),
+    ("July 10, 2026 Record date", UNPARSED),
+    ("10 Jul 2026 Record date", UNPARSED),
+    ("10-Jul-2026 Record date", UNPARSED),
+    # numbers, amounts, dates anywhere; a leading transaction keyword (lead, D-38)
+    ("Kingsley Steel KGSL 80.000", UNPARSED),
+    ("Kingsley Steel KGSL 80.000 [2]", UNPARSED),
+    ("Reinvested 12.00", UNPARSED),
+    ("Ex-date Jul 10, 2026", UNPARSED),
+    ("Record date 07/10/2026 per notice", UNPARSED),
+    ("paid at 0.4500 per share", UNPARSED),
+    ("Split 3:1 KGSL", UNPARSED),
+    ("Interest on cash balance", UNPARSED),
+    ("Dividend reinvested", UNPARSED),
+    ("Bought back by issuer", UNPARSED),
+    # plain text and maturity dates still wrap (held-out nbh-t003: "due 08/31/2027 [3]")
+    ("Quarterly cash dividend", MERGED),
+    ("due 03/15/2028 [2]", MERGED),
+    ("due 08/31/2027 [3]", MERGED),
+    ("4.125% due 08/31/2027 [3]", MERGED),
+    ("maturity Aug 31, 2027", MERGED),
+    ("Class B shares, non-voting", MERGED),
+    ("Limit order, good-til-cancelled", MERGED),
+]
 
 
-@pytest.mark.parametrize(
-    "overflow", ["Quarterly cash dividend", "due 03/15/2028 [2]", "4.125% due 08/31/2027 [3]"]
-)
-def test_cr04_text_overflow_still_merges(overflow: str) -> None:
+@pytest.mark.parametrize(("overflow", "merges"), CR04_PROBES, ids=[p for p, _ in CR04_PROBES])
+def test_cr04_overflow_merges_only_when_unambiguous(overflow: str, merges: bool) -> None:
+    """Ambiguous lines become unparsed (visible); only plain text merges (D-38)."""
     stmt = _nb(["Account Activity", "07/15/2026 Dividend Kingsley Steel KGSL 12.00", overflow])
-    assert stmt.transactions[0].description == f"Kingsley Steel {overflow}"
-    assert stmt.unparsed_sections == []
+    div = stmt.transactions[0]
+    if merges:
+        assert div.description == f"Kingsley Steel {overflow}"
+        assert stmt.unparsed_sections == []
+    else:
+        assert div.provenance.raw_text.count("\n") == 0
+        assert [s.lines for s in stmt.unparsed_sections] == [(overflow,)]
 
 
 def test_cr04_text_overflow_with_inner_date_still_wraps() -> None:
