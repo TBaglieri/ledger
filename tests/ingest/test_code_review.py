@@ -244,24 +244,29 @@ def test_cr04_split_like_line_is_unparsed_not_merged() -> None:
 
 UNPARSED, MERGED = False, True
 CR04_PROBES = [
-    # BUG-022 (qa): row-like lines that merged before
-    ("7/17/2026 Stock Split KGSL", UNPARSED),
+    # qa's 19 BUG-022 probe lines, verbatim
+    ("07/17/2026 Stock Split Kingsley Steel KGSL 80.000", UNPARSED),
+    ("2026-07-17 Stock Split KGSL", UNPARSED),
+    ("Jul 17, 2026 Stock Split KGSL", UNPARSED),
+    ("17 Jul 2026 Stock Split KGSL", UNPARSED),
+    ("17-Jul-2026 Stock Split KGSL", UNPARSED),
+    ("7/17/2026 Stock Split KGSL 80", UNPARSED),
     ("07/17/26 Stock Split KGSL", UNPARSED),
+    ("7/17/2026 Stock Split KGSL", UNPARSED),
+    ("Stock Split KGSL 2-for-1", UNPARSED),
+    ("Stock Split KGSL 80.000 sh", UNPARSED),
     ("Interest 12.50 USD", UNPARSED),
     ("Withdrawal 1,234.56 CR", UNPARSED),
-    ("Sell KGSL -10 25.00 \u2014", UNPARSED),
     ("Fee 12.00 (a)", UNPARSED),
     ("Fee 12.00 \u2020", UNPARSED),
+    ("Sell KGSL -10 25.00 \u2014", UNPARSED),
     ("Ex-date 07/10/2026", UNPARSED),
-    # the 6 strict date shapes as a leading column
-    ("07/10/2026 Record date", UNPARSED),
-    ("2026-07-10 Record date", UNPARSED),
-    ("Jul 10, 2026 Record date", UNPARSED),
-    ("July 10, 2026 Record date", UNPARSED),
-    ("10 Jul 2026 Record date", UNPARSED),
-    ("10-Jul-2026 Record date", UNPARSED),
-    # numbers, amounts, dates anywhere; a leading transaction keyword (lead, D-38)
+    ("Reinvested at $12.00/sh", UNPARSED),
     ("Kingsley Steel KGSL 80.000", UNPARSED),
+    ("Quarterly cash dividend", MERGED),
+    # more row signs: remaining date shapes, markers, mid-line dates/prices, keywords (D-38)
+    ("07/10/2026 Record date", UNPARSED),
+    ("July 10, 2026 Record date", UNPARSED),
     ("Kingsley Steel KGSL 80.000 [2]", UNPARSED),
     ("Reinvested 12.00", UNPARSED),
     ("Ex-date Jul 10, 2026", UNPARSED),
@@ -272,7 +277,6 @@ CR04_PROBES = [
     ("Dividend reinvested", UNPARSED),
     ("Bought back by issuer", UNPARSED),
     # plain text and maturity dates still wrap (held-out nbh-t003: "due 08/31/2027 [3]")
-    ("Quarterly cash dividend", MERGED),
     ("due 03/15/2028 [2]", MERGED),
     ("due 08/31/2027 [3]", MERGED),
     ("4.125% due 08/31/2027 [3]", MERGED),
