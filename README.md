@@ -28,11 +28,39 @@ Needs Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.12+, and either
 ```bash
 git clone https://github.com/TBaglieri/ledger.git && cd ledger
 ./init.sh                                          # Postgres, deps, migrations, load fixtures, smoke test
-uv run uvicorn api.main:app --port 8000 &          # API
+uv run uvicorn api.main:app --host 127.0.0.1 --port 8000 &   # API (localhost only)
 cd web && npm run dev                              # dashboard at http://localhost:5173
 ```
 
+Log in as **demo@ledger.local / demo-password** (set by `init.sh`) to see the sample data, or create your own account.
+
 Optional: put `ANTHROPIC_API_KEY=...` in `.env` (never commit it) to enable the LLM extraction fallback and the eval run. Everything else works without it. See `CLAUDE.md` for the full command list (tests, lint, accuracy report, MCP server, evals).
+
+## Multi-user (self-run)
+
+Ledger is built for several people on one machine, and each sees only their own data.
+
+- **Isolation in the database.** Every row has an owner, and Postgres row-level security filters every query to the logged-in user. The app connects as a restricted role that can't turn this off (D-40). `tests/db/test_isolation.py` proves it with raw SQL as a second user.
+- **Accounts.** You can register, log in, change your password, and delete your account along with all its data. Passwords are hashed with argon2id. Sessions use HttpOnly cookies and expire after 14 days idle or 90 days in total. State-changing requests are CSRF-protected, and repeated failed logins are throttled and locked out (D-41). An admin resets a password with `uv run python -m ledger.users set-password EMAIL --password ...`.
+- **Your data.** Under **Sources** you can:
+  - upload PDF/CSV statements, including Fidelity *Accounts History* and *Positions* exports;
+  - link a **Solana wallet** (e.g. from Phantom) by address;
+  - link a brokerage through **SnapTrade**.
+
+  Every sync saves the provider's raw response, so its numbers trace to a file line too (D-43). SnapTrade secrets are encrypted at rest (D-44).
+- **Claude over MCP, per user.** Create a token under **Settings**, then run `LEDGER_MCP_TOKEN=lmcp_... uv run python -m ledger.mcp`. The server sees only that user's accounts, read-only.
+
+Optional settings in `.env`:
+
+| Variable | What it does |
+|---|---|
+| `LEDGER_ENCRYPTION_KEY` | Fernet key for SnapTrade secrets (`init.sh` prints the command to create one) |
+| `SNAPTRADE_CLIENT_ID`, `SNAPTRADE_CONSUMER_KEY` | Turn on brokerage linking |
+| `SOLANA_RPC_URL`, `SOLANA_MAX_SIGNATURES` | Solana endpoint (default public mainnet) and history cap (default 200) |
+| `COINGECKO_API_KEY` | Optional key for token prices |
+| `LEDGER_DATA_DIR` | Where uploads and raw syncs are kept (default `private/`, gitignored) |
+
+Sync every linked account from cron with `uv run python -m ledger.linked sync --user EMAIL`.
 
 ## Latest numbers
 
@@ -45,6 +73,7 @@ Field-by-field comparison of parsed output against hand-verified ground truth.
 | Dev (6 files, 94 truth records) | rule | 100.0% (93/93) | 100.0% (93/93) |
 | Held-out, first blind run (6 files, 78 truth records) | rule | 98.2% (55/56) | 73.3% (55/75) |
 | Held-out, after fixes | rule | 100.0% (75/75) | 100.0% (75/75) |
+| Fidelity CSV (2 files, 15 truth records; added in Phase C, not blind) | rule | 100.0% (15/15) | 100.0% (15/15) |
 | Both sets | llm | not measured (no API key) | not measured (no API key) |
 
 The held-out statements were never used to build the parsers; the first-run row is frozen and is the honest generalization number. The four records that only the LLM fallback can extract (1 dev, 3 held-out, all prose sections) are stored as `llm_unavailable` validation issues with their raw text instead of being guessed.

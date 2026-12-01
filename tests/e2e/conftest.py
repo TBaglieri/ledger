@@ -32,6 +32,21 @@ WEB = ROOT / "web"
 DIST = WEB / "dist"
 TRUTH_DIR = ROOT / "fixtures" / "truth"
 E2E_DIR = Path(__file__).resolve().parent
+DEMO_EMAIL = "demo@ledger.local"
+DEMO_PASSWORD = "demo-password"  # set by init.sh on the dev DB, and below on the e2e DB
+
+_api_clients: dict[str, httpx.Client] = {}
+
+
+def demo_api(api_url: str) -> httpx.Client:
+    """An httpx client for the API, logged in as the demo user when the API needs a login."""
+    if api_url not in _api_clients:
+        c = httpx.Client(base_url=api_url, timeout=30)
+        if c.get("/api/health").json()["source"] == "postgres":
+            r = c.post("/api/auth/login", json={"email": DEMO_EMAIL, "password": DEMO_PASSWORD})
+            r.raise_for_status()
+        _api_clients[api_url] = c
+    return _api_clients[api_url]
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -110,6 +125,12 @@ def e2e_database_url() -> Iterator[str | None]:
     from ledger.db.testing import throwaway_database
 
     with throwaway_database(load_fixtures=True) as url:
+        import psycopg
+
+        from ledger.auth.users import set_password
+
+        with psycopg.connect(url, autocommit=True) as conn:
+            set_password(conn, DEMO_EMAIL, DEMO_PASSWORD)
         yield url
 
 
@@ -117,14 +138,23 @@ def e2e_database_url() -> Iterator[str | None]:
 
 
 @pytest.fixture(scope="session")
-def api_url(e2e_database_url: str | None) -> Iterator[str]:
+def api_url(
+    e2e_database_url: str | None, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[str]:
     if not (ROOT / "api" / "main.py").exists():
         pytest.skip("api/main.py not built yet (W-01)")
     port = free_port()
     base = f"http://127.0.0.1:{port}"
     # Real data whenever a loaded throwaway DB exists (W-05); the recorded backend otherwise.
+    # The app's login role is the throwaway DB's owner here; SET ROLE still applies RLS (D-40).
     env = (
-        {"DATABASE_URL": e2e_database_url, "LEDGER_API_BACKEND": "postgres"}
+        {
+            "DATABASE_URL": e2e_database_url,
+            "LEDGER_APP_DATABASE_URL": e2e_database_url,
+            "LEDGER_API_BACKEND": "postgres",
+            "LEDGER_DATA_DIR": str(tmp_path_factory.mktemp("ledger-data")),
+            "ANTHROPIC_API_KEY": "",
+        }
         if e2e_database_url
         else {}
     )
@@ -193,8 +223,13 @@ def page_errors(page: Page) -> Iterator[PageErrors]:
 
 
 @pytest.fixture
-def dashboard(page: Page, page_errors: PageErrors, base_url: str) -> Page:
-    """The dashboard, loaded, with network idle. Any console error fails the test."""
+def dashboard(page: Page, page_errors: PageErrors, base_url: str, api_url: str) -> Page:
+    """The dashboard as the demo user, loaded, with network idle. Any console error fails."""
+    if demo_api(api_url).get("/api/health").json()["source"] == "postgres":
+        r = page.request.post(
+            base_url + "/api/auth/login", data={"email": DEMO_EMAIL, "password": DEMO_PASSWORD}
+        )
+        assert r.ok, r.text()
     page.goto(base_url + "/")
     page.wait_for_load_state("networkidle")
     return page

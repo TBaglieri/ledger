@@ -9,6 +9,7 @@ Run: python tests/e2e/_static_proxy.py <dist_dir> <port> <api_base_url>
 from __future__ import annotations
 
 import sys
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from pathlib import Path
 
 import httpx
@@ -31,7 +32,10 @@ HOP_BY_HOP = {
 
 
 def build_app(dist: Path, api_base: str) -> Starlette:
-    client = httpx.AsyncClient(base_url=api_base, timeout=30)
+    # A proxy must never keep cookies: a shared jar would replay one browser's session for
+    # every other browser (it made a fresh context look logged in as the demo user).
+    no_cookies = CookieJar(policy=DefaultCookiePolicy(allowed_domains=[]))
+    client = httpx.AsyncClient(base_url=api_base, timeout=30, cookies=no_cookies)
 
     async def proxy(request: Request) -> Response:
         # Forward the raw query string: repeated keys (?ref=a&ref=b) must all reach the API.
@@ -40,10 +44,18 @@ def build_app(dist: Path, api_base: str) -> Starlette:
             request.method,
             target,
             content=await request.body(),
-            headers={k: v for k, v in request.headers.items() if k.lower() != "host"},
+            headers={
+                **{k: v for k, v in request.headers.items() if k.lower() != "host"},
+                # the API's CSRF Origin check compares against the host the browser used
+                "x-forwarded-host": request.headers.get("host", ""),
+            },
         )
-        headers = {k: v for k, v in upstream.headers.items() if k.lower() not in HOP_BY_HOP}
-        return Response(upstream.content, status_code=upstream.status_code, headers=headers)
+        response = Response(upstream.content, status_code=upstream.status_code)
+        # multi_items keeps repeated headers: the API sets two cookies in one response.
+        for k, v in upstream.headers.multi_items():
+            if k.lower() not in HOP_BY_HOP:
+                response.headers.append(k, v)
+        return response
 
     async def static(request: Request) -> Response:
         rel = request.path_params.get("path", "")

@@ -19,11 +19,10 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from tests.e2e.conftest import PageErrors
+from tests.e2e.conftest import PageErrors, demo_api
 from tests.e2e.truth_oracle import account_points, load_truths, trace_samples
 
 pytestmark = pytest.mark.e2e
@@ -36,7 +35,7 @@ CENT = Decimal("0.01")
 
 
 def api_get(api_url: str, path: str, **params: Any) -> Any:
-    r = httpx.get(f"{api_url}{path}", params=params, timeout=30)
+    r = demo_api(api_url).get(path, params=params)
     r.raise_for_status()
     return r.json()
 
