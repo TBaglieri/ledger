@@ -214,22 +214,29 @@ def check_unknown_securities(
 def check_negative_holdings(
     txns: Sequence[TxnRow], holdings: Sequence[HoldingRow], statements: Iterable[StatementRow]
 ) -> list[Issue]:
-    """Per statement: start from the opening snapshot (the earliest snapshot, if dated before
-    period_end) or zero, apply quantities and other-asset fees in file order, and flag the row
-    where a position first drops below zero (once per symbol per statement)."""
+    """Per statement: start from the opening snapshot or zero, apply quantities and other-asset
+    fees in file order, and flag the row where a position first drops below zero (once per
+    symbol per statement). The opening snapshot is the earliest one when it is dated on or
+    before period_start, or when the statement has snapshots on two or more dates; a lone
+    closing snapshot is never an opening position. A fee in a cash currency (any row or base
+    currency) is cash, not a position."""
     periods = {s.id: s for s in statements}
+    cash = {t.currency for t in txns} | {t.base_currency for t in txns}
     out = []
     stmt_ids = sorted({t.statement_id for t in txns}, key=lambda x: (x is None, x or 0))
     for sid in stmt_ids:
         st = periods.get(sid) if sid is not None else None
         pos: dict[str, Decimal] = defaultdict(Decimal)
         flagged: set[str] = set()
-        if st is not None and st.period_end is not None:
+        if st is not None:
             snaps = [h for h in holdings if h.statement_id == sid and h.symbol]
-            opening_date = min((h.as_of for h in snaps), default=None)
-            # Only the earliest snapshot, and only if it predates the period end, is the
-            # opening position (a closing or mid-period snapshot is not added).
-            if opening_date is not None and opening_date < st.period_end:
+            dates = sorted({h.as_of for h in snaps})
+            opening_date = dates[0] if dates else None
+            # Only the earliest snapshot is added (never a closing or mid-period one), and only
+            # if it is known to be an opening: on/before period_start, or earlier than another.
+            if opening_date is not None and (
+                len(dates) > 1 or (st.period_start is not None and opening_date <= st.period_start)
+            ):
                 for h in snaps:
                     if h.as_of == opening_date:
                         assert h.symbol is not None
@@ -238,7 +245,7 @@ def check_negative_holdings(
             changes: list[tuple[str, Decimal]] = []
             if t.symbol and t.quantity is not None:
                 changes.append((t.symbol, t.quantity))
-            if t.fee is not None and t.fee_currency and t.fee_currency != t.currency:
+            if t.fee is not None and t.fee_currency and t.fee_currency not in cash:
                 changes.append((t.fee_currency, -t.fee))
             for sym, delta in changes:
                 before = pos[sym]
