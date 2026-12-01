@@ -6,6 +6,10 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
+_None._
+
+## Fixed
+
 ### BUG-022 · ingest · medium · CR-04: row-like lines after an activity row still merge silently into its description
 - Commit: c94872b (CR-04, D-38). The D-38 rule merges an overflow line unless it starts with a strict DATE_TOKEN or ends with NUM/MONEY plus an optional `*`/`[n]` marker. Lines that have a row's leading date column or trailing numeric columns in a slightly different shape still pass. They are merged into the previous row's description, and the transaction is lost without an unparsed section or issue. That is the reviewer's A4 finding.
 - Steps: in `tests/ingest/test_code_review.py`, add these lines to `test_cr04_row_like_overflow_is_unparsed`'s parametrize list (same `_nb` harness: Northbridge header, `Account Activity`, `07/15/2026 Dividend Kingsley Steel KGSL 12.00`, then the line):
@@ -19,9 +23,7 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 - Actual: each is merged. `provenance.raw_text` gains `\n<line>` and `unparsed_sections == []`. Inconsistency: `Ex-date Jul 10, 2026` is unparsed (this test expects that) but `Ex-date 07/10/2026` merges.
 - Controls that behave correctly: `Quarterly cash dividend` and `due 03/15/2028 [2]` merge; the 6 strict-date shapes and lines ending in a number are unparsed.
 - Possible fix, ingest's call: treat as row-like any line that (a) starts with a looser date shape (`\d{1,2}/\d{1,2}/\d{2,4}` plus the existing ones), or (b) contains a standalone money amount (`(?<![\d.])\$?-?[\d,]+\.\d{2}(?![\d%])`) anywhere, or (c) ends with a number followed by one short token. Re-check held-out 75/75: `4.125%` and `due 08/31/2027 [3]` must still merge.
-- Status: **open**. CR-04 set back to false in 07a3ed8.
-
-## Fixed
+- Status: **fixed in 5b27948** (CR-04 set back to false in 07a3ed8, re-flipped in c872c70). Verified: with pdf_base.py reverted to the parent, the 8 new cases fail; on HEAD d3bdf41 all 18 CR-04 tests pass. Re-ran my 19-line probe: every listed line is now unparsed, and the controls still merge. Dev is still 93/93, held-out rule 75/75, and the frozen block's sha1 is still 369defbc. Two lines still merge, a split ratio and a quantity followed by a unit: `Stock Split KGSL 2-for-1` and `Stock Split KGSL 80.000 sh`. Neither has a date or an amount, so I read them as description and accept them; noted, not reopened.
 
 ### BUG-021 · web · medium · /api/transactions labelled local time as UTC when the Postgres session wasn't UTC
 - Found by web while re-recording for CR-13. QA filed it for the record.
@@ -303,3 +305,9 @@ CR-01 to CR-08 were verified in a clean detached worktree of HEAD fe03211 (since
 - No leftover throwaway DBs, servers or browsers. Free disk went from 438 to 821 MiB. The gain came during init.sh's `npm ci` step; most likely it rebuilt `web/node_modules` smaller, but this wasn't confirmed. No ENOSPC.
 
 Q-05 not flipped: CR-04 is back to false (BUG-022). Once ingest fixes it, only the CR-04 checks and `uv run pytest -q`/ruff need re-running.
+
+### Code review fixes · 2026-12-01 (Q-05 close-out after BUG-022)
+
+- CR-04 was re-verified on HEAD d3bdf41 (see BUG-022): the new tests fail on the parent and pass on HEAD, and every step holds (dev 93/93, held-out rule 75/75, frozen block byte-identical).
+- The parser changed, so the final run was repeated on the shared tree at d3bdf41 (all other teammates idle). `./init.sh` exited 0: 6 files, 7 validation issues and 1 `llm_unavailable`, the same as before. `uv run pytest -q`: 618 passed (in a clean worktree). `uv run pytest -m e2e -q`: 9 passed. `uv run ruff check .`: clean. vitest: 51 passed. Web typecheck, lint and build were clean at fe03211, and web/ hasn't changed since.
+- All 16 CR items are verified, there are no open bugs, and Q-05 is flipped in bb9895c.

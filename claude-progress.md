@@ -219,3 +219,7 @@ Format:
 ## 2026-12-01 · ingest · CR-04 / BUG-022 · done
 - What: qa found row-like lines that the first D-38 rule still merged. `ROW_LIKE` in pdf_base.py now also catches loose leading dates (`7/17/2026`, `07/17/26`), a 2-decimal amount anywhere (`12.50 USD`, `1,234.56 CR`, `12.00 †`, `25.00 —`) and a trailing bare date (`Ex-date 07/10/2026`). Text with coupons and maturities still wraps (`4.125% due 08/31/2027 [3]`). D-38 is revised to match. Fix 5b27948, flip c872c70; report regenerated on c872c70.
 - Tests: the 8 BUG-022 lines failed before the fix; 3 merge controls added. uv run pytest -q → 618 passed; ruff clean; accuracy --holdout → dev 93/93, held-out rule 75/75, frozen block byte-identical.
+
+## 2026-12-01 · qa · Q-05 done
+- BUG-022 fix (5b27948) verified: the 8 new CR-04 cases fail on the parent and pass on HEAD, my probe lines are now unparsed, and holdout is 75/75 with dev 93/93. Two ambiguous lines still merge (`2-for-1`, `80.000 sh`); I accepted them and noted them in bugs.md.
+- Final run at d3bdf41: init.sh 7 issues, pytest 618, e2e 9, ruff clean, vitest 51. Q-05 flipped (bb9895c). No open bugs.
