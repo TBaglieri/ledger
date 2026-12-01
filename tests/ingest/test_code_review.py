@@ -4,6 +4,7 @@ import json
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ from ledger.ingest.llm_fallback import LLMFallback
 from ledger.ingest.loader import load_directory
 from ledger.ingest.models import ParsedStatement, UnparsedSection
 from ledger.ingest.parsers.brokerages import NorthbridgePdfParser
+from ledger.ingest.parsers.exchanges import TidewaterCsvParser
 from ledger.ingest.parsers.pdf_base import Line
 from ledger.ingest.registry import ParserRegistry
 from tests.ingest.test_loader import SUFFIXES, StubParser
@@ -267,3 +269,46 @@ def test_cr04_text_overflow_with_inner_date_still_wraps() -> None:
     assert t.description == "US Treasury Note 3.5% due 03/15/2028 [2]"
     assert t.provenance.raw_text.endswith("\ndue 03/15/2028 [2]")
     assert stmt.unparsed_sections == []
+
+
+# CR-06 ---------------------------------------------------------------------------------------
+
+TDW_HEADER = "Ref,Local Time (UTC+8),Category,Coin,Qty,Price (USD),Value (USD),Fee,Fee Coin"
+
+
+def _tidewater(tmp_path: Path, *rows: str) -> list[tuple[str, str, Decimal]]:
+    f = tmp_path / "tidewater_TDW-1.csv"
+    f.write_text("\n".join([TDW_HEADER, *rows]) + "\n")
+    stmt = TidewaterCsvParser().parse(f)
+    return [(t.type, t.symbol or "", t.amount) for t in stmt.transactions]
+
+
+def test_cr06_coin_deposit_and_withdrawal_amount_is_zero(tmp_path: Path) -> None:
+    got = _tidewater(
+        tmp_path,
+        "T-1,2026-02-03 09:12:44,Deposit,BTC,0.05,,4600.00,,",
+        "T-2,2026-02-04 09:12:44,Withdrawal,ETH,0.5,,1550.00,,",
+        "T-3,2026-02-05 09:12:44,Deposit,USD,6000.00,,6000.00,,",
+        "T-4,2026-02-06 09:12:44,Withdrawal,USD,1500.00,,1500.00,,",
+    )
+    assert got == [
+        ("deposit", "BTC", Decimal("0.00")),
+        ("withdrawal", "ETH", Decimal("0.00")),
+        ("deposit", "", Decimal("6000.00")),
+        ("withdrawal", "", Decimal("-1500.00")),
+    ]
+    assert str(got[0][2]) == "0.00"  # cents scale, as in truth
+
+
+def test_cr06_usd_fee_is_included_in_amount(tmp_path: Path) -> None:
+    got = _tidewater(
+        tmp_path,
+        "T-1,2026-02-11 15:47:19,Buy,BTC,0.03,91800.00,2754.00,2.10,USD",
+        "T-2,2026-05-19 18:22:31,Sell,BTC,0.01,103400.00,1034.00,0.78,USD",
+        "T-3,2026-06-02 10:10:10,Buy,SOL,4,161.25,645.00,0.49,TDC",
+    )
+    assert got == [
+        ("buy", "BTC", Decimal("-2756.10")),
+        ("sell", "BTC", Decimal("1033.22")),
+        ("buy", "SOL", Decimal("-645.00")),  # fee in another coin: not in the cash amount
+    ]

@@ -145,11 +145,18 @@ class TidewaterCsvParser(CsvStatementParser):
         qty: Decimal | None = None
         if not is_cash and qty_raw is not None:
             qty = -qty_raw if kind in ("sell", "withdrawal") else qty_raw
-        if kind == "reward":
+        fee = dec(row["Fee"])
+        fee_coin = (row["Fee Coin"].strip() or None) if fee is not None else None
+        # fixtures/truth/SCHEMA.md: amount is the cash effect in USD. A coin deposit or
+        # withdrawal moves no cash (0.00); a fee paid in USD is part of the cash effect.
+        if kind in ("deposit", "withdrawal") and not is_cash:
+            amount = Decimal("0.00")
+        elif kind == "reward":
             amount = value
         else:
             amount = sign * value
-        fee = dec(row["Fee"])
+        if fee is not None and fee_coin == "USD":
+            amount -= fee
         return ParsedTransaction(
             date=utc_date(ts),
             date_raw=raw_ts or None,
@@ -163,7 +170,7 @@ class TidewaterCsvParser(CsvStatementParser):
             amount=amount,
             currency="USD",
             fee=fee,
-            fee_currency=(row["Fee Coin"].strip() or None) if fee is not None else None,
+            fee_currency=fee_coin,
             provenance=prov,
         )
 
