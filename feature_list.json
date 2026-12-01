@@ -899,7 +899,7 @@
         "`./init.sh` reports the same file, row and issue counts as before and prints the demo login.",
         "Run `uv run pytest -q` and `uv run ruff check .`: all pass, no test weakened, no truth value changed."
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "MU-03",
