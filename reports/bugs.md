@@ -6,7 +6,20 @@ Severity: **critical** (wrong numbers, data loss, CI red, secrets) · **high** (
 
 ## Open
 
-_None._
+### BUG-022 · ingest · medium · CR-04: row-like lines after an activity row still merge silently into its description
+- Commit: c94872b (CR-04, D-38). The D-38 rule merges an overflow line unless it starts with a strict DATE_TOKEN or ends with NUM/MONEY plus an optional `*`/`[n]` marker. Lines that have a row's leading date column or trailing numeric columns in a slightly different shape still pass. They are merged into the previous row's description, and the transaction is lost without an unparsed section or issue. That is the reviewer's A4 finding.
+- Steps: in `tests/ingest/test_code_review.py`, add these lines to `test_cr04_row_like_overflow_is_unparsed`'s parametrize list (same `_nb` harness: Northbridge header, `Account Activity`, `07/15/2026 Dividend Kingsley Steel KGSL 12.00`, then the line):
+  - `7/17/2026 Stock Split KGSL` (single-digit month in the date column)
+  - `07/17/26 Stock Split KGSL` (two-digit year)
+  - `Interest 12.50 USD` (an amount, then a currency code)
+  - `Withdrawal 1,234.56 CR` (an amount, then CR/DR)
+  - `Sell KGSL -10 25.00 —` (numeric columns, then an empty-column dash)
+  - `Fee 12.00 (a)` / `Fee 12.00 †` (footnote markers other than `*` and `[n]`)
+- Expected: each line is reported as an unparsed section. The step's own split line, `07/17/2026 Stock Split Kingsley Steel KGSL 80.000`, already is.
+- Actual: each is merged. `provenance.raw_text` gains `\n<line>` and `unparsed_sections == []`. Inconsistency: `Ex-date Jul 10, 2026` is unparsed (this test expects that) but `Ex-date 07/10/2026` merges.
+- Controls that behave correctly: `Quarterly cash dividend` and `due 03/15/2028 [2]` merge; the 6 strict-date shapes and lines ending in a number are unparsed.
+- Possible fix, ingest's call: treat as row-like any line that (a) starts with a looser date shape (`\d{1,2}/\d{1,2}/\d{2,4}` plus the existing ones), or (b) contains a standalone money amount (`(?<![\d.])\$?-?[\d,]+\.\d{2}(?![\d%])`) anywhere, or (c) ends with a number followed by one short token. Re-check held-out 75/75: `4.125%` and `due 08/31/2027 [3]` must still merge.
+- Status: **open**. CR-04 set back to false in 07a3ed8.
 
 ## Fixed
 
@@ -268,3 +281,25 @@ Verified in a clean detached worktree of HEAD f732731, using the same method as 
 | BUG-021 (UTC) | 99fdf8e | verified | See BUG-021: in a New York session all 70 served timestamps and dates equal fixtures/truth. The dashboard shows dates only, and they match. |
 
 Whole suite at f732731 (worktree): `pytest -q` 604 passed, ruff clean, web typecheck/lint/build clean, vitest 51 passed. Items set back to false: none. New bugs: BUG-021, already fixed.
+
+### Code review fixes · 2026-12-01 (Q-05, batch 3: CR-01 to CR-08, and the final run)
+
+CR-01 to CR-08 were verified in a clean detached worktree of HEAD fe03211 (since removed), using the batch 1 method: each fix's source files reverted to the parent commit, the new tests kept at HEAD.
+
+| Item | Fix | Result | How verified |
+|---|---|---|---|
+| CR-01 (A1) | a2c7c77 | verified | On the parent, all 6 tests fail: the error propagates for connection, timeout, 429, 401 and 500, and the file's rule rows are lost. On HEAD each becomes one `llm_unavailable` issue for that section and nothing is cached. The rule rows, holdings and balances are stored (checked in a throwaway DB). |
+| CR-02 (A2) | 26a2789 | verified | On the parent, all 3 fail: blank and whitespace-only symbols crash, and a non-psycopg store error stops the load. On HEAD: `llm_invalid_output`, the other files load, validation runs, and the error is in `summary.errors`. |
+| CR-03 (A3) | c94872b | verified | Fails on the parent (both groups dated 09/30), passes on HEAD (07/01 and 09/30). |
+| CR-04 (A4) | c94872b | **set back to false (BUG-022)** | The step 1 split line is unparsed. All CR-04 tests fail on the parent and pass on HEAD. Dev 93/93, held-out rule 75/75, and the frozen first-run block is byte-identical (sha1 369defbc). Probing the D-38 rule with 19 lines found 9 row-like lines that still merge silently, for example `7/17/2026 Stock Split KGSL`, `Interest 12.50 USD` and `Withdrawal 1,234.56 CR`. See BUG-022. |
+| CR-05 (A5+A9) | 9a8503a | verified | On the parent, both regression tests fail: a lone closing snapshot hides the oversell, and the cash-currency fee raises USD `negative_holding`. Both pass on HEAD, and the 2 guard tests pass both before and after. The clean `./init.sh` still reports the same 7 validation issues. Fixture currencies: rows EUR/USD, fees EUR/TDC/USD, so the shared cash set can't hide a coin fee here. |
+| CR-06 (A6) | b4589d4 | verified | Both fail on the parent (coin withdrawal amount, USD fee) and pass on HEAD. Every Tidewater row still matches truth on every field (dev rule 93/93). |
+| CR-07 (A7) | d8020f9 | verified | Fails on the parent (the duplicate was not counted as spurious), passes on HEAD. `accuracy` and `--holdout` both run, and the frozen block is unchanged. |
+| CR-08 (A8+A10) | 795bf09 | verified | On the parent, all 3 fail: a live client is constructed with a key set, a load error is ignored, and the display_path collision happens. All pass on HEAD. |
+
+**Final run (D-39), shared tree at fe03211, clean (no tracked changes), all other teammates idle.**
+- `./init.sh`: exit 0. Loaded 6 files (93 rule records, 70 transactions, 17 holdings), 1 `llm_unavailable`, and the 7 expected validation issues. Smoke test 2 passed.
+- `uv run pytest -q`: 607 passed. `uv run pytest -m e2e -q`: 9 passed. `uv run ruff check .`: clean. Web: typecheck, lint and build clean; vitest 51 passed.
+- No leftover throwaway DBs, servers or browsers. Free disk went from 438 to 821 MiB. The gain came during init.sh's `npm ci` step; most likely it rebuilt `web/node_modules` smaller, but this wasn't confirmed. No ENOSPC.
+
+Q-05 not flipped: CR-04 is back to false (BUG-022). Once ingest fixes it, only the CR-04 checks and `uv run pytest -q`/ruff need re-running.

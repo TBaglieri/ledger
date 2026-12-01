@@ -209,3 +209,9 @@ Format:
 - Independent checks: in a New York Postgres session, API counts for every method/flagged filter at limit 1/2/500 match direct SQL. All 70 served `timestamp_utc` and `date` values equal fixtures/truth. In the browser the filters give the right counts with no console errors.
 - Filed BUG-021 (web, medium, fixed in 99fdf8e) for the record. Full suite at f732731: 604 passed, ruff clean, web checks clean.
 - Still to verify: CR-01 to CR-08, then the final clean ./init.sh run. Q-05 stays false.
+
+## 2026-12-01 · qa · Q-05 batch 3 (CR-01 to CR-08) and final run · CR-04 set back
+- CR-01 to CR-03 and CR-05 to CR-08 verified: each regression test fails on its fix's parent and passes on HEAD fe03211, and each item's steps were re-run.
+- CR-04 set back to false (07a3ed8). BUG-022 (ingest, medium): the D-38 rule still silently merges row-like lines such as `7/17/2026 Stock Split KGSL`, `Interest 12.50 USD` and `Withdrawal 1,234.56 CR`. Dev 93/93 and held-out 75/75 still hold.
+- Final run (D-39): clean ./init.sh exit 0, 7 issues; pytest 607 passed; e2e 9 passed; ruff clean; web checks clean; no ENOSPC.
+- Q-05 stays false until BUG-022 is fixed. Then re-run the CR-04 checks, `pytest -q` and ruff.
