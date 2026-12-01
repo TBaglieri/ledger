@@ -69,7 +69,8 @@ export function formatPct(percent: string): string {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export function formatDate(iso: string): string {
+export function formatDate(iso: string | null): string {
+  if (iso === null) return 'no date'
   const [y, m, d] = iso.split('-')
   return `${MONTHS[Number(m) - 1] ?? m} ${Number(d)}, ${y}`
 }

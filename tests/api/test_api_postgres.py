@@ -212,3 +212,24 @@ def test_totals_never_mix_currencies_or_dates(client: TestClient) -> None:
         ]
         assert Decimal(t["total"]) == sum(parts, Decimal(0))
     assert {t["currency"] for t in body["totals"]} == {"USD", "EUR"}
+
+
+def test_account_without_coverage_window_does_not_break_holdings() -> None:
+    """CR-15: an account with no statement period (NULL coverage) is listed with date null and
+    status out_of_coverage; it must not turn /api/holdings into a 500 for every account."""
+    import psycopg
+
+    from ledger.db.testing import throwaway_database
+
+    with throwaway_database() as url:
+        with psycopg.connect(url) as conn:
+            conn.execute(
+                "insert into accounts (institution, account_number, account_name, account_type,"
+                " base_currency) values ('Nowhere Bank', 'NW-0', 'Empty', 'brokerage', 'USD')"
+            )
+        res = TestClient(create_app(PostgresBackend(url))).get("/api/holdings")
+        assert res.status_code == 200, res.text
+        (acct,) = res.json()["accounts"]
+        assert acct["date"] is None
+        assert acct["status"] == "out_of_coverage"
+        assert acct["coverage_start"] is None and acct["coverage_end"] is None

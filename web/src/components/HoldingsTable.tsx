@@ -119,7 +119,9 @@ function AccountBlock({ a, issues }: { a: AccountHoldings; issues: Map<number, V
       {a.status !== 'ok' ? (
         <tr className="status-row">
           <td colSpan={6} data-testid={`holdings-account-${a.account_id}-status`}>
-            {a.status === 'out_of_coverage'
+            {a.date === null
+              ? 'No statement coverage: this account has no statement period, so it has no values.'
+              : a.status === 'out_of_coverage'
               ? `No data on ${formatDate(a.date)}. This account covers ${a.coverage_start ? formatDate(a.coverage_start) : '?'} to ${a.coverage_end ? formatDate(a.coverage_end) : '?'}.`
               : `No data yet on ${formatDate(a.date)}.`}
           </td>

@@ -110,7 +110,7 @@ class AccountHoldings(_Model):
     account_number: str
     name: str
     kind: Literal["statement", "transaction_only"]
-    date: date  # the date this account is valued at
+    date: date | None  # the date this account is valued at; None when it has no coverage (CR-15)
     status: str  # "ok" | "out_of_coverage" | "no_data_yet"
     coverage_start: date | None
     coverage_end: date | None

@@ -78,3 +78,22 @@ describe('HoldingsTable', () => {
     expect(screen.getByTestId(`holdings-account-${out.account_id}-status`)).toHaveTextContent(/No data on/)
   })
 })
+
+describe('HoldingsTable, account with no coverage window (CR-15)', () => {
+  it('renders date null as "no coverage" instead of throwing', () => {
+    const base = data.holdings_latest.accounts[0]!
+    const empty = {
+      ...base,
+      account_id: 999,
+      date: null,
+      status: 'out_of_coverage',
+      coverage_start: null,
+      coverage_end: null,
+      positions: [],
+      cash: [],
+      totals: [],
+    }
+    renderTable({ ...data.holdings_latest, accounts: [...latest, empty] })
+    expect(screen.getByTestId('holdings-account-999-status')).toHaveTextContent(/no statement coverage/i)
+  })
+})

@@ -85,7 +85,8 @@ export interface AccountHoldings {
   account_number: string
   name: string
   kind: AccountKind
-  date: ISODate
+  /** null when the account has no statement coverage at all (CR-15) */
+  date: ISODate | null
   status: string
   coverage_start: ISODate | null
   coverage_end: ISODate | null

@@ -27,7 +27,7 @@ describe('App', () => {
     for (const a of data.holdings_latest.accounts) {
       for (const t of a.totals) {
         const row = await screen.findByTestId(`latest-row-${a.account_id}-${t.currency}`)
-        expect(within(row).getByTestId(`account-date-${a.account_id}-${t.currency}`)).toHaveTextContent(String(Number(a.date.slice(8))))
+        expect(within(row).getByTestId(`account-date-${a.account_id}-${t.currency}`)).toHaveTextContent(String(Number(a.date!.slice(8))))
       }
     }
     expect(screen.queryByTestId(/^asof-total-/)).toBeNull()
