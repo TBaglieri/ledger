@@ -167,3 +167,9 @@ Format:
 - Tests: uv run pytest -q → 566 passed; uv run pytest -m e2e -q → 9 passed; ruff clean; CI green
 - Problems / notes: 21 bugs filed over the night (incl. BUG-016/017 that were QA's own), all fixed. Worktree and test cluster removed; 0 leftover ledger_t_ DBs; disk ~1.5 GiB free.
 - Correction to the entry above: 20 bugs were filed (BUG-001..BUG-020), not 21; all fixed.
+
+## 2026-11-30 · web · CR-14, CR-15, CR-16 · done (CR-13 waits on analyst's CR-12)
+- What: CR-14 CurrencyTotal.refs deduped in api/service.py (analytics repeats position/price/cash refs). CR-15 AccountHoldings.date is optional; an account with no statement period returns date null + out_of_coverage instead of a 500, and the holdings table says "No statement coverage". CR-16 transactions table hides "Loading…" on error; LatestValues/ExposurePanel only say "different dates" when they differ; ValueChart takes accountIds so swatch slots match the latest-values table.
+- Files: api/{service,models}.py, tests/api/{test_api,test_api_postgres}.py, web/src/** (incl. new LatestValues.test.tsx, TransactionsTable.test.tsx), web/src/test/api-fixture.json
+- Tests: each new test failed first. tests/api 60 passed; web typecheck/lint/build pass, vitest 51 passed; uv run pytest -q on a clean HEAD worktree → 578 passed; ruff clean.
+- Problems / notes: in the shared tree, uv run pytest shows ~20 failures in tests/analytics, evals, mcp from other teammates' uncommitted ledger/ edits; clean HEAD is green.
