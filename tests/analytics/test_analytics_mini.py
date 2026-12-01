@@ -262,3 +262,155 @@ def test_cr12_flagged_and_method_filter_before_limit(mini_conn: psycopg.Connecti
     assert llm_dated["undated_excluded"] == 0
     with pytest.raises(ValueError):
         an.transactions(mini_conn, method="ocr")
+
+
+# ---------- CR-09 / CR-10 / CR-11: edits on the mini DB, rolled back after each test ----------
+
+
+@pytest.fixture
+def mini_rw(mini_db: tuple[str, dict[str, str]]) -> Any:
+    conn = psycopg.connect(mini_db[0])
+    try:
+        yield conn
+    finally:
+        conn.rollback()
+        conn.close()
+
+
+def _copy_row(conn: psycopg.Connection, table: str, ref: str, **cols: Any) -> None:
+    """Insert a copy of `ref` (a transaction or holding) into `table` with `cols` overridden."""
+    rid = int(ref.split(":")[1])
+    keep = [
+        r[0]
+        for r in conn.execute(
+            "select column_name from information_schema.columns where table_name = %s"
+            " and column_name not in ('id', 'provenance_id')",
+            (table,),
+        )
+    ]
+    sets = [c for c in keep if c not in cols]
+    conn.execute(
+        f"""
+        with p as (insert into provenance (source_file_id, source_file, page, line_or_row,
+                   extraction_method, raw_text, llm_model)
+                   select source_file_id, source_file, page, line_or_row, extraction_method,
+                          raw_text, llm_model from provenance
+                   where id = (select provenance_id from {table} where id = %(rid)s)
+                   returning id)
+        insert into {table} (provenance_id, {", ".join(sets + list(cols))})
+        select (select id from p), {", ".join(sets + [f"%({c})s" for c in cols])}
+        from {table} where id = %(rid)s
+        """,
+        {"rid": rid, **cols},
+    )
+
+
+def _security_id(conn: psycopg.Connection, symbol: str) -> int:
+    row = conn.execute(
+        "insert into securities (symbol) values (%s) on conflict (symbol)"
+        " do update set symbol = excluded.symbol returning id",
+        (symbol,),
+    ).fetchone()
+    assert row
+    return row[0]
+
+
+def test_cr09_null_amount_flow_gives_no_gain(
+    mini_rw: psycopg.Connection, mini_refs: dict[str, str]
+) -> None:
+    # In-kind transfer in: shares arrive, cash amount unknown (NULL).
+    _copy_row(
+        mini_rw,
+        "transactions",
+        mini_refs["mb-t006"],
+        txn_type="transfer_in",
+        amount=None,
+        quantity=D("1"),
+        security_id=_security_id(mini_rw, "ACME"),
+    )
+    [p] = an.performance(mini_rw, date(2026, 1, 1), date(2026, 3, 31), acct_id(mini_rw, "MB-1"))
+    usd = by_cur(p["by_currency"])["USD"]
+    assert usd["gain"] is None and usd["simple_return"] is None
+    assert usd["net_external_flows"] is None
+    assert len(usd["unvalued_flow_refs"]) == 1
+    assert usd["unvalued_flow_refs"][0] in usd["flow_refs"]
+
+
+def test_cr10_unknown_opening_positions_are_not_cash_only(
+    mini_rw: psycopg.Connection, mini_refs: dict[str, str]
+) -> None:
+    # OLDCO is in the 01-31 snapshot with no transaction bringing it in, so it was held at
+    # the 01-01 opening, which has no snapshot: the USD start value is unknown, not cash-only.
+    _copy_row(
+        mini_rw,
+        "holdings_snapshots",
+        mini_refs["mb-h001"],
+        security_id=_security_id(mini_rw, "OLDCO"),
+        quantity=D("5"),
+        market_value=D("50.00"),
+    )
+    [p] = an.performance(mini_rw, date(2026, 1, 1), date(2026, 3, 31), acct_id(mini_rw, "MB-1"))
+    usd = by_cur(p["by_currency"])["USD"]
+    assert usd["start_value"] is None and usd["gain"] is None
+
+
+def test_cr10_positions_bought_in_period_keep_cash_only_opening(
+    mini_conn: psycopg.Connection,
+) -> None:
+    # ACME (bought 01-05, split 02-10) and QQQZ (bought 03-01) roll back to zero at the
+    # opening; XCAN (CAD) has no transaction, so CAD stays unknown. USD is unchanged.
+    [p] = an.performance(mini_conn, date(2026, 1, 1), date(2026, 3, 31), acct_id(mini_conn, "MB-1"))
+    cur = by_cur(p["by_currency"])
+    assert cur["USD"]["start_value"] == D("1000.00") and cur["USD"]["gain"] == D("226.50")
+    assert cur["CAD"]["start_value"] is None and cur["CAD"]["gain"] is None
+
+
+def test_cr10_unpriced_position_at_opening_gives_no_gain(
+    mini_rw: psycopg.Connection, mini_refs: dict[str, str]
+) -> None:
+    _copy_row(
+        mini_rw,
+        "holdings_snapshots",
+        mini_refs["mb-h001"],
+        as_of=date(2026, 1, 1),
+        security_id=_security_id(mini_rw, "OLDCO"),
+        price=None,
+        market_value=None,
+    )
+    # OLDCO is in the opening snapshot but never at the end, so a sale must explain it.
+    _copy_row(
+        mini_rw,
+        "transactions",
+        mini_refs["mb-t006"],
+        txn_type="sell",
+        amount=D("0"),
+        quantity=D("-10"),
+        security_id=_security_id(mini_rw, "OLDCO"),
+    )
+    [p] = an.performance(mini_rw, date(2026, 1, 1), date(2026, 3, 31), acct_id(mini_rw, "MB-1"))
+    usd = by_cur(p["by_currency"])["USD"]
+    assert usd["gain"] is None
+
+
+@pytest.mark.parametrize(
+    ("raw", "text"), [("0E-8", "0.00000000"), ("1.0E-7", "0.00000010"), ("-1E+2", "-100")]
+)
+def test_cr11_jsonable_decimals_never_use_exponents(raw: str, text: str) -> None:
+    assert an.to_jsonable({"x": [D(raw)]}) == {"x": [text]}
+
+
+def test_cr10_unpriced_position_at_snapshot_only_point_is_incomplete(
+    mini_rw: psycopg.Connection, mini_refs: dict[str, str]
+) -> None:
+    # 01-31 is a snapshot-only point; an unpriced OLDCO there leaves its securities value unknown.
+    _copy_row(
+        mini_rw,
+        "holdings_snapshots",
+        mini_refs["mb-h001"],
+        security_id=_security_id(mini_rw, "OLDCO"),
+        price=None,
+        market_value=None,
+    )
+    [p] = an.performance(mini_rw, date(2026, 1, 31), date(2026, 3, 31), acct_id(mini_rw, "MB-1"))
+    assert p["start_date"] == date(2026, 1, 31)
+    assert by_cur(p["by_currency"])["USD"]["securities_change"] is None

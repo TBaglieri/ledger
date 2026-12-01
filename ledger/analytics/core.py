@@ -27,9 +27,9 @@ def _q(conn: psycopg.Connection, sql: str, params: Any = ()) -> list[Row]:
 
 
 def to_jsonable(x: Any) -> Any:
-    """Decimal -> str (D-06), date -> ISO string, recursively."""
+    """Decimal -> plain-notation str (D-06, never 0E-8), date -> ISO string, recursively."""
     if isinstance(x, Decimal):
-        return str(x)
+        return format(x, "f")
     if isinstance(x, datetime):
         return x.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if isinstance(x, date):
@@ -449,8 +449,47 @@ def value_series(conn: psycopg.Connection, account_id: int | None = None) -> lis
     return out
 
 
+def _held_at_opening(conn: psycopg.Connection, account_id: int, opening: date) -> list[Row]:
+    """Positions held at a start-of-day `opening` that has no snapshot on or before it: the
+    first later snapshot rolled back through the dated transactions in between. They have no
+    opening price, so they are unpriced. No later snapshot either: no positions (D-20)."""
+    # shortcut: undated transactions are ignored in the roll-back; they are flagged anyway.
+    rows = _q(
+        conn,
+        """
+        with first as (select min(as_of) as d from holdings_snapshots
+                       where account_id = %(a)s and as_of > %(o)s),
+        x as (
+            select security_id, quantity as q, currency from holdings_snapshots
+            where account_id = %(a)s and as_of = (select d from first)
+            union all
+            select security_id, -quantity, currency from transactions
+            where account_id = %(a)s and security_id is not null and quantity is not null
+              and txn_date >= %(o)s and txn_date <= (select d from first)
+        )
+        select s.symbol, s.asset_class, sum(q) as quantity, max(x.currency) as currency
+        from x join securities s on s.id = x.security_id
+        group by s.symbol, s.asset_class having sum(q) <> 0 order by s.symbol
+        """,
+        {"a": account_id, "o": opening},
+    )
+    return [
+        {
+            **r,
+            "price": None,
+            "value": None,
+            "cost_basis": None,
+            "valuation_method": None,
+            "status": "unpriced",
+            "refs": [],
+        }
+        for r in rows
+    ]
+
+
 def _opening_point(conn: psycopg.Connection, account_id: int) -> list[tuple[date, list[Row]]]:
-    """Statement opening balances as valuation points (cash = opening balance)."""
+    """Statement opening balances as valuation points (cash = opening balance). A currency
+    with an unpriced position at the opening has no total (CR-10)."""
     pts = []
     for s in _q(
         conn,
@@ -459,8 +498,13 @@ def _opening_point(conn: psycopg.Connection, account_id: int) -> list[tuple[date
         (account_id,),
     ):
         sp = _statement_positions(conn, account_id, s["opening_as_of"])
+        positions = (
+            sp["positions"]
+            if sp["snapshot_as_of"] is not None
+            else _held_at_opening(conn, account_id, s["opening_as_of"])
+        )
         h = {
-            "positions": sp["positions"],
+            "positions": positions,
             "cash": [
                 {
                     "currency": s["currency"],
@@ -469,7 +513,12 @@ def _opening_point(conn: psycopg.Connection, account_id: int) -> list[tuple[date
                 }
             ],
         }
-        pts.append((s["opening_as_of"], _currency_totals(h)))
+        unpriced = {p["currency"] for p in positions if p["value"] is None}
+        totals = _currency_totals(h)
+        for c in totals:
+            if c["currency"] in unpriced or None in unpriced:
+                c["total"] = None
+        pts.append((s["opening_as_of"], totals))
     return pts
 
 
@@ -500,6 +549,8 @@ def performance(
                 if r["as_of"] not in points:
                     v = account_values(conn, r["as_of"], a["account_id"])[0]
                     points[r["as_of"]] = v["by_currency"]
+                    if v["unpriced"]:  # unknown cash alone already nulls the totals
+                        incomplete.add(r["as_of"])
         for d in _valuation_dates(conn, a):
             v = account_values(conn, d, a["account_id"])[0]
             points[d] = v["by_currency"]
@@ -551,8 +602,12 @@ def performance(
             ssv = start_tot.get(cur, {}).get("securities_value") if sd else None
             esv = end_tot.get(cur, {}).get("securities_value")
             cflows = [f for f in flows if f["currency"] == cur]
-            fl = sum((f["amount"] for f in cflows), ZERO)
-            ok = sv is not None and ev is not None and not ({sd, ed} & incomplete)
+            # A flow with no amount (e.g. an in-kind transfer) makes the net flow unknown.
+            unvalued = [f"transaction:{f['id']}" for f in cflows if f["amount"] is None]
+            fl = None if unvalued else sum((f["amount"] for f in cflows), ZERO)
+            ok = (
+                sv is not None and ev is not None and fl is not None and not ({sd, ed} & incomplete)
+            )
             gain = ev - sv - fl if ok else None
             rows.append(
                 {
@@ -570,6 +625,7 @@ def performance(
                     if gain is not None and sv
                     else None,
                     "flow_refs": [f"transaction:{f['id']}" for f in cflows],
+                    "unvalued_flow_refs": unvalued,
                     "start_refs": start_tot.get(cur, {}).get("refs", []),
                     "end_refs": end_tot.get(cur, {}).get("refs", []),
                 }

@@ -393,3 +393,34 @@ def test_portfolio_totals_latest_mode_flags_mixed_dates(server) -> None:
     r = call(server, "get_portfolio_totals")
     assert r["min_date"] != r["max_date"]
     assert r["mixed_dates"] is True and "not the portfolio value" in r["note"]
+
+
+def test_cr09_performance_with_in_kind_transfer_has_no_gain() -> None:
+    """An external flow with a NULL amount: gain is unknown, not a TypeError."""
+    from pathlib import Path
+
+    from ledger.db.testing import throwaway_database
+    from tests.analytics.truth_db import load_truth_into_db
+
+    mini = Path(__file__).resolve().parents[1] / "evals" / "data" / "mini"
+    with throwaway_database() as url:
+        refs = load_truth_into_db(
+            url, sorted((mini / "truth").glob("*.json")), mini / "reference" / "securities.json"
+        )
+        tid = int(refs["mb-t006"].split(":")[1])
+        with psycopg.connect(url) as conn:
+            conn.execute(
+                "update transactions set txn_type = 'transfer_in', amount = null, quantity = 1"
+                " where id = %s",
+                (tid,),
+            )
+        [p] = call(
+            create_server(url),
+            "get_performance",
+            start_date="2026-01-01",
+            end_date="2026-03-31",
+            account="MB-1",
+        )
+    usd = next(c for c in p["by_currency"] if c["currency"] == "USD")
+    assert usd["gain"] is None and usd["simple_return"] is None
+    assert usd["unvalued_flow_refs"] == [f"transaction:{tid}"]

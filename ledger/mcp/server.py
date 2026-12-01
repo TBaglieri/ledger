@@ -171,7 +171,8 @@ def create_server(url: str | None = None) -> MCPServer:
         net_external_flows (deposits, withdrawals and transfers), gain = end - start - flows,
         simple_return = gain / start_value as a ratio, and the securities-only values
         start_securities_value, end_securities_value and securities_change (excluding
-        cash). Null when a value is unknown."""
+        cash). Null when a value is unknown; unvalued_flow_refs lists flows with no amount
+        (e.g. in-kind transfers), which leave flows and gain unknown."""
         start, end = _date(start_date, "start_date"), _date(end_date, "end_date")
         if end < start:
             raise ToolError("end_date must not be before start_date")
