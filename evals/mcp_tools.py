@@ -35,7 +35,7 @@ def server_tool_names() -> list[str]:
     from ledger.mcp.server import create_server
 
     async def go() -> list[str]:
-        async with Client(create_server("postgresql://localhost/unused")) as c:
+        async with Client(create_server("postgresql://localhost/unused", user_id=0)) as c:
             return [t.name for t in (await c.list_tools()).tools]
 
     return asyncio.run(go())

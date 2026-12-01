@@ -18,7 +18,7 @@ import pytest
 from mcp import Client
 
 from evals import build_expected as bx
-from ledger.db.testing import loaded_db_url  # noqa: F401
+from ledger.db.testing import demo_id, loaded_db_url  # noqa: F401
 from ledger.mcp.server import create_server
 
 D = Decimal
@@ -33,7 +33,7 @@ CSV = [f for f in TRUTH if f["file_type"] == "csv"]
 
 @pytest.fixture(scope="module")
 def server(loaded_db_url: str):  # noqa: F811
-    return create_server(loaded_db_url)
+    return create_server(loaded_db_url, user_id=demo_id(loaded_db_url))
 
 
 def call(server, tool: str, **args: Any) -> Any:
@@ -297,24 +297,35 @@ def test_accounts_over_stdio_subprocess(loaded_db_url: str) -> None:  # noqa: F8
 
     from mcp import StdioServerParameters
 
+    from evals.run import demo_mcp_token
+
+    with demo_mcp_token(loaded_db_url) as token:
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "ledger.mcp"],
+            cwd=str(bx.REPO_ROOT),
+            env={
+                "LEDGER_APP_DATABASE_URL": loaded_db_url,
+                "LEDGER_MCP_TOKEN": token,
+                "PATH": os.environ.get("PATH", ""),
+            },
+        )
+        tools, text = asyncio.run(_stdio_session(params))
+    _check_stdio(tools, text)
+
+
+async def _stdio_session(params) -> tuple[list[str], str]:  # type: ignore[no-untyped-def]
     from evals.mcp_tools import McpExecutor
 
-    params = StdioServerParameters(
-        command=sys.executable,
-        args=["-m", "ledger.mcp"],
-        cwd=str(bx.REPO_ROOT),
-        env={"DATABASE_URL": loaded_db_url, "PATH": os.environ.get("PATH", "")},
-    )
+    async with Client(params) as c:
+        ex = McpExecutor(c)
+        tools = [t["name"] for t in await ex.list_tools()]
+        text, is_error = await ex.call("list_accounts", {})
+        assert not is_error
+        return tools, text
 
-    async def go() -> tuple[list[str], str]:
-        async with Client(params) as c:
-            ex = McpExecutor(c)
-            tools = [t["name"] for t in await ex.list_tools()]
-            text, is_error = await ex.call("list_accounts", {})
-            assert not is_error
-            return tools, text
 
-    tools, text = asyncio.run(go())
+def _check_stdio(tools: list[str], text: str) -> None:
     assert set(tools) == {
         "list_accounts",
         "get_holdings",
@@ -415,7 +426,7 @@ def test_cr09_performance_with_in_kind_transfer_has_no_gain() -> None:
                 (tid,),
             )
         [p] = call(
-            create_server(url),
+            create_server(url, user_id=demo_id(url)),
             "get_performance",
             start_date="2026-01-01",
             end_date="2026-03-31",

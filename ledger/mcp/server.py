@@ -1,8 +1,9 @@
 """Ledger MCP server: read-only portfolio tools over ledger.analytics (D-16).
 
-Run over stdio: `uv run python -m ledger.mcp` (reads DATABASE_URL).
+Run over stdio: `LEDGER_MCP_TOKEN=lmcp_... uv run python -m ledger.mcp`. The token (made in
+the dashboard's Settings) picks the user; the server sees only that user's rows (D-40).
 
-Every tool opens its own read-only connection (default_transaction_read_only=on), calls
+Every tool opens its own read-only, user-scoped connection, calls
 ledger.analytics, and returns compact JSON text. All arithmetic happens in SQL or Python
 Decimal inside ledger.analytics; tool results carry refs ("transaction:12", "holding:7",
 "provenance:40") that trace_value resolves to the source file, page, line and raw text.
@@ -21,7 +22,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ledger import analytics as an
-from ledger.db import database_url, libpq_url
+from ledger.db import user_connection
 
 INSTRUCTIONS = """\
 Read-only access to a personal investment ledger parsed from brokerage PDF statements and
@@ -60,12 +61,13 @@ def _date(value: str, name: str) -> date:
         raise ToolError(f"{name} must be an ISO date like 2026-03-31, got {value!r}") from None
 
 
-def create_server(url: str | None = None) -> MCPServer:
-    db_url = libpq_url(url or database_url())
+def create_server(url: str | None = None, *, user_id: int) -> MCPServer:
+    """Tools answer for `user_id` only: every connection is read-only and filtered by
+    row-level security (D-40). `url` defaults to the app login role (LEDGER_APP_DATABASE_URL)."""
 
     @contextmanager
     def connect() -> Iterator[psycopg.Connection]:
-        with psycopg.connect(db_url, options="-c default_transaction_read_only=on") as conn:
+        with user_connection(user_id, url=url, read_only=True) as conn:
             yield conn
 
     def resolve_account(conn: psycopg.Connection, account: str | None) -> int | None:

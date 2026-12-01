@@ -12,6 +12,8 @@ import asyncio
 import json
 import os
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -56,20 +58,54 @@ async def run_all(
 ) -> list[QuestionResult]:
     """Ask every question over one stdio MCP session. `llm` defaults to AsyncAnthropic();
     tests inject a scripted fake. `database_url` overrides DATABASE_URL for the server."""
-    from mcp import Client, StdioServerParameters
-
-    from evals.mcp_tools import McpExecutor
+    from mcp import StdioServerParameters
 
     if llm is None:
         from anthropic import AsyncAnthropic
 
         llm = AsyncAnthropic()
-    env = {k: v for k, v in os.environ.items() if k in ("DATABASE_URL", "PATH", "HOME")}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k in ("DATABASE_URL", "LEDGER_APP_DATABASE_URL", "PATH", "HOME")
+    }
     if database_url:
         env["DATABASE_URL"] = database_url
-    params = StdioServerParameters(
-        command=sys.executable, args=["-m", "ledger.mcp"], cwd=str(REPO_ROOT), env=env
-    )
+        env["LEDGER_APP_DATABASE_URL"] = database_url
+    # The eval runs as the demo user (the fixtures' owner), with a token minted for this run.
+    with demo_mcp_token(database_url) as token:
+        env["LEDGER_MCP_TOKEN"] = token
+        params = StdioServerParameters(
+            command=sys.executable, args=["-m", "ledger.mcp"], cwd=str(REPO_ROOT), env=env
+        )
+        return await _ask_all(params, llm, questions, model, max_turns, concurrency, grade)
+
+
+@contextmanager
+def demo_mcp_token(database_url: str | None = None) -> Iterator[str]:
+    """A temporary MCP token for the demo user, created and revoked as the DB owner."""
+    import psycopg
+
+    from ledger.auth.sessions import create_mcp_token, revoke_mcp_token
+    from ledger.db import database_url as default_url
+    from ledger.db import demo_user_id, libpq_url
+
+    with psycopg.connect(libpq_url(database_url or default_url()), autocommit=True) as conn:
+        demo = demo_user_id(conn)
+        token = create_mcp_token(conn, demo, "eval run")
+        token_id = conn.execute("select max(id) from mcp_tokens where user_id = %s", (demo,))
+        tid = token_id.fetchone()[0]  # type: ignore[index]
+        try:
+            yield token
+        finally:
+            revoke_mcp_token(conn, demo, tid)
+
+
+async def _ask_all(params, llm, questions, model, max_turns, concurrency, grade):  # type: ignore[no-untyped-def]
+    from mcp import Client
+
+    from evals.mcp_tools import McpExecutor
+
     sem = asyncio.Semaphore(concurrency)
     async with Client(params) as client:
         executor = McpExecutor(client)

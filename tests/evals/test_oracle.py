@@ -23,7 +23,7 @@ from mcp import Client
 
 from evals.questions import Question, load_questions
 from evals.scoring import Submission, score
-from ledger.db.testing import loaded_db_url  # noqa: F401
+from ledger.db.testing import demo_id, loaded_db_url  # noqa: F401
 from ledger.mcp.server import create_server
 
 QUESTIONS = load_questions()
@@ -463,7 +463,7 @@ def _unclassified(t: Tools, q: Question, m: re.Match[str]) -> Submission:
 
 @pytest.fixture(scope="module")
 def tools(loaded_db_url: str) -> Tools:  # noqa: F811
-    return Tools(create_server(loaded_db_url))
+    return Tools(create_server(loaded_db_url, user_id=demo_id(loaded_db_url)))
 
 
 def test_oracle_every_question_has_exactly_one_handler() -> None:
