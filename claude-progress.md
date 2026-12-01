@@ -184,3 +184,8 @@ Format:
 - CR-12 (d5e60b8): `ledger.analytics.transactions` gains `flagged: bool|None` and `method: 'rule'|'llm'`, both in SQL before LIMIT; `count` = all matches, `returned` = page. web told (CR-13).
 - CR-09/10/11 (7a4e02c): NULL-amount external flows → net_external_flows/gain None plus `unvalued_flow_refs`; an opening with no snapshot on or before it rolls the first later snapshot back through the transactions, and positions held at the opening make that currency's start total unknown; unpriced positions at opening/snapshot-only points count as incomplete; `to_jsonable` uses format(x, 'f').
 - Fixture numbers unchanged: oracle 70/70, full suite 595 passed, ruff clean.
+
+## 2026-11-30 · web · CR-13 · done
+- What: /api/transactions passes method and flagged (True/False) to ledger.analytics.transactions (analyst's CR-12), so filtering happens in SQL before LIMIT and count is every match; the Python post-filter is gone and totals now come from SQL for every filter. RecordedBackend replays the same filters. Re-recording exposed two bugs, both fixed: a `method` kwarg collided with the backend's call-name parameter (now positional-only), and timestamp_utc was strftime'd without converting to UTC (a non-UTC DB session served local time labelled Z; values now match fixtures/truth).
+- Files: api/{backend,service}.py, tests/api/{test_api,test_api_postgres}.py, tests/api/recorded_data.json, web/src/test/api-fixture.json
+- Tests: new Postgres test failed first (flagged=false&limit=2 gave count 2, expected 64); new UTC test failed first. tests/api 62 passed; vitest 51 passed; uv run pytest -q 601 passed; ruff clean.
