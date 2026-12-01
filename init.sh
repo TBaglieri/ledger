@@ -78,6 +78,9 @@ fi
 if [ -f alembic.ini ] && [ -f ledger/ingest/__main__.py ]; then
   log "Loading fixtures into the dev database"
   uv run python -m ledger.ingest load fixtures/ || echo "WARNING: fixture load failed (see output above)"
+  # Self-run only (the app listens on localhost): a known password for the demo user.
+  uv run python -m ledger.users set-password demo@ledger.local --password demo-password >/dev/null \
+    && DEMO_LOGIN="demo@ledger.local / demo-password"
 else
   log "Ingest CLI not built yet: skipping fixture load"
 fi
@@ -86,3 +89,4 @@ fi
 log "Smoke test"
 uv run pytest tests/test_smoke.py -q
 log "init.sh done"
+if [ -n "${DEMO_LOGIN:-}" ]; then echo "Demo login: $DEMO_LOGIN"; fi
