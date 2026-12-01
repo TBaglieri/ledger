@@ -9,6 +9,7 @@ By hand:
   llm precision undefined (no llm-parsed records).
 """
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -196,3 +197,15 @@ def test_accuracy_llm_not_measured_without_key() -> None:
     assert "t-t003" in md.split("## Per field")[0]
     measured = render_report(compare_statement(TRUTH, STMT), files=[SRC])
     assert "not measured" not in measured
+
+
+def test_cr07_second_record_at_a_matched_location_is_spurious() -> None:
+    """CR-07: a duplicate parsed record at a location already matched must count as spurious."""
+    truth = {**TRUTH, "transactions": [truth_txn(1, 5, "rule")]}
+    stmt = replace(STMT, transactions=[parsed_txn(5), parsed_txn(5), parsed_txn(7), parsed_txn(7)])
+    cells = compare_statement(truth, stmt)
+    (rule,) = [m for m in method_metrics(cells) if m.method == "rule"]
+    assert (rule.records_correct, rule.records_parsed) == (1, 4)
+    assert (rule.truth_correct, rule.records_truth) == (1, 1)
+    spurious = sorted({c.record for c in cells if c.truth_hint is None})
+    assert len(spurious) == 3

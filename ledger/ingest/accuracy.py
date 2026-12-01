@@ -107,6 +107,21 @@ def _loc(rec: Any) -> tuple[int | None, int]:
     return (rec.provenance.page, rec.provenance.line_or_row)
 
 
+def _by_parsed_loc(records: Iterable[Any]) -> dict[Any, Any]:
+    """Parsed records keyed by location. The first record at a location is the one compared
+    with truth; any further one gets its own key (page, line, n), so it counts as spurious
+    instead of silently replacing the first (CR-07)."""
+    out: dict[Any, Any] = {}
+    for r in records:
+        key: tuple[Any, ...] = _loc(r)
+        n = 0
+        while key in out:
+            n += 1
+            key = (*_loc(r), n)
+        out[key] = r
+    return out
+
+
 def _compare(
     src: str,
     kind: str,
@@ -123,7 +138,7 @@ def _compare(
             name = t.get("id", str(key))
         else:
             loc = _loc(p)
-            name = f"parsed@{loc[0]}:{loc[1]}"
+            name = f"parsed@{loc[0]}:{loc[1]}" + (f"#{key[2] + 1}" if len(key) > 2 else "")
         for f in fields:
             exp = t.get(f) if t is not None else None
             got = _parsed_value(p, f) if p is not None else None
@@ -155,14 +170,14 @@ def compare_statement(truth: dict, stmt: ParsedStatement) -> list[Cell]:
         "transaction",
         TXN_FIELDS,
         by_loc(truth["transactions"]),
-        {_loc(t): t for t in stmt.transactions},
+        _by_parsed_loc(stmt.transactions),
     )
     cells += _compare(
         src,
         "holding",
         HOLDING_FIELDS,
         by_loc(truth["holdings"]),
-        {_loc(h): h for h in stmt.holdings},
+        _by_parsed_loc(stmt.holdings),
     )
     tb = {k: truth[k] for k in ("opening_balance", "closing_balance") if truth.get(k)}
     pb = {
