@@ -313,7 +313,7 @@ def load_directory(
                 by_method = store_statement(
                     conn, stmt, sha256=_sha256(path), file_format=path.suffix.lstrip(".").lower()
                 )
-            except psycopg.Error as e:
+            except Exception as e:  # any error: this file is rolled back, the rest still load
                 summary.errors.append(f"{path}: could not store: {type(e).__name__}: {e}")
                 continue
             summary.files_loaded += 1

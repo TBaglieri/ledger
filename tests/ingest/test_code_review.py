@@ -1,6 +1,8 @@
 """Phase A code-review findings (reports/code_review.md, D-37): each test reproduces one finding."""
 
+import json
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -109,3 +111,74 @@ def test_cr01_api_error_keeps_the_files_rule_rows(
             " from validation_issues where check_name = 'llm_unavailable'"
         ).fetchall()
     assert rows == [("1", "4", "Interest")]
+
+
+# CR-02 ---------------------------------------------------------------------------------------
+
+
+class JsonClient:
+    def __init__(self, data: Any) -> None:
+        self.data = data
+
+    def extract_json(self, **_: Any) -> str:
+        return json.dumps(self.data)
+
+
+_HOLDING = {
+    "line_offset": 0,
+    "line_count": 1,
+    "as_of": "2026-01-31",
+    "symbol": "",
+    "description": "Something",
+    "quantity": "1",
+    "price": "1.00",
+    "market_value": "1.00",
+    "cost_basis": None,
+    "currency": "USD",
+    "asset_class": None,
+}
+
+
+@pytest.mark.parametrize("symbol", ["", "   "])
+def test_cr02_llm_holding_without_symbol_is_invalid_output(
+    fixture_dir: Path, url: str, tmp_path: Path, symbol: str
+) -> None:
+    client = JsonClient({"transactions": [], "holdings": [{**_HOLDING, "symbol": symbol}]})
+    fb = LLMFallback(model="m", client=client, cache_dir=tmp_path / "llm")
+    summary = load_directory(
+        fixture_dir, url, registry=ParserRegistry([SectionStub]), suffixes=SUFFIXES, llm=fb
+    )
+    assert summary.files_loaded == 1 and not summary.errors
+    assert summary.issues_by_check == {"llm_invalid_output": 1}
+    with psycopg.connect(url) as c:
+        assert c.execute("select count(*) from holdings_snapshots").fetchone() == (1,)
+
+
+class BrokenStub(StubParser):
+    """A rule-parsed holding with an empty symbol: store_statement fails with a non-psycopg
+    exception for this file only."""
+
+    def parse(self, path: Path) -> ParsedStatement:
+        stmt = super().parse(path)
+        if path.name == "b.stub":
+            stmt.holdings = [replace(h, symbol="") for h in stmt.holdings]
+        return stmt
+
+
+def test_cr02_one_failing_file_does_not_stop_the_load(
+    fixture_dir: Path, url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import ledger.ingest.loader as loader
+
+    stmts = fixture_dir / "statements"
+    (stmts / "b.stub").write_text((stmts / "a.stub").read_text())
+    (stmts / "c.stub").write_text((stmts / "a.stub").read_text())
+    ran: list[bool] = []
+    real = loader.run_validation
+    monkeypatch.setattr(loader, "run_validation", lambda conn: ran.append(True) or real(conn))
+    summary = load_directory(
+        fixture_dir, url, registry=ParserRegistry([BrokenStub]), suffixes=SUFFIXES
+    )
+    assert summary.files_loaded == 2  # a.stub and c.stub
+    assert len(summary.errors) == 1 and "b.stub" in summary.errors[0]
+    assert ran == [True]

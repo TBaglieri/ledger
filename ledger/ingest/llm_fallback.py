@@ -407,10 +407,13 @@ class LLMFallback:
             price = _decimal(r["price"], f"{n}.price", nullable=False)
             mv = _decimal(r["market_value"], f"{n}.market_value", nullable=False)
             assert as_of is not None and qty is not None and price is not None and mv is not None
+            symbol = _str(r["symbol"], f"{n}.symbol", nullable=False) or ""
+            if not symbol.strip():
+                raise InvalidOutputError(f"{n}.symbol: a holding needs a symbol")
             result.holdings.append(
                 ParsedHolding(
                     as_of=as_of,
-                    symbol=_str(r["symbol"], f"{n}.symbol", nullable=False) or "",
+                    symbol=symbol,
                     description=_str(r["description"], f"{n}.description", nullable=False) or "",
                     quantity=qty,
                     price=price,
