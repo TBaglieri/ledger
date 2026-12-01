@@ -117,7 +117,8 @@ class ParseState:
     as_of: date | None = None  # current holdings snapshot date
     transactions: list[ParsedTransaction] = field(default_factory=list)
     holdings: list[ParsedHolding] = field(default_factory=list)
-    unparsed: list[tuple[Line, str]] = field(default_factory=list)  # (line, section)
+    # (line, section, snapshot date in force when the line was read)
+    unparsed: list[tuple[Line, str, date | None]] = field(default_factory=list)
 
 
 class PdfStatementParser(BaseStatementParser):
@@ -171,8 +172,10 @@ class PdfStatementParser(BaseStatementParser):
 
     def _is_continuation(self, line: Line, nxt: Line | None, boundary) -> bool:  # type: ignore[no-untyped-def]
         """`nxt` is the wrapped overflow of the activity row on `line`: the next line on the
-        same page that is not boilerplate, not a heading, not a row of its own, and carries
-        no amount."""
+        same page that is not boilerplate, not a heading, not a row of its own, and does not
+        look like a row: it must not start with a date or end with a number or amount (a
+        row's columns). Dates and numbers inside the text are kept ("4.125% due 08/31/2027").
+        Anything else is reported as unparsed, never merged (CR-04, D-38)."""
         return (
             nxt is not None
             and self.ROW is not None
@@ -181,7 +184,8 @@ class PdfStatementParser(BaseStatementParser):
             and nxt.no == line.no + 1
             and not boundary(nxt)
             and self.ROW.fullmatch(nxt.text) is None
-            and re.search(rf"{MONEY}$", nxt.text) is None
+            and re.match(DATE_TOKEN, nxt.text) is None
+            and re.search(rf"(?<!\S)(?:{NUM}|{MONEY})(?: {MARKER})?$", nxt.text) is None
         )
 
     @staticmethod
@@ -220,12 +224,12 @@ class PdfStatementParser(BaseStatementParser):
                     self.on_section(st, name, m, line)
                 except ValueError:
                     st.as_of = None  # unreadable heading: its rows become unparsed
-                    st.unparsed.append((line, name))
+                    st.unparsed.append((line, name, None))
                 continue
             if st.section in self.INFO_SECTIONS:
                 continue
             if st.section in self.PROSE_SECTIONS:
-                st.unparsed.append((line, st.section))
+                st.unparsed.append((line, st.section, st.as_of))
                 continue
             wrapped = st.section == "activity" and self._is_continuation(line, nxt, boundary)
             n_before = len(st.transactions)
@@ -245,7 +249,7 @@ class PdfStatementParser(BaseStatementParser):
                 if self._try(st, self._join_before_numbers(line, nxt)):
                     i += 1
                     continue
-            st.unparsed.append((line, st.section))
+            st.unparsed.append((line, st.section, st.as_of))
         if st.account is None or st.period is None:
             raise ValueError(f"{src}: account header or statement period not found")
         return ParsedStatement(
@@ -270,18 +274,23 @@ class PdfStatementParser(BaseStatementParser):
             st.as_of = require_date(m.group("as_of"))
 
     def group_unparsed(self, st: ParseState) -> list[UnparsedSection]:
-        groups: list[list[tuple[Line, str]]] = []
+        groups: list[list[tuple[Line, str, date | None]]] = []
         for item in st.unparsed:
-            line, section = item
+            line, section, as_of = item
             if groups:
-                prev, prev_sec = groups[-1][-1]
-                if prev.page == line.page and prev.no + 1 == line.no and prev_sec == section:
+                prev, prev_sec, prev_as_of = groups[-1][-1]
+                if (prev.page, prev.no + 1, prev_sec, prev_as_of) == (
+                    line.page,
+                    line.no,
+                    section,
+                    as_of,
+                ):
                     groups[-1].append(item)
                     continue
             groups.append([item])
         out = []
         for g in groups:
-            first, section = g[0]
+            first, section, as_of = g[0]
             kind = (
                 "holdings"
                 if section == "holdings"
@@ -292,14 +301,14 @@ class PdfStatementParser(BaseStatementParser):
             context = {"currency": st.account.base_currency if st.account else "USD"}
             if st.period:
                 context["statement_period"] = f"{st.period[0]} to {st.period[1]}"
-            if st.as_of and kind == "holdings":
-                context["as_of"] = str(st.as_of)
+            if as_of and kind == "holdings":
+                context["as_of"] = str(as_of)
             out.append(
                 UnparsedSection(
                     source_file=st.src,
                     page=first.page,
                     start_line=first.no,
-                    lines=tuple(line.text for line, _ in g),
+                    lines=tuple(line.text for line, _, _ in g),
                     kind=kind,  # type: ignore[arg-type]
                     reason=(
                         f"prose section '{section}'"

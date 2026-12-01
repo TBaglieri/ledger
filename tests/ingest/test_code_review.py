@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,8 @@ from ledger.db.testing import throwaway_database
 from ledger.ingest.llm_fallback import LLMFallback
 from ledger.ingest.loader import load_directory
 from ledger.ingest.models import ParsedStatement, UnparsedSection
+from ledger.ingest.parsers.brokerages import NorthbridgePdfParser
+from ledger.ingest.parsers.pdf_base import Line
 from ledger.ingest.registry import ParserRegistry
 from tests.ingest.test_loader import SUFFIXES, StubParser
 
@@ -182,3 +185,85 @@ def test_cr02_one_failing_file_does_not_stop_the_load(
     assert summary.files_loaded == 2  # a.stub and c.stub
     assert len(summary.errors) == 1 and "b.stub" in summary.errors[0]
     assert ran == [True]
+
+
+# CR-03 / CR-04 (synthetic lines only; held-out files stay a measurement, D-24) ----------------
+
+NB_HEAD = [
+    "NORTHBRIDGE SECURITIES LLC",
+    "Account Number: NB-1-2",
+    "Account Name: Test Account",
+    "Statement Period: 07/01/2026 - 09/30/2026",
+]
+
+
+def _nb(body: list[str]) -> ParsedStatement:
+    texts = NB_HEAD + body
+    return NorthbridgePdfParser().parse_lines(
+        "f.pdf", [Line(1, i, t) for i, t in enumerate(texts, 1)]
+    )
+
+
+def test_cr03_unparsed_holding_keeps_its_own_snapshot_date() -> None:
+    stmt = _nb(
+        [
+            "Holdings as of 07/01/2026",
+            "ACME Acme Widgets Corp Equity 10 5.00 50.00",
+            "?? unreadable opening position line",
+            "Holdings as of 09/30/2026",
+            "ACME Acme Widgets Corp Equity 12 5.00 60.00",
+            "?? unreadable closing position line",
+        ]
+    )
+    assert [h.as_of for h in stmt.holdings] == [date(2026, 7, 1), date(2026, 9, 30)]
+    assert [(s.start_line, s.kind, s.context.get("as_of")) for s in stmt.unparsed_sections] == [
+        (7, "holdings", "2026-07-01"),
+        (10, "holdings", "2026-09-30"),
+    ]
+
+
+def test_cr04_split_like_line_is_unparsed_not_merged() -> None:
+    stmt = _nb(
+        [
+            "Account Activity",
+            "07/15/2026 Dividend Kingsley Steel KGSL 12.00",
+            "07/17/2026 Stock Split Kingsley Steel KGSL 80.000",
+            "07/20/2026 Deposit ACH deposit 100.00",
+        ]
+    )
+    div = stmt.transactions[0]
+    assert div.description == "Kingsley Steel"
+    assert div.provenance.raw_text == "07/15/2026 Dividend Kingsley Steel KGSL 12.00"
+    assert [(s.start_line, s.lines) for s in stmt.unparsed_sections] == [
+        (7, ("07/17/2026 Stock Split Kingsley Steel KGSL 80.000",))
+    ]
+
+
+@pytest.mark.parametrize(
+    "overflow",
+    [
+        "Kingsley Steel KGSL 80.000",
+        "Kingsley Steel KGSL 80.000 [2]",
+        "07/10/2026 Record date",
+        "Ex-date Jul 10, 2026",
+        "Reinvested 12.00",
+    ],
+)
+def test_cr04_row_like_overflow_is_unparsed(overflow: str) -> None:
+    stmt = _nb(["Account Activity", "07/15/2026 Dividend Kingsley Steel KGSL 12.00", overflow])
+    assert stmt.transactions[0].provenance.raw_text.count("\n") == 0
+    assert [s.lines for s in stmt.unparsed_sections] == [(overflow,)]
+
+
+def test_cr04_text_overflow_with_inner_date_still_wraps() -> None:
+    stmt = _nb(
+        [
+            "Account Activity",
+            "07/15/2026 Bought US Treasury Note 3.5% UST28 2 990.00 -1,980.00",
+            "due 03/15/2028 [2]",
+        ]
+    )
+    (t,) = stmt.transactions
+    assert t.description == "US Treasury Note 3.5% due 03/15/2028 [2]"
+    assert t.provenance.raw_text.endswith("\ndue 03/15/2028 [2]")
+    assert stmt.unparsed_sections == []
