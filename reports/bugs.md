@@ -234,3 +234,15 @@ Every Phase B item re-run step by step on committed code. Independent checks don
 
 Whole suite at 1c85d25: ruff clean; `uv run pytest -q` 566 passed; `uv run pytest -m e2e -q` 9 passed; CI green.
 Items set back to false during Phase B: W-03, W-04, Q-01 (8789cf5, BUG-020); all re-verified after the fix. Open bugs at the end of Phase B: none.
+
+### Code review fixes · 2026-11-30 (Q-05, batch 1: CR-14, CR-15, CR-16)
+
+Verified in a clean detached worktree of HEAD 5cbb9d6 (not the shared tree). "Fails on parent" means the fixing commit's source files were reverted to the parent commit while the new test was kept, and the test then failed for the reason the reviewer described.
+
+| Item | Fix | Result | How verified |
+|---|---|---|---|
+| CR-14 (B6) | f9a9c50 | verified | On the parent, `test_currency_total_refs_are_unique` fails: Bluefin crypto USD total has 23 refs, 11 unique. Passes on HEAD. Independent: on a loaded throwaway Postgres DB, no account total has a repeated ref. The test checks every account's totals, which is broader than the step's Tidewater-only wording. |
+| CR-15 (B7) | 6da3773 | verified | On the parent, the Postgres test fails with a pydantic `date` validation error (the reported 500), and the vitest fails because `formatDate(null)` throws. Both pass on HEAD. Independent: the fixtures plus one account with no period give 200 from all 9 dashboard requests: accounts, holdings latest and as-of, value-over-time, exposure x3, transactions, issues. In latest mode the date is null; as-of shows that date with status out_of_coverage. Browser: "No statement coverage" row renders, no console errors. |
+| CR-16 (B8-B10) | d220190 | verified | Each of the 4 new vitest tests (TransactionsTable, ExposurePanel, LatestValues, ValueChart colors) fails on the parent with only its component reverted, and passes on HEAD. Browser, real data: chart legend swatches and latest-values swatches use the same slot class and color for all 7 account/currency rows, with no console errors. Browser, with the API responses changed in Playwright: removing account 1's series leaves accounts 2-6 on slots 2-6 (no shift). With equal dates the dashboard shows "Each account's latest value, all on Apr 28, 2026." and "...all on Mar 31, 2026." When /api/transactions returns 500 it shows "Couldn't load transactions: 500 boom" and no loading text. The only console errors are the injected 500s. |
+
+Whole suite at 5cbb9d6 (worktree): `pytest -q` 595 passed, ruff clean, web typecheck/lint/build clean, vitest 51 passed. Items set back to false: none. New bugs: none.

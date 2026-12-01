@@ -189,3 +189,9 @@ Format:
 - What: /api/transactions passes method and flagged (True/False) to ledger.analytics.transactions (analyst's CR-12), so filtering happens in SQL before LIMIT and count is every match; the Python post-filter is gone and totals now come from SQL for every filter. RecordedBackend replays the same filters. Re-recording exposed two bugs, both fixed: a `method` kwarg collided with the backend's call-name parameter (now positional-only), and timestamp_utc was strftime'd without converting to UTC (a non-UTC DB session served local time labelled Z; values now match fixtures/truth).
 - Files: api/{backend,service}.py, tests/api/{test_api,test_api_postgres}.py, tests/api/recorded_data.json, web/src/test/api-fixture.json
 - Tests: new Postgres test failed first (flagged=false&limit=2 gave count 2, expected 64); new UTC test failed first. tests/api 62 passed; vitest 51 passed; uv run pytest -q 601 passed; ruff clean.
+
+## 2026-11-30 · qa · Q-05 batch 1 (CR-14, CR-15, CR-16) · verified
+- Each regression test fails with the fix reverted to its parent and passes on HEAD 5cbb9d6, in a clean worktree (since removed). Each test reproduces the reviewer's finding itself, not a weaker version.
+- Independent checks: Postgres refs unique; all 9 dashboard requests return 200 with a no-coverage account. Browser: matching swatch slots even when an account has no series, "all on <date>" text, transactions error state without loading text, no console errors apart from the injected 500s.
+- Full suite at 5cbb9d6: 595 passed, ruff clean, web checks clean. None set back. Q-05 stays false (CR-05..08 and CR-13 still to verify, plus the final clean ./init.sh run).
+- Results are in reports/bugs.md under "Code review fixes · 2026-11-30".
